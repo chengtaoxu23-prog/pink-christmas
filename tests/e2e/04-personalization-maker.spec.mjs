@@ -10,6 +10,8 @@ import {
   openGift,
   enterGift,
   activateHotspotWithKeyboard,
+  ensureHotspotVisible,
+  waitForEnvelopeRevealed,
   screenshot,
 } from './helpers/gift.mjs';
 
@@ -23,11 +25,9 @@ async function openLetterViaBalls(page) {
   for (let i = 0; i < 7; i += 1) {
     await page.evaluate((index) => window.__giftTest.trigger(`ball-${index}`), i);
   }
-  await page.waitForFunction(
-    () => document.querySelector('.hotspot[data-id="envelope"]')?.hidden === false,
-    null,
-    { timeout: 8_000 },
-  );
+  await waitForEnvelopeRevealed(page);
+  // Envelope visibility follows the camera side; rotate to it if needed.
+  expect(await ensureHotspotVisible(page, 'envelope'), 'envelope hotspot becomes reachable').toBe(true);
   await activateHotspotWithKeyboard(page, 'envelope');
   await expect(page.locator('#letter-dialog')).toBeVisible();
   await page.waitForFunction(() => document.getElementById('letter-dialog').open === true);

@@ -18,15 +18,15 @@ export const DEFAULTS = Object.freeze({
 /** Ten discoverable secrets. The hint is a riddle, never a spoiler. */
 export const EGGS = Object.freeze([
   { id: 'wish', title: '许愿星', hint: '最高处的那颗星，接得住愿望。' },
-  { id: 'balls', title: '七枚许愿球', hint: '有七枚挂饰比别的更亮，各藏着一句话；它们不一定都在正面。' },
-  { id: 'gifts', title: '三只礼物盒', hint: '树下的三只盒子，都等着被拆开。' },
-  { id: 'snow', title: '一场雪', hint: '握紧拳头，或者摇一摇那颗会下雪的球。' },
-  { id: 'hearts', title: '心形烟花', hint: '有些三个字，用手指也能说。' },
+  { id: 'balls', title: '七颗许愿球', hint: '有七颗许愿球比别的更亮，各藏着一句话；它们不一定都在正面。' },
+  { id: 'gifts', title: '三只礼物盒', hint: '树下的三只盒子，有一只藏在背面；都等着被拆开。' },
+  { id: 'snow', title: '一场雪', hint: '握紧拳头，停一小会儿；或者点一点那颗会下雪的球。' },
+  { id: 'hearts', title: '心形烟花', hint: '有些三个字，用手指也能说：拇指、食指和小指伸开。' },
   { id: 'lights', title: '换一种光', hint: '比一个“耶”，灯会换一种心情。' },
   { id: 'circle', title: '看遍每一面', hint: '别只站在正面，把树慢慢转一整圈。' },
-  { id: 'aurora', title: '极光', hint: '标题里藏着一点光，试试轻轻点它五次。' },
+  { id: 'aurora', title: '极光', hint: '左上角的「Merry Christmas」里藏着一点光，连点它五下试试。' },
   { id: 'bell', title: '树后的铃铛', hint: '绕到树后，低处有一枚会唱歌的铃铛。' },
-  { id: 'letter', title: '只写给你的信', hint: '七枚球都亮了之后，树下会出现一封信。' },
+  { id: 'letter', title: '只写给你的信', hint: '七颗许愿球都亮了之后，树下会出现一封信。' },
 ]);
 
 export const BALL_LINES = Object.freeze([
@@ -42,7 +42,7 @@ export const BALL_LINES = Object.freeze([
 export const GIFT_LINES = Object.freeze([
   '一颗不会化的糖，甜到明年。',
   '一张随时可用的“今天先不勉强自己”券。',
-  '一份只属于你的圣诞署名。',
+  '一份只属于你的圣诞署名——',
 ]);
 
 export const WHISPERS = Object.freeze({
@@ -53,12 +53,12 @@ export const WHISPERS = Object.freeze({
   aurora: '北极光路过今晚，顺便替你许了个愿。',
   bell: '叮——是冬天在偷偷唱歌。',
   envelope: '树下出现了一封只写给你的信。',
-  finale: '十个秘密都被你找到了。其实最大的秘密是：有人很认真地，为你准备了这一切。',
+  finale: '十个小秘密，都被你找到了。其实最大的秘密是：有人很认真地为你准备了这一切。',
 });
 
 export const WISH_REPLIES = Object.freeze({
   short: '愿望已经交给今晚的星星了。',
-  copied: '愿望已复制。发不发给他，由你决定。',
+  copied: '愿望已复制。要不要发出去，由你决定。',
 });
 
 const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;

@@ -1,0 +1,584 @@
+{
+  "engine": "webkit",
+  "startedAt": "2026-12-18T17:11:27.100Z",
+  "base": "http://127.0.0.1:4173",
+  "browserVersion": "26.0",
+  "capabilities": {
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+    "webglInfo": {
+      "version": "WebGL 2.0",
+      "renderer": "Apple GPU"
+    },
+    "probeWebgl2": true,
+    "dialog": {
+      "ctor": "function",
+      "showModal": "function"
+    },
+    "inert": true,
+    "abortController": "function",
+    "structuredClone": "function",
+    "resizeObserver": "function",
+    "intersectionObserver": "function",
+    "registerProperty": "function",
+    "propertyRules": 6,
+    "ruleSupport": "CSSPropertyRule",
+    "css": {
+      "backdropFilter": true,
+      "webkitBackdropFilter": true,
+      "dvh": true,
+      "svh": true,
+      "colorMix": true,
+      "has": true,
+      "textWrapBalance": true,
+      "viewTransition": "function"
+    },
+    "clipboard": {
+      "api": "object",
+      "writeText": "function"
+    },
+    "mediaDevices": "object",
+    "getUserMedia": "function",
+    "webAssembly": "object",
+    "audioContext": "function",
+    "secureContext": true,
+    "fontsLoaded": 4,
+    "fonts": [
+      {
+        "family": "\"Cormorant Garamond\"",
+        "status": "loaded"
+      },
+      {
+        "family": "\"Cormorant Garamond\"",
+        "status": "loaded"
+      },
+      {
+        "family": "\"Cormorant Garamond\"",
+        "status": "loaded"
+      },
+      {
+        "family": "\"Cormorant Garamond\"",
+        "status": "loaded"
+      }
+    ],
+    "computed": {
+      "accent": "rgb(255, 141, 185)",
+      "bodyMinHeight": "900px",
+      "dockBackdrop": "blur(20px) saturate(1.3)",
+      "dockWebkitBackdrop": "blur(20px) saturate(1.3)",
+      "dockBackground": "rgba(0, 0, 0, 0)",
+      "iconBackdrop": "blur(14px) saturate(1.2)",
+      "titleFont": "\"Cormorant Garamond\", \"Songti SC\", STSong, \"Noto Serif CJK SC\", \"Source Han Serif SC\", SimSun, \"Times New Roman\", serif"
+    },
+    "customProperties": 1
+  },
+  "checks": [
+    {
+      "id": "desktop: cover page loaded, hook present, no-js removed, palette rose",
+      "ok": true,
+      "detail": "{\"hook\":true,\"noJs\":false,\"palette\":\"rose\"}"
+    },
+    {
+      "id": "desktop: WebGL2 context and scene canvas render",
+      "ok": true,
+      "detail": "probeWebgl2=true renderer=Apple GPU fallbackHidden=true canvas=1440x900"
+    },
+    {
+      "id": "desktop: cover visible, app inert, enter button focused, 16 hotspots",
+      "ok": true,
+      "detail": "coverHidden=false appInert=true active=enter-btn hotspots=16"
+    },
+    {
+      "id": "desktop: vendored fonts loaded",
+      "ok": true,
+      "detail": "loaded=4 fonts=[{\"family\":\"\\\"Cormorant Garamond\\\"\",\"status\":\"loaded\"},{\"family\":\"\\\"Cormorant Garamond\\\"\",\"status\":\"loaded\"},{\"family\":\"\\\"Cormorant Garamond\\\"\",\"status\":\"loaded\"},{\"family\":\"\\\"Cormorant Garamond\\\"\",\"status\":\"loaded\"}]"
+    },
+    {
+      "id": "desktop: native dialog supports showModal",
+      "ok": true,
+      "detail": "{\"ctor\":\"function\",\"showModal\":\"function\"}"
+    },
+    {
+      "id": "desktop: inert supported",
+      "ok": true,
+      "detail": "inert=true"
+    },
+    {
+      "id": "desktop: compose capabilities recorded",
+      "ok": true,
+      "detail": "@property rules=6 (CSSPropertyRule), registerProperty=function, backdrop=true/true, dvh=true, svh=true, color-mix=true"
+    },
+    {
+      "id": "desktop: CSS visual features applied",
+      "ok": true,
+      "detail": "{\"accent\":\"rgb(255, 141, 185)\",\"bodyMinHeight\":\"900px\",\"dockBackdrop\":\"blur(20px) saturate(1.3)\",\"dockWebkitBackdrop\":\"blur(20px) saturate(1.3)\",\"dockBackground\":\"rgba(0, 0, 0, 0)\",\"iconBackdrop\":\"blur(14px) saturate(1.2)\",\"titleFont\":\"\\\"Cormorant Garamond\\\", \\\"Songti SC\\\", STSong, \\\"Noto Serif CJK SC\\\", \\\"Source Han Serif SC\\\", SimSun, \\\"Times New Roman\\\", serif\"}"
+    },
+    {
+      "id": "desktop: cover screenshot is non-trivial",
+      "ok": true,
+      "detail": "1649854 bytes"
+    },
+    {
+      "id": "desktop: no horizontal overflow at 1440x900",
+      "ok": true,
+      "detail": "{\"innerWidth\":1440,\"docScrollWidth\":1440,\"docScrollHeight\":900}"
+    },
+    {
+      "id": "desktop: load diagnostics clean (no errors/404s/failed requests)",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"failedRequests\":[],\"badResponses\":[],\"dialogs\":[]}"
+    },
+    {
+      "id": "desktop: inert keeps Tab focus out of #app while cover is open",
+      "ok": true,
+      "detail": "Tab→BODY#. (inApp=false), mode=default-safari-tab-skips-buttons"
+    },
+    {
+      "id": "desktop: Enter on cover enters gift (cover hidden, app interactive, focus→gesture-btn)",
+      "ok": true,
+      "detail": "active=gesture-btn coverHidden=true appInert=false"
+    },
+    {
+      "id": "desktop: welcome whisper shown",
+      "ok": true,
+      "detail": "whisper=树为你亮了。拖动看看背面，或抬起手试试隔空手势。"
+    },
+    {
+      "id": "desktop: WebGL scene renders frames, shaders, geometry, post-processing",
+      "ok": true,
+      "detail": "{\"frame\":3024,\"calls\":1,\"programs\":30,\"textures\":17,\"geometries\":105,\"children\":7,\"composerPasses\":3,\"dataUrlLength\":30434}"
+    },
+    {
+      "id": "desktop: entered screenshot shows rendered scene (non-blank)",
+      "ok": true,
+      "detail": "1387129 bytes"
+    },
+    {
+      "id": "desktop: post-enter Tab reaches a focusable control or records default-Safari behaviour",
+      "ok": true,
+      "detail": "{\"tabAfterEnter\":{\"tag\":\"BODY\",\"id\":\"\",\"cls\":\"\",\"hotspot\":null},\"tabMode\":\"default-safari-tab-skips-buttons\"}"
+    },
+    {
+      "id": "desktop: mouse drag rotates theta",
+      "ok": true,
+      "detail": "theta 0.160→-1.589, phi 1.460→1.460"
+    },
+    {
+      "id": "desktop: wheel zooms in",
+      "ok": true,
+      "detail": "zoom 1.000→0.806 radius=10.69"
+    },
+    {
+      "id": "desktop: reset-view button restores framing",
+      "ok": true,
+      "detail": "zoom=1.000 theta=0.160 initialTheta=0.160"
+    },
+    {
+      "id": "desktop: keyboard ArrowLeft orbits the tree",
+      "ok": true,
+      "detail": "theta 0.160→1.746"
+    },
+    {
+      "id": "desktop: hints dialog opens natively, focus inside, modal flag on, auto-rotate paused",
+      "ok": true,
+      "detail": "{\"modal\":true,\"auto\":false,\"focusInside\":true,\"active\":\"dialog__close\",\"rows\":10,\"total\":\"0\",\"count\":\"0 / 10\",\"paper\":{\"x\":410.0570983886719,\"y\":16.198301315307617,\"w\":619.8857421875,\"h\":867.8401489257812,\"right\":1029.9428405761719,\"bottom\":884.0384502410889}}"
+    },
+    {
+      "id": "desktop: hints list shows 10 rows",
+      "ok": true,
+      "detail": "rows=10 count=0 / 10"
+    },
+    {
+      "id": "desktop: Escape closes hints and auto-rotate resumes",
+      "ok": true,
+      "detail": "{\"active\":\"BODY\",\"auto\":true,\"open\":false,\"visible\":false,\"display\":\"none\"}"
+    },
+    {
+      "id": "desktop: focus returns to hints trigger after Escape (native dialog focus restoration)",
+      "ok": false,
+      "detail": "active=BODY (expected hints-btn)"
+    },
+    {
+      "id": "desktop: clicking backdrop closes hints",
+      "ok": true,
+      "detail": "{\"active\":\"BODY\",\"open\":false,\"visible\":false}"
+    },
+    {
+      "id": "desktop: focus returns to hints trigger after backdrop close (native dialog focus restoration)",
+      "ok": false,
+      "detail": "active=BODY (expected hints-btn)"
+    },
+    {
+      "id": "desktop: close button closes hints",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "desktop: Enter on star hotspot opens wish dialog, textarea focused, modal flag on",
+      "ok": true,
+      "detail": "{\"modal\":true,\"active\":\"wish-input\",\"auto\":false}"
+    },
+    {
+      "id": "desktop: wish validation rejects blank input",
+      "ok": true,
+      "detail": "error=写一句小小的愿望吧。"
+    },
+    {
+      "id": "desktop: wish submit marks progress and closes dialog",
+      "ok": true,
+      "detail": "{\"open\":false,\"visible\":false,\"found\":1,\"active\":\"BUTTON\"}"
+    },
+    {
+      "id": "desktop: focus returns to star hotspot after wish submit (native dialog focus restoration)",
+      "ok": false,
+      "detail": "active=BUTTON (expected star)"
+    },
+    {
+      "id": "desktop: saved wish prefilled, copy button gives feedback without closing dialog",
+      "ok": true,
+      "detail": "{\"savedWish\":\"愿你想见的人，都刚好有空。\",\"label\":\"已复制\",\"toast\":\"愿望已复制。要不要发出去，由你决定。\",\"dialogOpen\":true,\"focus\":\"wish-dialog\"}"
+    },
+    {
+      "id": "desktop: Escape closes reopened wish and keeps progress",
+      "ok": true,
+      "detail": "{\"open\":false,\"visible\":false,\"found\":1,\"active\":\"BODY\"}"
+    },
+    {
+      "id": "desktop: focus returns to wish-star after Escape (native dialog focus restoration)",
+      "ok": false,
+      "detail": "active=BODY (expected wish-star)"
+    },
+    {
+      "id": "desktop: camera explanation dialog opens from dock without requesting camera",
+      "ok": true,
+      "detail": "{\"title\":\"把手伸给这棵树\",\"points\":3,\"inappHidden\":true,\"modal\":true,\"focusInside\":true,\"panelOpen\":false}"
+    },
+    {
+      "id": "desktop: Escape closes camera dialog and resumes auto-rotate",
+      "ok": true,
+      "detail": "{\"active\":\"BUTTON\",\"auto\":true,\"open\":false}"
+    },
+    {
+      "id": "desktop: focus returns to gesture dock button after camera dialog Escape (native dialog focus restoration)",
+      "ok": false,
+      "detail": "active=BUTTON (expected gesture-btn)"
+    },
+    {
+      "id": "desktop: \"先用手触摸\" quiet button closes camera dialog",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "desktop: camera-denied simulation installed (getUserMedia rejects NotAllowedError)",
+      "ok": true,
+      "detail": "overrideActive=true"
+    },
+    {
+      "id": "desktop: camera denial does not crash; panel reaches error/ready state",
+      "ok": true,
+      "detail": "{\"camState\":\"ready\",\"state\":\"ready\",\"panelHidden\":false,\"loadingText\":\"正在打开摄像头…\",\"chip\":\"把手举到画面里\",\"videoStream\":true,\"auto\":false}"
+    },
+    {
+      "id": "desktop: closing gesture panel releases camera and resumes auto-rotate",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"stream\":false,\"auto\":true}"
+    },
+    {
+      "id": "desktop: full desktop session diagnostics clean except MediaPipe/getUserMedia noise",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[\"INFO: Created TensorFlow Lite XNNPACK delegate for CPU.\"],\"pageErrors\":[],\"failedRequests\":[],\"badResponses\":[],\"dialogs\":[]}"
+    },
+    {
+      "id": "personalized: names in title/cover/brand/letter",
+      "ok": true,
+      "detail": "{\"title\":\"Merry Christmas · 给小满\",\"coverTo\":\"小满\",\"brandTo\":\"小满\",\"letterTo\":\"小满\",\"letterFrom\":\"阿许\",\"data\":{\"to\":\"小满\",\"from\":\"阿许\",\"msg\":\"愿这个冬天，所有温柔都朝你而来。\\n\\n圣诞快乐！\",\"isPersonalized\":true}}"
+    },
+    {
+      "id": "personalized: letter dialog opens via envelope hotspot with custom names and paragraphs",
+      "ok": true,
+      "detail": "{\"title\":\"只写给你的信\",\"to\":\"小满\",\"from\":\"阿许\",\"paragraphs\":[\"愿这个冬天，所有温柔都朝你而来。\",\"圣诞快乐！\"],\"ps\":true,\"modal\":true}"
+    },
+    {
+      "id": "personalized: diagnostics clean",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"failedRequests\":[],\"badResponses\":[],\"dialogs\":[]}"
+    },
+    {
+      "id": "maker: page loads and live preview/counters update",
+      "ok": true,
+      "detail": "{\"pvTo\":\"小满\",\"pvFrom\":\"阿许\",\"pvMsg\":\"愿这个冬天，所有温柔都朝你而来。\\n\\n圣诞快乐！\",\"counters\":[\"2\",\"2\",\"23\"],\"title\":\"制作你的粉色圣诞礼物\",\"resultHidden\":true}"
+    },
+    {
+      "id": "maker: generates URL with query params, open-preview href matches",
+      "ok": true,
+      "detail": "{\"url\":\"http://127.0.0.1:4173/?to=%E5%B0%8F%E6%BB%A1&from=%E9%98%BF%E8%AE%B8&msg=%E6%84%BF%E8%BF%99%E4%B8%AA%E5%86%AC%E5%A4%A9%EF%BC%8C%E6%89%80%E6%9C%89%E6%B8%A9%E6%9F%94%E9%83%BD%E6%9C%9D%E4%BD%A0%E8%80%8C%E6%9D%A5%E3%80%82%0A%0A%E5%9C%A3%E8%AF%9E%E5%BF%AB%E4%B9%90%EF%BC%81\",\"openHref\":\"http://127.0.0.1:4173/?to=%E5%B0%8F%E6%BB%A1&from=%E9%98%BF%E8%AE%B8&msg=%E6%84%BF%E8%BF%99%E4%B8%AA%E5%86%AC%E5%A4%A9%EF%BC%8C%E6%89%80%E6%9C%89%E6%B8%A9%E6%9F%94%E9%83%BD%E6%9C%9D%E4%BD%A0%E8%80%8C%E6%9D%A5%E3%80%82%0A%0A%E5%9C%A3%E8%AF%9E%E5%BF%AB%E4%B9%90%EF%BC%81\",\"target\":\"_blank\",\"status\":\"链接已生成，可以复制发给那个人，或先打开预览确认一下。\",\"error\":\"\",\"lengthText\":\"链接长度 268 字符\",\"warning\":\"\"}"
+    },
+    {
+      "id": "maker: copy link gives success or legacy fallback feedback",
+      "ok": true,
+      "detail": "{\"label\":\"已复制\",\"status\":\"链接已复制，可以发给那个人了。\",\"copied\":true}"
+    },
+    {
+      "id": "maker: preview link opens the generated personalised gift",
+      "ok": true,
+      "detail": "{\"url\":\"http://127.0.0.1:4173/?to=%E5%B0%8F%E6%BB%A1&from=%E9%98%BF%E8%AE%B8&msg=%E6%84%BF%E8%BF%99%E4%B8%AA%E5%86%AC%E5%A4%A9%EF%BC%8C%E6%89%80%E6%9C%89%E6%B8%A9%E6%9F%94%E9%83%BD%E6%9C%9D%E4%BD%A0%E8%80%8C%E6%9D%A5%E3%80%82%0A%0A%E5%9C%A3%E8%AF%9E%E5%BF%AB%E4%B9%90%EF%BC%81\",\"title\":\"Merry Christmas · 给小满\",\"coverTo\":\"小满\",\"hook\":\"undefined\",\"fallbackHidden\":true}"
+    },
+    {
+      "id": "maker: diagnostics clean",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"failedRequests\":[],\"badResponses\":[],\"dialogs\":[]}"
+    },
+    {
+      "id": "reduced-motion: media query honored by view/scene/fx and auto-rotate disabled",
+      "ok": true,
+      "detail": "{\"pre\":{\"media\":true,\"reduced\":true,\"sceneReduced\":true,\"fxReduced\":true,\"auto\":false,\"theta\":0.16},\"enterMs\":897,\"rmEntered\":{\"auto\":false,\"autoRotating\":false,\"theta\":0.16,\"active\":\"gesture-btn\"}}"
+    },
+    {
+      "id": "reduced-motion: idle theta does not drift",
+      "ok": true,
+      "detail": "theta 0.1600→0.1600"
+    },
+    {
+      "id": "reduced-motion: hints dialog animation disabled and dialog works",
+      "ok": true,
+      "detail": "{\"anim\":\"none\",\"modal\":true}"
+    },
+    {
+      "id": "reduced-motion: diagnostics clean",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"failedRequests\":[],\"badResponses\":[],\"dialogs\":[]}"
+    },
+    {
+      "id": "mobile: cover fits 390x844 with no horizontal overflow and 44px+ CTA",
+      "ok": true,
+      "detail": "{\"ov0\":{\"innerWidth\":390,\"innerHeight\":844,\"docSW\":390,\"bodySW\":390},\"coverBox\":{\"x\":0,\"y\":0,\"w\":390,\"h\":844,\"top\":0,\"right\":390,\"bottom\":844,\"left\":0,\"cx\":195,\"cy\":422},\"enterBox\":{\"x\":109.6875,\"y\":552.4986572265625,\"w\":170.609375,\"h\":54,\"top\":552.4986572265625,\"right\":280.296875,\"bottom\":606.4986572265625,\"left\":109.6875,\"cx\":194.9921875,\"cy\":579.4986572265625}}"
+    },
+    {
+      "id": "mobile: enter button initially focused after cover renders",
+      "ok": true,
+      "detail": "active=enter-btn"
+    },
+    {
+      "id": "mobile: cover screenshot non-trivial",
+      "ok": true,
+      "detail": "1734262 bytes"
+    },
+    {
+      "id": "mobile: after tap-enter, no horizontal overflow; dock/controls visible and hit-testable",
+      "ok": true,
+      "detail": "{\"ov1\":{\"innerWidth\":390,\"innerHeight\":844,\"docSW\":390,\"bodySW\":390},\"controls\":{\"#brand\":{\"inVp\":true,\"h\":48,\"hit\":\"brand\"},\"#sound-btn\":{\"inVp\":true,\"h\":44,\"hit\":\"sound-btn\"},\"#reset-view-btn\":{\"inVp\":true,\"h\":44,\"hit\":\"reset-view-btn\"},\"#gesture-btn\":{\"inVp\":true,\"h\":46,\"hit\":\"gesture-btn\"},\"#hints-btn\":{\"inVp\":true,\"h\":46,\"hit\":\"hints-btn\"},\"#dock\":{\"inVp\":true,\"h\":58,\"hit\":\"hints-btn\"}}}"
+    },
+    {
+      "id": "mobile: entered scene screenshot non-trivial (tree rendered)",
+      "ok": true,
+      "detail": "1541273 bytes"
+    },
+    {
+      "id": "mobile: two-finger touch pinch zooms without rotating",
+      "ok": true,
+      "detail": "zoom 1.000→0.580, theta 0.160→0.160"
+    },
+    {
+      "id": "mobile: one-finger touch drag rotates theta",
+      "ok": true,
+      "detail": "theta 0.160→-0.308"
+    },
+    {
+      "id": "mobile: hints dialog fits viewport, scrolls, 44px close, no overflow",
+      "ok": true,
+      "detail": "{\"open\":true,\"rows\":10,\"modal\":true,\"paper\":{\"x\":10,\"y\":10,\"w\":370,\"h\":823.984375,\"right\":380,\"bottom\":833.984375},\"dialog\":{\"x\":10,\"y\":10,\"w\":370,\"h\":823.984375,\"right\":380,\"bottom\":833.984375},\"close\":{\"w\":44,\"h\":44},\"scroll\":{\"sh\":1125,\"ch\":822,\"oy\":\"auto\"},\"docSW\":390}"
+    },
+    {
+      "id": "mobile: reset button below fold scrolls into view, two-step confirmation works on tap",
+      "ok": true,
+      "detail": "{\"resetBox\":{\"x\":301.078125,\"y\":766.5,\"w\":58.921875,\"h\":44,\"top\":766.5,\"right\":360,\"bottom\":810.5,\"left\":301.078125,\"cx\":330.5390625,\"cy\":788.5},\"armed\":\"再点一次确认\",\"afterReset\":{\"count\":0,\"hints\":\"0 / 10\",\"total\":\"0\",\"toast\":\"已经重新开始了。\"}}"
+    },
+    {
+      "id": "mobile: hints close tap works and auto-rotate resumes",
+      "ok": true,
+      "detail": "{\"open\":false,\"visible\":false,\"auto\":true,\"ov\":390}"
+    },
+    {
+      "id": "mobile: camera dialog fits, enable button >=44px, no camera requested on open",
+      "ok": true,
+      "detail": "{\"paper\":{\"x\":10.034067153930664,\"y\":130.42210388183594,\"right\":379.96595191955566,\"bottom\":713.8146209716797},\"enable\":{\"w\":329.939208984375,\"h\":47.99114990234375},\"title\":\"把手伸给这棵树\",\"docSW\":390}"
+    },
+    {
+      "id": "mobile: diagnostics clean",
+      "ok": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"failedRequests\":[],\"badResponses\":[],\"dialogs\":[]}"
+    }
+  ],
+  "diagnostics": {
+    "desktop": {
+      "consoleErrors": [
+        "INFO: Created TensorFlow Lite XNNPACK delegate for CPU."
+      ],
+      "consoleWarnings": [
+        "W1218 17:11:42.312999 2119184 gesture_recognizer_graph.cc:150] HandGestureRecognizerGraph contains CPU only ops, so only this subgraph runs on XNNPACK; HandLandmarkerGraph keeps the requested acceleration.",
+        "WebGL: non-portable extension enabled: WEBGL_polygon_mode",
+        "W1218 17:11:42.359000 2119184 gl_context.cc:1136] OpenGL error checking is disabled",
+        "W1218 17:11:45.849999 2119184 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.",
+        "W1218 17:11:45.849999 2119184 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.",
+        "W1218 17:11:45.867000 2119184 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX."
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": [],
+      "dialogs": [],
+      "requests": [
+        "http://127.0.0.1:4173/?test=1&quality=high",
+        "http://127.0.0.1:4173/assets/app.css",
+        "http://127.0.0.1:4173/assets/app.js",
+        "http://127.0.0.1:4173/assets/chunks/chunk-YMRPM65Z.js",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-300-normal-35QW4ZZX.woff2",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-400-italic-I5MQXJDL.woff2",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-400-normal-WQ2RPA6D.woff2",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-500-normal-2JNAKPEZ.woff2",
+        "http://127.0.0.1:4173/assets/gesture/vision_bundle.mjs",
+        "http://127.0.0.1:4173/assets/gesture/gesture_recognizer.task",
+        "http://127.0.0.1:4173/assets/gesture/wasm/vision_wasm_internal.js",
+        "http://127.0.0.1:4173/assets/gesture/wasm/vision_wasm_internal.wasm"
+      ]
+    },
+    "desktopLoad": {
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": [],
+      "dialogs": [],
+      "requests": 8
+    },
+    "personalization": {
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": [],
+      "dialogs": [],
+      "requests": [
+        "http://127.0.0.1:4173/?test=1&quality=high&to=%E5%B0%8F%E6%BB%A1&from=%E9%98%BF%E8%AE%B8&msg=%E6%84%BF%E8%BF%99%E4%B8%AA%E5%86%AC%E5%A4%A9%EF%BC%8C%E6%89%80%E6%9C%89%E6%B8%A9%E6%9F%94%E9%83%BD%E6%9C%9D%E4%BD%A0%E8%80%8C%E6%9D%A5%E3%80%82%0A%0A%E5%9C%A3%E8%AF%9E%E5%BF%AB%E4%B9%90%EF%BC%81",
+        "http://127.0.0.1:4173/assets/app.css",
+        "http://127.0.0.1:4173/assets/app.js",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-300-normal-35QW4ZZX.woff2",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-400-italic-I5MQXJDL.woff2",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-400-normal-WQ2RPA6D.woff2",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-500-normal-2JNAKPEZ.woff2",
+        "http://127.0.0.1:4173/assets/chunks/chunk-YMRPM65Z.js"
+      ]
+    },
+    "maker": {
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": [],
+      "dialogs": [],
+      "requests": [
+        "http://127.0.0.1:4173/maker.html",
+        "http://127.0.0.1:4173/assets/maker.css",
+        "http://127.0.0.1:4173/assets/maker.js",
+        "http://127.0.0.1:4173/assets/chunks/chunk-YMRPM65Z.js",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-500-normal-2JNAKPEZ.woff2",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-400-italic-I5MQXJDL.woff2",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-400-normal-WQ2RPA6D.woff2",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-300-normal-35QW4ZZX.woff2"
+      ]
+    },
+    "reducedMotion": {
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": [],
+      "dialogs": [],
+      "requests": [
+        "http://127.0.0.1:4173/?test=1&quality=high",
+        "http://127.0.0.1:4173/assets/app.css",
+        "http://127.0.0.1:4173/assets/app.js",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-300-normal-35QW4ZZX.woff2",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-400-italic-I5MQXJDL.woff2",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-400-normal-WQ2RPA6D.woff2",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-500-normal-2JNAKPEZ.woff2",
+        "http://127.0.0.1:4173/assets/chunks/chunk-YMRPM65Z.js"
+      ]
+    },
+    "mobile": {
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": [],
+      "dialogs": [],
+      "requests": [
+        "http://127.0.0.1:4173/?test=1&quality=high",
+        "http://127.0.0.1:4173/assets/app.css",
+        "http://127.0.0.1:4173/assets/app.js",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-300-normal-35QW4ZZX.woff2",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-400-italic-I5MQXJDL.woff2",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-400-normal-WQ2RPA6D.woff2",
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-500-normal-2JNAKPEZ.woff2",
+        "http://127.0.0.1:4173/assets/chunks/chunk-YMRPM65Z.js"
+      ]
+    }
+  },
+  "screenshots": [
+    {
+      "name": "desktop-cover",
+      "file": "/tmp/pinkshots/cross-webkit-desktop-cover.png",
+      "bytes": 1649854
+    },
+    {
+      "name": "desktop-entered",
+      "file": "/tmp/pinkshots/cross-webkit-desktop-entered.png",
+      "bytes": 1387129
+    },
+    {
+      "name": "desktop-hints",
+      "file": "/tmp/pinkshots/cross-webkit-desktop-hints.png",
+      "bytes": 1701224
+    },
+    {
+      "name": "desktop-camera-dialog",
+      "file": "/tmp/pinkshots/cross-webkit-desktop-camera-dialog.png",
+      "bytes": 1470611
+    },
+    {
+      "name": "desktop-letter",
+      "file": "/tmp/pinkshots/cross-webkit-desktop-letter.png",
+      "bytes": 1407102
+    },
+    {
+      "name": "desktop-maker",
+      "file": "/tmp/pinkshots/cross-webkit-desktop-maker.png",
+      "bytes": 1678418
+    },
+    {
+      "name": "mobile-cover",
+      "file": "/tmp/pinkshots/cross-webkit-mobile-cover.png",
+      "bytes": 1734262
+    },
+    {
+      "name": "mobile-entered",
+      "file": "/tmp/pinkshots/cross-webkit-mobile-entered.png",
+      "bytes": 1541273
+    },
+    {
+      "name": "mobile-hints",
+      "file": "/tmp/pinkshots/cross-webkit-mobile-hints.png",
+      "bytes": 1898234
+    },
+    {
+      "name": "mobile-camera-dialog",
+      "file": "/tmp/pinkshots/cross-webkit-mobile-camera-dialog.png",
+      "bytes": 1675010
+    }
+  ],
+  "notes": [
+    "WebKit Tab from the focused enter button moved focus to <body> (default-safari-tab-skips-buttons); native Tab-to-buttons is off by default in Safari/WebKit. Enter, pointer and programmatic focus still work; re-focusing #enter-btn before Enter.",
+    "WebKit Tab after entering the scene also moved focus to <body>; hotspot buttons are not reachable via native Tab without Safari's \"Press Tab to highlight each item\" setting. Programmatic focus + Enter on .hotspot[data-id=\"star\"] is tested below.",
+    "camera-denied path on webkit: state=ready after 3717ms, panel={\"state\":\"ready\",\"panelHidden\":false,\"loadingText\":\"正在打开摄像头…\",\"chip\":\"把手举到画面里\",\"videoStream\":true,\"auto\":false}",
+    "camera-denied simulation was active but panel reported ready — investigate getUserMedia reference capture (webkit)"
+  ],
+  "finishedAt": "2026-12-18T17:12:10.804Z"
+}

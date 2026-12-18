@@ -198,6 +198,42 @@ export async function activateHotspotWithKeyboard(page, id) {
   await page.keyboard.press('Enter');
 }
 
+/**
+ * Back-side ornaments are intentionally not pickable/hotspot-visible from the
+ * front (scene._isFacingCamera). Rotate the tree with real ArrowRight presses
+ * until the requested hotspot becomes visible; returns whether it succeeded.
+ */
+export async function ensureHotspotVisible(page, id, { maxSteps = 28 } = {}) {
+  const hotspot = page.locator(`.hotspot[data-id="${id}"]`);
+  for (let step = 0; step < maxSteps; step += 1) {
+    if (!(await hotspot.isHidden())) return true;
+    await page.keyboard.down('ArrowRight');
+    await page.waitForTimeout(110);
+    await page.keyboard.up('ArrowRight');
+    await page.waitForTimeout(120);
+  }
+  return !(await hotspot.isHidden());
+}
+
+/** Rotate the tree until the hotspot is reachable, then activate it with Enter. */
+export async function activateHotspotByRotating(page, id) {
+  const visible = await ensureHotspotVisible(page, id);
+  expect(visible, `hotspot ${id} should become reachable after rotating the tree`).toBe(true);
+  await activateHotspotWithKeyboard(page, id);
+}
+
+/** Wait until the envelope object is revealed (all 7 balls found, reveal timer done). */
+export async function waitForEnvelopeRevealed(page, timeout = 9_000) {
+  await page.waitForFunction(
+    () =>
+      window.__giftTest.scene
+        .getPickableMeta()
+        .some((item) => item.id === 'envelope' && item.visible === true),
+    null,
+    { timeout },
+  );
+}
+
 /** Read the visible + focusable hotspot ids and their labels. */
 export function hotspotSnapshot(page) {
   return page.evaluate(() =>

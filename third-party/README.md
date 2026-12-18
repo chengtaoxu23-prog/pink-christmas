@@ -44,7 +44,7 @@ MediaPipe Gesture Recognizer 模型包：
   （可用 `unzip -l assets/gesture/gesture_recognizer.task` 查看）
 - 许可：Apache-2.0（Google LLC / MediaPipe），与 `mediapipe-tasks-vision/LICENSE` 相同
 
-运行时文件 `assets/gesture/vision_bundle.mjs` 与 `assets/gesture/wasm/*` 均与
+运行时文件 `assets/gesture/vision_bundle.mjs` 与 `assets/gesture/wasm/vision_wasm_internal.{js,wasm}` 均与
 `@mediapipe/tasks-vision@1.4.0` 中的对应文件逐字节一致：
 
 | 文件 | SHA-256（与 npm 包一致） |
@@ -52,8 +52,6 @@ MediaPipe Gesture Recognizer 模型包：
 | `assets/gesture/vision_bundle.mjs` | `17897aaa970254b67480e15e574a07eefff881b837e64e686e0b09ccd1db80e6` |
 | `assets/gesture/wasm/vision_wasm_internal.js` | `6923fb81cd329cc178bf6431810b075a5318ed82d4727ed0c14b99b4657159bb` |
 | `assets/gesture/wasm/vision_wasm_internal.wasm` | `f576c8eb51efd419e700b13c5802cfb9df1d150e1ada442a73eb1194bb2683e3` |
-| `assets/gesture/wasm/vision_wasm_module_internal.js` | `046d9379701c7dfe637daa64abfa9a7202b5600ce1ea59a8fed86a57bb7a35e7` |
-| `assets/gesture/wasm/vision_wasm_module_internal.wasm` | `14066d89e6339d0a5957754adb33f95e2e8b68a1276183d77dc7125e360cf48f` |
 
 ## 刷新许可文本
 

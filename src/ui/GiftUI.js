@@ -422,7 +422,7 @@ export class GiftUI {
       li.dataset.egg = egg.id;
       const no = createElement('span', 'hint__no', String(index + 1).padStart(2, '0'));
       const main = createElement('div', 'hint__main');
-      const name = createElement('span', 'hint__name', egg.title);
+      const name = createElement('span', 'hint__name', found ? egg.title : '？？？');
       const riddle = createElement('span', 'hint__riddle', egg.hint);
       main.append(name, riddle);
 
@@ -437,6 +437,9 @@ export class GiftUI {
       li.append(no, main, state);
       if (found) {
         const sr = createElement('span', 'sr-only', '已发现');
+        li.appendChild(sr);
+      } else {
+        const sr = createElement('span', 'sr-only', '尚未发现的小秘密');
         li.appendChild(sr);
       }
       this.hintList.appendChild(li);

@@ -9,6 +9,9 @@ import { test, expect } from '@playwright/test';
 import {
   openGift,
   activateHotspotWithKeyboard,
+  activateHotspotByRotating,
+  waitForEnvelopeRevealed,
+  disableAutoRotate,
   readGiftState,
   expectCleanDiagnostics,
   screenshot,
@@ -80,6 +83,9 @@ test.describe('ten easter eggs', () => {
     await page.waitForFunction(() => window.__giftTest.director.progress.found.wish === true, null, {
       timeout: 5_000,
     });
+    // The dialog's native close event lands one task later; wait for it so
+    // modal-gated state (auto-rotation, gesture pause) can settle.
+    await page.waitForFunction(() => window.__giftTest.isModalOpen() === false, null, { timeout: 2_000 });
 
     const after = await readGiftState(page);
     expect(after.found).toBe(1);
@@ -112,14 +118,20 @@ test.describe('ten easter eggs', () => {
   test('all ten eggs via real UI interactions reach 10 / 10', async ({ page }) => {
     test.setTimeout(90_000);
     const { diag, origin } = await openGift(page);
+    // Deterministic camera: back-side ornaments are only reachable after
+    // rotating the tree, and we want that rotation to come from our input.
+    await disableAutoRotate(page);
+    await page.waitForTimeout(150);
 
     // --- 1. 许愿星 via keyboard hotspot + real typing/submitting.
     await submitWishViaKeyboard(page);
     expect((await readGiftState(page)).hintsCount).toBe('1 / 10');
 
-    // --- 2. 七枚许愿球 via keyboard-focused hotspots.
+    // --- 2. 七枚许愿球 via keyboard-focused hotspots. Balls 3-6 sit on the
+    // back of the tree, so rotate with real ArrowRight presses until each
+    // hotspot is facing the camera (the app intentionally hides them from the front).
     for (let i = 0; i < 7; i += 1) {
-      await activateHotspotWithKeyboard(page, `ball-${i}`);
+      await activateHotspotByRotating(page, `ball-${i}`);
       await page.waitForFunction(
         (index) => window.__giftTest.director.progress.balls[index] === true,
         i,
@@ -132,17 +144,13 @@ test.describe('ten easter eggs', () => {
     expect(ballsState.found, 'wish + balls').toBe(2);
     expect(await page.evaluate(() => window.__giftTest.director.envelopeUnlocked)).toBe(true);
     // The envelope is hidden until its reveal whisper line starts (~3.8s after the 7th ball).
-    await page.waitForFunction(
-      () => document.querySelector('.hotspot[data-id="envelope"]')?.hidden === false,
-      null,
-      { timeout: 8_000 },
-    );
+    await waitForEnvelopeRevealed(page);
     const envelopeLabel = await page.locator('.hotspot[data-id="envelope"]').getAttribute('aria-label');
     expect(envelopeLabel).toBe('树下的一封信');
 
     // --- 3. 三只礼物盒.
     for (let i = 0; i < 3; i += 1) {
-      await activateHotspotWithKeyboard(page, `gift-${i}`);
+      await activateHotspotByRotating(page, `gift-${i}`);
       await page.waitForFunction(
         (index) => window.__giftTest.director.progress.gifts[index] === true,
         i,
@@ -152,7 +160,13 @@ test.describe('ten easter eggs', () => {
     let state = await readGiftState(page);
     expect(state.progress.gifts).toEqual([true, true, true]);
     expect(state.progress.found.gifts).toBe(true);
-    expect(state.found, 'wish + balls + gifts').toBe(3);
+    expect(state.progress.found.wish).toBe(true);
+    expect(state.progress.found.balls).toBe(true);
+    // Rotating to the back for the back-side gifts may already have swept all
+    // 12 sectors, which legitimately earns 看遍每一面; count whatever the
+    // director recorded and assert the flags below instead of a rigid total.
+    expect(state.found).toBeGreaterThanOrEqual(3);
+    expect(state.found).toBe(Object.values(state.progress.found).filter(Boolean).length);
 
     // --- 4. 一场雪 / 心形烟花 / 换一种光 / 树后的铃铛 via hotspots.
     for (const [id, egg] of [
@@ -161,7 +175,7 @@ test.describe('ten easter eggs', () => {
       ['light', 'lights'],
       ['bell', 'bell'],
     ]) {
-      await activateHotspotWithKeyboard(page, id);
+      await activateHotspotByRotating(page, id);
       await page.waitForFunction(
         (eggId) => window.__giftTest.director.progress.found[eggId] === true,
         egg,
@@ -173,7 +187,11 @@ test.describe('ten easter eggs', () => {
       expect(state.progress.found[egg], `${egg} should be marked found`).toBe(true);
     }
     expect(state.palette, 'light egg cycles the palette from rose to champagne').toBe('champagne');
-    expect(state.found).toBe(7);
+    for (const egg of ['wish', 'balls', 'gifts', 'snow', 'hearts', 'lights', 'bell']) {
+      expect(state.progress.found[egg], `${egg} should be found`).toBe(true);
+    }
+    expect(state.found).toBeGreaterThanOrEqual(7);
+    expect(state.found).toBe(Object.values(state.progress.found).filter(Boolean).length);
 
     // --- 5. 极光: tap the title five times ("试试轻轻点它五次").
     for (let i = 0; i < 5; i += 1) {
@@ -184,7 +202,9 @@ test.describe('ten easter eggs', () => {
       timeout: 3_000,
     });
     await expect(page.locator('#aurora')).toHaveClass(/is-active/);
-    expect((await readGiftState(page)).found).toBe(8);
+    const afterAurora = await readGiftState(page);
+    expect(afterAurora.progress.found.aurora, 'aurora should be marked found').toBe(true);
+    expect(afterAurora.found).toBeGreaterThanOrEqual(8);
 
     // --- 6. 看遍每一面: hold ArrowRight to sweep all 12 yaw sectors for real.
     await page.evaluate(() => document.body.focus());
@@ -197,9 +217,12 @@ test.describe('ten easter eggs', () => {
     expect(await page.evaluate(() => window.__giftTest.view.circleFired)).toBe(true);
     expect(await page.evaluate(() => window.__giftTest.view.visitedSectors.size)).toBe(12);
     expect((await readGiftState(page)).found).toBe(9);
+    expect(await page.evaluate(() => window.__giftTest.director.progress.found.letter)).toBeUndefined();
 
-    // --- 7. 只写给你的信: activate the envelope hotspot, read and close the letter.
-    await activateHotspotWithKeyboard(page, 'envelope');
+    // --- 7. 只写给你的信: rotate back to the front, activate the envelope
+    // hotspot, read and close the letter.
+    await waitForEnvelopeRevealed(page);
+    await activateHotspotByRotating(page, 'envelope');
     await expect(page.locator('#letter-dialog')).toBeVisible();
     await page.waitForFunction(() => document.getElementById('letter-dialog').open === true);
     expect(await page.evaluate(() => window.__giftTest.isModalOpen())).toBe(true);
@@ -215,6 +238,9 @@ test.describe('ten easter eggs', () => {
     await expect(page.locator('#letter-dialog')).toBeHidden();
     await page.waitForFunction(() => window.__giftTest.director.progress.found.letter === true, null, {
       timeout: 4_000,
+    });
+    await page.waitForFunction(() => window.__giftTest.isModalOpen() === false, null, {
+      timeout: 3_000,
     });
 
     // --- 10 / 10: progress, hint list and counters all agree.
@@ -282,6 +308,8 @@ test.describe('ten easter eggs', () => {
   }) => {
     test.setTimeout(90_000);
     const { diag, origin } = await openGift(page);
+    await disableAutoRotate(page);
+    await page.waitForTimeout(150);
 
     // Build a mixed, partly completed state: wish + all 7 balls + 2 gifts + snow.
     await submitWishViaKeyboard(page);
@@ -291,10 +319,11 @@ test.describe('ten easter eggs', () => {
     await page.evaluate(() => window.__giftTest.trigger('gift-0'));
     await page.evaluate(() => window.__giftTest.trigger('gift-1'));
     await page.evaluate(() => window.__giftTest.triggerAction('snow'));
+    await waitForEnvelopeRevealed(page);
     await page.waitForFunction(
       () => document.querySelector('.hotspot[data-id="envelope"]')?.hidden === false,
       null,
-      { timeout: 8_000 },
+      { timeout: 4_000 },
     );
     await page.waitForFunction(() => window.__giftTest.director.foundCount === 3, null, { timeout: 3_000 });
 

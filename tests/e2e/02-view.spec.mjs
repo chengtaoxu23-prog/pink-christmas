@@ -38,10 +38,16 @@ test.describe('scene view controls', () => {
 
     const before = await view(page);
     expect(before.auto, 'auto-rotate should be enabled after entering').toBe(true);
+    // Entering starts a short reveal (intro close-up 0.84 -> full framing), and
+    // idle auto-rotation only starts once the view has been idle for 2.5 s.
+    await page.waitForFunction(() => window.__giftTest.view.autoRotating === true, null, {
+      timeout: 6_000,
+    });
+    const rotatingFrom = await view(page);
     await page.waitForTimeout(1000);
     const after = await view(page);
     expect(after.autoRotating, 'idle auto-rotation should be running').toBe(true);
-    const delta = after.theta - before.theta;
+    const delta = after.theta - rotatingFrom.theta;
     expect(delta, 'idle auto-rotation advances theta (~0.035 rad/s)').toBeGreaterThan(0.015);
     expect(delta, 'idle auto-rotation stays slow').toBeLessThan(0.12);
 
@@ -91,7 +97,7 @@ test.describe('scene view controls', () => {
     const down = await view(page);
     expect(down.phi, 'dragging down lowers phi to the PHI_MIN clamp').toBeCloseTo(1.24, 2);
     expect(down.phi).toBeLessThanOrEqual(1.62 + 1e-6);
-    expect(beforeDown.theta).toBeTypeOf('number');
+    expect(Number.isFinite(beforeDown.theta)).toBe(true);
 
     // Vertical drag up: phi clamped at PHI_MAX = 1.62.
     await page.mouse.move(640, 500);

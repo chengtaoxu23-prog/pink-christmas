@@ -19,6 +19,13 @@ async function focusIsInside(page, dialogSelector) {
   );
 }
 
+/** The DOM `close` event (which syncs modal state + auto-rotation) is async. */
+async function waitForModalSync(page, open) {
+  await page.waitForFunction((expected) => window.__giftTest.isModalOpen() === expected, open, {
+    timeout: 3_000,
+  });
+}
+
 test.describe('dialogs', () => {
   test('hints dialog: ten rows with partial counts, Escape closes, backdrop closes, focus returns', async ({
     page,
@@ -94,7 +101,7 @@ test.describe('dialogs', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('#hints-dialog')).toBeHidden();
     await expect(hintsBtn).toBeFocused();
-    expect(await page.evaluate(() => window.__giftTest.isModalOpen())).toBe(false);
+    await waitForModalSync(page, false);
     expect((await readGiftState(page)).view.auto).toBe(true);
 
     // Clicking inside the paper must NOT close the dialog.
@@ -106,7 +113,7 @@ test.describe('dialogs', () => {
     await page.mouse.click(8, 8);
     await expect(page.locator('#hints-dialog')).toBeHidden();
     await expect(hintsBtn).toBeFocused();
-    expect(await page.evaluate(() => window.__giftTest.isModalOpen())).toBe(false);
+    await waitForModalSync(page, false);
 
     // The explicit close button also closes and returns focus.
     await hintsBtn.click();
@@ -134,6 +141,7 @@ test.describe('dialogs', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('#wish-dialog')).toBeHidden();
     await expect(star).toBeFocused();
+    await waitForModalSync(page, false);
     let state = await readGiftState(page);
     expect(state.found, 'Escape cancels the wish without marking progress').toBe(0);
     expect(state.view.auto).toBe(true);
@@ -144,6 +152,7 @@ test.describe('dialogs', () => {
     await page.mouse.click(8, 8);
     await expect(page.locator('#wish-dialog')).toBeHidden();
     await expect(star).toBeFocused();
+    await waitForModalSync(page, false);
     state = await readGiftState(page);
     expect(state.found, 'backdrop cancel does not mark progress').toBe(0);
     expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('.wish.')))).toEqual([]);
@@ -168,6 +177,7 @@ test.describe('dialogs', () => {
       timeout: 5_000,
     });
     await expect(star).toBeFocused();
+    await waitForModalSync(page, false);
     state = await readGiftState(page);
     expect(state.found).toBe(1);
     expect(state.view.auto).toBe(true);
@@ -184,7 +194,7 @@ test.describe('dialogs', () => {
     // Clicking the copy button copies the sanitised wish and gives feedback.
     await page.locator('#wish-copy-btn').click();
     await expect(page.locator('#wish-copy-btn')).toHaveText('已复制');
-    await expect(page.locator('#toast-region')).toContainText('愿望已复制。发不发给他，由你决定。');
+    await expect(page.locator('#toast-region')).toContainText('愿望已复制。要不要发出去，由你决定。');
     // Copying must not submit or close the dialog.
     await expect(page.locator('#wish-dialog')).toBeVisible();
     expect(await page.evaluate(() => window.__giftTest.director.foundCount)).toBe(1);
@@ -210,6 +220,7 @@ test.describe('dialogs', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('#wish-dialog')).toBeHidden();
     await expect(wishStar).toBeFocused();
+    await waitForModalSync(page, false);
     expect((await readGiftState(page)).found).toBe(1);
     expect((await readGiftState(page)).view.auto).toBe(true);
 
@@ -239,6 +250,7 @@ test.describe('dialogs', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('#camera-dialog')).toBeHidden();
     await expect(gestureBtn).toBeFocused();
+    await waitForModalSync(page, false);
     expect((await readGiftState(page)).view.auto).toBe(true);
 
     // Backdrop.
@@ -247,6 +259,7 @@ test.describe('dialogs', () => {
     await page.mouse.click(8, 8);
     await expect(page.locator('#camera-dialog')).toBeHidden();
     await expect(gestureBtn).toBeFocused();
+    await waitForModalSync(page, false);
 
     // "先用手触摸" quiet button.
     await gestureBtn.click();
@@ -254,6 +267,7 @@ test.describe('dialogs', () => {
     await page.locator('#camera-dialog .button--quiet').click();
     await expect(page.locator('#camera-dialog')).toBeHidden();
     await expect(gestureBtn).toBeFocused();
+    await waitForModalSync(page, false);
 
     // Close (X) button.
     await gestureBtn.click();
@@ -261,6 +275,7 @@ test.describe('dialogs', () => {
     await page.locator('#camera-dialog .dialog__close').click();
     await expect(page.locator('#camera-dialog')).toBeHidden();
     await expect(gestureBtn).toBeFocused();
+    await waitForModalSync(page, false);
 
     // No camera was requested just by opening/closing the explanation dialog.
     expect(await page.evaluate(() => window.__giftTest.getGestureState().panelOpen)).toBe(false);

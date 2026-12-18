@@ -689,7 +689,7 @@ export class EggDirector {
   async _handleEnvelope() {
     if (!this._envelopeUnlocked || !this._allBallsFound()) {
       if (this._allow('envelopeHint', COOLDOWNS.envelopeHint)) {
-        this._safe(() => this.ui?.toast?.('先让七枚许愿球都亮起来吧。'));
+        this._safe(() => this.ui?.toast?.('先让七颗许愿球都亮起来吧。'));
       }
       return false;
     }
