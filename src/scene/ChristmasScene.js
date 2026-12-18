@@ -409,6 +409,7 @@ export class ChristmasScene {
     this.gen = mulberry32(12252026);
     this.tmpVec = new THREE.Vector3();
     this._starWorld = new THREE.Vector3();
+    this._facingWorld = new THREE.Vector3();
     this.raycaster = new THREE.Raycaster();
     this.ndc = new THREE.Vector2();
     this._paletteTint = new THREE.Color('#ffffff');
@@ -1749,6 +1750,21 @@ export class ChristmasScene {
     this.hoverId = id;
   }
 
+  /** True when an object sits on the camera-facing side of the tree. */
+  _isFacingCamera(item) {
+    if (item.kind === 'star') return true;
+    item.group.getWorldPosition(this._facingWorld);
+    const ax = this._facingWorld.x;
+    const az = this._facingWorld.z;
+    const bx = this.camera.position.x - ax;
+    const bz = this.camera.position.z - az;
+    const length = Math.hypot(ax, az) * Math.hypot(bx, bz);
+    if (length < 1e-6) return true;
+    // Anything behind the tree (negative dot) cannot be touched from this side;
+    // the limb (near zero) is left available. The star topper always shows.
+    return (ax * bx + az * bz) / length > -0.03;
+  }
+
   pickAt(clientX, clientY, width = window.innerWidth, height = window.innerHeight) {
     this.ndc.set((clientX / width) * 2 - 1, -((clientY / height) * 2 - 1));
     this.camera.updateMatrixWorld();
@@ -1756,7 +1772,7 @@ export class ChristmasScene {
     let best = null;
     let bestDistance = Infinity;
     for (const item of this.heroItems.values()) {
-      if (!item.visible) continue;
+      if (!item.visible || !this._isFacingCamera(item)) continue;
       item.group.updateWorldMatrix(true, false);
       const intersections = this.raycaster.intersectObject(item.hit, false);
       if (intersections.length && intersections[0].distance < bestDistance) {
@@ -1774,11 +1790,14 @@ export class ChristmasScene {
     item.group.getWorldPosition(this.tmpVec);
     const world = this.tmpVec;
     world.project(this.camera);
+    const x = (world.x * 0.5 + 0.5) * this.width;
+    const y = (-world.y * 0.5 + 0.5) * this.height;
+    const onScreen = x > -20 && x < this.width + 20 && y > -20 && y < this.height + 20;
     return {
-      x: (world.x * 0.5 + 0.5) * this.width,
-      y: (-world.y * 0.5 + 0.5) * this.height,
+      x,
+      y,
       z: world.z,
-      visible: world.z > -1 && world.z < 1,
+      visible: world.z > -1 && world.z < 1 && onScreen && this._isFacingCamera(item),
     };
   }
 

@@ -91,6 +91,7 @@ export class GiftUI {
     this._whisperQueue = [];
     this._whisperActive = false;
     this._whisperTimer = 0;
+    this._whisperEpoch = 0;
     this._enterResolve = null;
     this._entered = false;
     this._resetArmed = false;
@@ -199,6 +200,13 @@ export class GiftUI {
     if (dialog === this.letterDialog) {
       this._resolveLetter();
     }
+    if (dialog === this.hintsDialog) {
+      this._resetArmed = false;
+      window.clearTimeout(this._resetTimer);
+      const resetButton = $('#reset-progress-btn');
+      if (resetButton) resetButton.textContent = '重新开始';
+    }
+    if (this._dialogCount === 0) this._pumpWhisper();
   }
 
   showDialog(dialog) {
@@ -467,10 +475,11 @@ export class GiftUI {
   }
 
   _pumpWhisper() {
-    if (this._whisperActive) return;
+    if (this._whisperActive || this._dialogCount > 0) return;
     const next = this._whisperQueue.shift();
     if (!next) return;
     this._whisperActive = true;
+    const epoch = this._whisperEpoch;
     this.whisperText.textContent = next.text;
     this.whisper.hidden = false;
     // Force a frame so the CSS transition can run from the hidden state.
@@ -478,12 +487,14 @@ export class GiftUI {
     this.whisper.classList.add('is-visible');
     window.clearTimeout(this._whisperTimer);
     this._whisperTimer = window.setTimeout(() => {
+      if (epoch !== this._whisperEpoch) return;
       this.whisper.classList.remove('is-visible');
       window.setTimeout(() => {
+        if (epoch !== this._whisperEpoch) return;
         if (!this.whisper.classList.contains('is-visible')) {
           this.whisper.hidden = true;
         }
-        if (this._whisperQueue.length) {
+        if (this._whisperQueue.length && this._dialogCount === 0) {
           this._whisperActive = false;
           this._pumpWhisper();
         } else {
@@ -491,6 +502,16 @@ export class GiftUI {
         }
       }, this._reduceMotion ? 20 : 420);
     }, next.duration);
+  }
+
+  /** Clear both the active line and everything waiting to be shown. */
+  clearWhispers() {
+    this._whisperQueue = [];
+    this._whisperEpoch += 1;
+    this._whisperActive = false;
+    window.clearTimeout(this._whisperTimer);
+    this.whisper.classList.remove('is-visible');
+    this.whisper.hidden = true;
   }
 
   toast(text, { duration = 2600 } = {}) {

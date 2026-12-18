@@ -313,6 +313,7 @@ export class EggDirector {
 
     this._safe(() => this.scene?.resetVisuals?.());
     this._safe(() => this.scene?.setEnvelopeVisible?.(false));
+    this._safe(() => this.view?.resetCircleExploration?.());
 
     this._envelopeUnlocked = false;
     this._envelopeRevealed = false;
@@ -323,6 +324,7 @@ export class EggDirector {
     this._applyPalette(0);
 
     this._safe(() => this.ui?.clearWishStar?.());
+    this._safe(() => this.ui?.clearWhispers?.());
     this._safe(() => this.ui?.updateProgress?.(this.progress, 0));
     this._safe(() => this.audio?.uiClick?.());
     this._safe(() => this.ui?.toast?.('已经重新开始了。'));

@@ -78,6 +78,13 @@ try {
 canvas.style.touchAction = 'none';
 canvas.addEventListener('webglcontextlost', (event) => {
   event.preventDefault();
+  loopStopped = true;
+  try {
+    stopGesture({ silent: true });
+    settle(audio.suspend());
+  } catch {
+    // The scene is already gone; still show the recovery card.
+  }
   showFallback('这棵树的光暂时走丢了。刷新一下页面，它就会回来。');
 });
 
@@ -125,6 +132,7 @@ let entering = false;
 let modalOpen = false;
 let eggDirector = null;
 let currentQuality = qualityName;
+let loopStopped = false;
 
 /* ------------------------------------------------------------------ */
 /* shared state helpers                                               */
@@ -248,7 +256,6 @@ window.addEventListener('gift:modalchange', (event) => {
 async function enterGift() {
   if (entered || entering) return;
   entering = true;
-  ui.hideStageNote();
   view.setAutoRotate(false);
   view.reset();
   // Start audio inside the click gesture. The scene transition does not wait for it.
@@ -779,7 +786,6 @@ function gestureFistRequired() {
 function updatePointerDwell(metrics, now, frameDt) {
   if (!metrics) {
     clearPointState();
-    updateGestureChipForPose('none', false);
     return;
   }
   const rect = { width: window.innerWidth, height: window.innerHeight };
@@ -790,7 +796,6 @@ function updatePointerDwell(metrics, now, frameDt) {
   const inView = x >= 0 && x <= rect.width && y >= 0 && y <= rect.height;
   if (!inView) {
     clearPointState();
-    updateGestureChipForPose('none', true);
     return;
   }
   showGestureCursorAt(x, y);
@@ -957,6 +962,7 @@ function handleGestureFrame(rawFrame) {
       candidateGesturePose = rawPose;
       candidateGestureSince = now;
       if (rawPose !== 'none') enterGesturePose(rawPose, metrics, now);
+      else updateGestureChipForPose('none', Boolean(metrics));
     }
   } else {
     candidateGesturePose = rawPose;
@@ -977,8 +983,6 @@ function handleGestureFrame(rawFrame) {
     else updateGestureChipForPose('fist', false);
   } else if (pose === 'victory' || pose === 'ily') {
     updateGestureChipForPose(pose, Boolean(metrics));
-  } else if (pose === 'none') {
-    updateGestureChipForPose('none', Boolean(metrics));
   }
 }
 
@@ -986,7 +990,10 @@ function openGesturePanel() {
   if (!gesturePanel) return;
   gesturePanel.hidden = false;
   gesturePanel.classList.remove('is-collapsed');
-  if (collapseButton) collapseButton.setAttribute('aria-expanded', 'true');
+  if (collapseButton) {
+    collapseButton.setAttribute('aria-expanded', 'true');
+    collapseButton.setAttribute('aria-label', '收起手势面板');
+  }
   gestureButton?.setAttribute('aria-expanded', 'true');
   gesturePanelOpen = true;
 }
@@ -1009,7 +1016,9 @@ function stopGesture({ silent = false } = {}) {
   clearPointState();
   setGestureChip('把手举到画面里');
   disableGestureService();
+  const focusWasInPanel = Boolean(gesturePanel && gesturePanel.contains(document.activeElement));
   hideGesturePanel();
+  if (focusWasInPanel) gestureButton?.focus({ preventScroll: true });
   syncAutoRotate();
   if (!silent) ui.hideStageNote();
 }
@@ -1071,11 +1080,13 @@ async function startGesture() {
           syncAutoRotate();
         } else if (status.type === 'tracking') {
           if (!gestureActive) return;
+          if (gesturePanel) gesturePanel.dataset.gestureState = 'tracking';
           if (currentGesturePose === 'none' && !gestureUnarmed) {
             setGestureChip('看到你了，张开手掌或指一指');
           }
         } else if (status.type === 'lost') {
           if (!gestureActive) return;
+          if (gesturePanel) gesturePanel.dataset.gestureState = 'ready';
           resetGestureVisuals();
           if (gestureUnarmed) {
             if (!modalOpen) {
@@ -1085,8 +1096,16 @@ async function startGesture() {
           }
           setGestureChip('挥挥手，让我看到你');
         } else if (status.type === 'error' && !modalOpen) {
+          gestureStarting = false;
+          gestureActive = false;
+          gestureUnarmed = false;
+          unarmedNeutralSince = 0;
+          resetGestureVisuals();
           if (gesturePanel) gesturePanel.dataset.gestureState = 'error';
-          setGestureChip('摄像头没有准备好');
+          if (cameraLoadingText) cameraLoadingText.textContent = gestureErrorMessage({ code: status.code });
+          setGestureChip('摄像头没有准备好 · 再点一次隔空手势');
+          disableGestureService();
+          syncAutoRotate();
         }
       },
     });
@@ -1120,7 +1139,12 @@ function toggleGestureCollapsed() {
 gestureButton?.addEventListener('click', () => {
   if (!entered) return;
   if (gesturePanelOpen) {
-    toggleGestureCollapsed();
+    const failed = !gestureActive && !gestureStarting && gesturePanel?.dataset.gestureState === 'error';
+    if (failed) {
+      void startGesture();
+    } else {
+      toggleGestureCollapsed();
+    }
   } else {
     ui.openCameraDialog();
   }
@@ -1213,6 +1237,7 @@ function setReducedMotion(value) {
   view.setReducedMotion(reducedMotion);
   fx.setReducedMotion(reducedMotion);
   ui.setReducedMotion(reducedMotion);
+  eggDirector?.setReducedMotion?.(reducedMotion);
   syncAutoRotate();
 }
 
@@ -1232,7 +1257,6 @@ let perfWindowStart = 0;
 let perfWindowFrames = 0;
 let perfWindowTime = 0;
 let lastQualityChange = 0;
-let loopStopped = false;
 
 function monitorPerformance(now, rawDt) {
   if (!entered || !autoQuality || loopStopped) return;

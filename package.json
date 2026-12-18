@@ -11,6 +11,7 @@
     "test": "npm run test:unit && npm run test:e2e"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
     "@fontsource/cormorant-garamond": "^5.2.6",
     "@mediapipe/tasks-vision": "^1.4.0",
     "@playwright/test": "^1.54.2",

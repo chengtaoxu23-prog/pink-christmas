@@ -550,6 +550,16 @@ export class ViewController {
   }
 
   /**
+   * Clear the circle easter egg's visited sectors and fired flag. Called when
+   * the gift's progress is reset so the recipient can earn it again.
+   */
+  resetCircleExploration() {
+    this.visitedSectors.clear();
+    this._circleFired = false;
+    this._circlePending = false;
+  }
+
+  /**
    * Toggle reduced motion. When enabled: auto-rotation is disabled, `shake()`
    * is ignored and existing shake is cleared, inertia is reduced to a tiny
    * settle, and `reset()` snaps immediately. Direct drag and zoom stay responsive.
