@@ -17,13 +17,16 @@
 | [`cormorant-garamond/LICENSE`](cormorant-garamond/LICENSE) | Cormorant Garamond（经 Fontsource） | 5.2.6 | SIL OFL 1.1 | `@fontsource/cormorant-garamond/LICENSE` |
 | [`esbuild/LICENSE.md`](esbuild/LICENSE.md) | esbuild（仅开发/构建） | 0.25.10 | MIT | `esbuild/LICENSE.md` |
 | [`playwright/LICENSE`](playwright/LICENSE) | Playwright / @playwright/test / playwright-core（仅开发/测试） | 1.54.2 | Apache-2.0 | `playwright/LICENSE` |
+| [`axe-core/LICENSE`](axe-core/LICENSE)、[`axe-core/LICENSE-3RD-PARTY.txt`](axe-core/LICENSE-3RD-PARTY.txt) | @axe-core/playwright 与 axe-core（仅开发/测试） | 4.10.2 / 4.10.3 | MPL-2.0（含第三方声明） | `@axe-core/playwright/LICENSE`、`axe-core/LICENSE`、`axe-core/LICENSE-3RD-PARTY.txt` |
 
 说明：
 
-- Three.js 与 MediaPipe 会随 `docs/` 部署；`esbuild` 和 `playwright` 只在本地开发、构建、
-  测试时使用，**不会**进入部署产物。
+- Three.js 与 MediaPipe 会随 `docs/` 部署；`esbuild`、`playwright` 与 `axe-core` 只在本地开发、
+  构建、测试时使用，**不会**进入部署产物。
 - `playwright`、`@playwright/test`、`playwright-core` 三个包自带的 `LICENSE` 内容完全相同
   （SHA-256 一致），所以这里只保留一份。
+- `@axe-core/playwright` 与 `axe-core` 的 `LICENSE` 均为 MPL-2.0，内容相同（仅末尾换行差异），
+  这里保留 `axe-core` 的版本；`LICENSE-3RD-PARTY.txt` 是 `axe-core` 内置第三方组件的声明。
 - Cormorant Garamond 的 OFL 文本同时存在于 `assets/fonts/OFL-CormorantGaramond.txt`，与
   `cormorant-garamond/LICENSE` 逐字节一致。
 - MediaPipe 的 `NOTICE` 体积较大（约 1.39 MB，26,418 行），原样保留。前 16 行是
@@ -65,9 +68,16 @@ cp node_modules/@mediapipe/tasks-vision/NOTICE third-party/mediapipe-tasks-visio
 cp node_modules/@fontsource/cormorant-garamond/LICENSE third-party/cormorant-garamond/LICENSE
 cp node_modules/esbuild/LICENSE.md third-party/esbuild/LICENSE.md
 cp node_modules/playwright/LICENSE third-party/playwright/LICENSE
+cp node_modules/axe-core/LICENSE third-party/axe-core/LICENSE
+cp node_modules/axe-core/LICENSE-3RD-PARTY.txt third-party/axe-core/LICENSE-3RD-PARTY.txt
 ```
 
-`npm run build` 会把整个 `third-party/` 复制到 `docs/third-party/`，因此部署后可以通过
-`/pink-christmas/third-party/three/LICENSE`、`/pink-christmas/third-party/mediapipe-tasks-vision/NOTICE`
-等具体路径直接访问这些许可原文（目录本身没有索引页）；仓库根目录的
+`npm run build` 会把整个 `third-party/` 复制到 `docs/third-party/`，因此部署后可以：
+
+- 打开 `https://chengtaoxu23-prog.github.io/pink-christmas/third-party/` 查看本页（GitHub Pages
+  会把 `README.md` 呈现为该目录的页面）；
+- 或直接访问具体文件，例如 `/pink-christmas/third-party/three/LICENSE`、
+  `/pink-christmas/third-party/mediapipe-tasks-vision/NOTICE`。
+
+本地 `npm run serve` 不做目录索引，直接访问具体文件路径即可。仓库根目录的
 `THIRD_PARTY_NOTICES.md` 与 `README.md` 不在构建复制清单里。

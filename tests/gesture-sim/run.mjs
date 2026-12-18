@@ -575,7 +575,7 @@ async function scenarioSensitivity(browser) {
     await feedSynthetic(page, feed2.sequence(POSE.fist, 49, { wrist }));
     const level1Short = await readState(page);
     const level1ShortSnow = level1Short.events.filter((e) => e.id === 'snow').length;
-    rec.check('sensitivity 1 does not trigger snow at ~1.39 s', level1ShortSnow === snowBeforeLevel1, { snowEventsBefore: snowBeforeLevel1, snowEventsNow: level1ShortSnow, frames: 49, elapsedFromPoseMs: 33 * (49 - 5) });
+    rec.check('sensitivity 1 does not trigger snow at ~1.42 s', level1ShortSnow === snowBeforeLevel1, { snowEventsBefore: snowBeforeLevel1, snowEventsNow: level1ShortSnow, frames: 49, elapsedFromPoseMs: 33 * (48 - 5) });
     await feedSynthetic(page, feed2.sequence(POSE.fist, 2, { wrist }));
     await page.waitForTimeout(120);
     const level1 = await readState(page);

@@ -2732,7 +2732,7 @@ html.no-js :is(.hud, .stage-note, .wish-star-layer, .whisper, .dock, .toast-regi
   transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
 }
 .wish-form textarea::placeholder {
-  color: rgba(242, 218, 226, 0.42);
+  color: rgba(242, 218, 226, 0.58);
   font-style: italic;
   letter-spacing: 0.06em;
 }

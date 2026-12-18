@@ -74,7 +74,13 @@ test.describe('fake camera gesture smoke', () => {
         null,
         { timeout: 100_000 },
       );
-      await page.waitForTimeout(900); // let the loading overlay fade out
+      // Wait for the loading overlay's 0.4 s fade to finish instead of relying
+      // on a fixed delay; parallel workers can stretch that transition.
+      await page.waitForFunction(
+        () => getComputedStyle(document.getElementById('camera-loading')).visibility === 'hidden',
+        null,
+        { timeout: 4_000 },
+      );
 
       const state = await page.evaluate(() => {
         const panel = document.getElementById('gesture-panel');

@@ -82,6 +82,8 @@ export class GiftUI {
     this.hotspotButtons = new Map();
 
     this._dialogCount = 0;
+    this._dialogTriggers = new Map();
+    this._pendingWishTrigger = null;
     this._wishResolve = null;
     this._letterResolve = null;
     this._wishStar = null;
@@ -159,6 +161,8 @@ export class GiftUI {
           this._enterResolve();
           this._enterResolve = null;
         }
+        const skip = document.querySelector('.skip-link');
+        if (skip) skip.setAttribute('href', '#dock');
         const gestureButton = $('#gesture-btn');
         gestureButton?.focus({ preventScroll: true });
         window.setTimeout(() => {
@@ -206,11 +210,29 @@ export class GiftUI {
       const resetButton = $('#reset-progress-btn');
       if (resetButton) resetButton.textContent = '重新开始';
     }
-    if (this._dialogCount === 0) this._pumpWhisper();
+    const trigger = this._dialogTriggers.get(dialog);
+    this._dialogTriggers.delete(dialog);
+    if (this._dialogCount === 0) {
+      // WebKit does not focus buttons on click, so native <dialog> focus
+      // restoration can land on <body>. Put focus back on the real trigger.
+      if (trigger && trigger.isConnected && typeof trigger.focus === 'function') {
+        trigger.focus({ preventScroll: true });
+      }
+      this._pumpWhisper();
+    }
   }
 
-  showDialog(dialog) {
+  showDialog(dialog, trigger = null) {
     if (!dialog || dialog.open) return;
+    const active = document.activeElement;
+    const restoreTo =
+      trigger && typeof trigger.focus === 'function'
+        ? trigger
+        : active && active !== document.body && typeof active.focus === 'function'
+          ? active
+          : null;
+    if (restoreTo) this._dialogTriggers.set(dialog, restoreTo);
+    else this._dialogTriggers.delete(dialog);
     dialog.showModal();
     this._onDialogOpened();
   }
@@ -220,17 +242,17 @@ export class GiftUI {
     dialog.close();
   }
 
-  openCameraDialog() {
+  openCameraDialog(trigger = null) {
     if (this.cameraDialog.open) return;
     const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
     const inAppNote = $('#camera-inapp');
     if (inAppNote) inAppNote.hidden = !isWeChat;
-    this.showDialog(this.cameraDialog);
+    this.showDialog(this.cameraDialog, trigger);
   }
 
-  openHints() {
+  openHints(trigger = null) {
     if (this.hintsDialog.open) return;
-    this.showDialog(this.hintsDialog);
+    this.showDialog(this.hintsDialog, trigger);
   }
 
   /* ------------------------------------------------------------------ */
@@ -258,13 +280,13 @@ export class GiftUI {
   /* wish                                                                */
   /* ------------------------------------------------------------------ */
 
-  _openWishDialog(initial = '') {
+  _openWishDialog(initial = '', trigger = null) {
     this.wishInput.value = initial;
     this.wishError.textContent = '';
     this.wishCopyBtn.hidden = !initial;
     this.wishCopyBtn.textContent = '复制愿望';
     this._syncWishCount();
-    this.showDialog(this.wishDialog);
+    this.showDialog(this.wishDialog, trigger);
     requestAnimationFrame(() => {
       this.wishInput.focus({ preventScroll: true });
       this.wishInput.setSelectionRange(this.wishInput.value.length, this.wishInput.value.length);
@@ -275,9 +297,14 @@ export class GiftUI {
   requestWish(initialWish = '') {
     if (this.wishDialog.open) return Promise.resolve(null);
     if (this._wishResolve) this._wishResolve(null);
+    const active = document.activeElement;
+    const trigger =
+      this._pendingWishTrigger ||
+      (active && active !== document.body && typeof active.focus === 'function' ? active : null);
+    this._pendingWishTrigger = null;
     return new Promise((resolve) => {
       this._wishResolve = resolve;
-      this._openWishDialog(initialWish);
+      this._openWishDialog(initialWish, trigger);
     });
   }
 
@@ -346,7 +373,10 @@ export class GiftUI {
           <path d="M12 2.4c.5 5.3 3.7 8.5 9.1 9.1-5.4.6-8.6 3.8-9.1 9.1-.5-5.3-3.7-8.5-9.1-9.1 5.4-.6 8.6-3.8 9.1-9.1Z" />
         </svg>
         <span class="wish-star__label">我的愿望</span>`;
-      button.addEventListener('click', () => this.onWishStarActivate());
+      button.addEventListener('click', () => {
+        this._pendingWishTrigger = button;
+        this.onWishStarActivate();
+      });
       const narrow = window.matchMedia('(max-width: 700px)').matches;
       button.style.left = narrow ? '78%' : '83%';
       button.style.top = narrow ? '31%' : '30%';

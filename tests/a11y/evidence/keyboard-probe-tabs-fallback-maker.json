@@ -1,0 +1,396 @@
+{
+  "tabWalk": [
+    {
+      "id": "sound-btn",
+      "cls": "icon-button",
+      "label": "关闭声音",
+      "dataId": null,
+      "inView": true,
+      "rect": [
+        1142,
+        19,
+        44,
+        44
+      ],
+      "hit": null
+    },
+    {
+      "id": "reset-view-btn",
+      "cls": "icon-button",
+      "label": "回到正面视角",
+      "dataId": null,
+      "inView": true,
+      "rect": [
+        1196,
+        19,
+        44,
+        44
+      ],
+      "hit": null
+    },
+    {
+      "id": "gesture-btn",
+      "cls": "dock__main",
+      "label": null,
+      "dataId": null,
+      "inView": true,
+      "rect": [
+        494,
+        724,
+        119,
+        48
+      ],
+      "hit": null
+    },
+    {
+      "id": "hints-btn",
+      "cls": "dock__hints",
+      "label": null,
+      "dataId": null,
+      "inView": true,
+      "rect": [
+        624,
+        724,
+        161,
+        48
+      ],
+      "hit": null
+    },
+    {
+      "id": null,
+      "cls": "hotspot",
+      "label": "许愿星",
+      "dataId": "star",
+      "inView": true,
+      "rect": [
+        617,
+        84,
+        44,
+        44
+      ],
+      "hit": "scene"
+    },
+    {
+      "id": null,
+      "cls": "hotspot",
+      "label": "许愿球 1",
+      "dataId": "ball-0",
+      "inView": true,
+      "rect": [
+        770,
+        351,
+        44,
+        44
+      ],
+      "hit": "scene"
+    },
+    {
+      "id": null,
+      "cls": "hotspot",
+      "label": "许愿球 2",
+      "dataId": "ball-1",
+      "inView": true,
+      "rect": [
+        635,
+        197,
+        44,
+        44
+      ],
+      "hit": "scene"
+    },
+    {
+      "id": null,
+      "cls": "hotspot",
+      "label": "许愿球 3",
+      "dataId": "ball-2",
+      "inView": true,
+      "rect": [
+        446,
+        492,
+        44,
+        44
+      ],
+      "hit": "scene"
+    },
+    {
+      "id": null,
+      "cls": "hotspot",
+      "label": "心形挂饰",
+      "dataId": "heart",
+      "inView": true,
+      "rect": [
+        725,
+        459,
+        44,
+        44
+      ],
+      "hit": "scene"
+    },
+    {
+      "id": null,
+      "cls": "hotspot",
+      "label": "雪景球挂饰",
+      "dataId": "globe",
+      "inView": true,
+      "rect": [
+        467,
+        330,
+        44,
+        44
+      ],
+      "hit": "scene"
+    },
+    {
+      "id": null,
+      "cls": "hotspot",
+      "label": "灯球挂饰",
+      "dataId": "light",
+      "inView": true,
+      "rect": [
+        562,
+        191,
+        44,
+        44
+      ],
+      "hit": "scene"
+    },
+    {
+      "id": null,
+      "cls": "hotspot",
+      "label": "礼物盒 1",
+      "dataId": "gift-0",
+      "inView": true,
+      "rect": [
+        792,
+        684,
+        44,
+        44
+      ],
+      "hit": "scene"
+    },
+    {
+      "id": null,
+      "cls": "hotspot",
+      "label": "礼物盒 2",
+      "dataId": "gift-1",
+      "inView": true,
+      "rect": [
+        384,
+        652,
+        44,
+        44
+      ],
+      "hit": "scene"
+    },
+    {
+      "body": true
+    },
+    {
+      "id": null,
+      "cls": "skip-link",
+      "label": null,
+      "dataId": null,
+      "inView": false,
+      "rect": [
+        12,
+        -67,
+        106,
+        44
+      ],
+      "hit": null
+    },
+    {
+      "id": "brand",
+      "cls": "brand",
+      "label": "Merry Christmas，回到圣诞树标题",
+      "dataId": null,
+      "inView": true,
+      "rect": [
+        32,
+        13,
+        216,
+        55
+      ],
+      "hit": null
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "star",
+      "hidden": false,
+      "label": "许愿星"
+    },
+    {
+      "id": "ball-0",
+      "hidden": false,
+      "label": "许愿球 1"
+    },
+    {
+      "id": "ball-1",
+      "hidden": false,
+      "label": "许愿球 2"
+    },
+    {
+      "id": "ball-2",
+      "hidden": false,
+      "label": "许愿球 3"
+    },
+    {
+      "id": "ball-3",
+      "hidden": true,
+      "label": "许愿球 4"
+    },
+    {
+      "id": "ball-4",
+      "hidden": true,
+      "label": "许愿球 5"
+    },
+    {
+      "id": "ball-5",
+      "hidden": true,
+      "label": "许愿球 6"
+    },
+    {
+      "id": "ball-6",
+      "hidden": true,
+      "label": "许愿球 7"
+    },
+    {
+      "id": "heart",
+      "hidden": false,
+      "label": "心形挂饰"
+    },
+    {
+      "id": "globe",
+      "hidden": false,
+      "label": "雪景球挂饰"
+    },
+    {
+      "id": "light",
+      "hidden": false,
+      "label": "灯球挂饰"
+    },
+    {
+      "id": "gift-0",
+      "hidden": false,
+      "label": "礼物盒 1"
+    },
+    {
+      "id": "gift-1",
+      "hidden": false,
+      "label": "礼物盒 2"
+    },
+    {
+      "id": "gift-2",
+      "hidden": true,
+      "label": "礼物盒 3"
+    },
+    {
+      "id": "bell",
+      "hidden": true,
+      "label": "树后的铃铛"
+    },
+    {
+      "id": "envelope",
+      "hidden": true,
+      "label": "树下的一封信"
+    }
+  ],
+  "hotspotFocusStyle": {
+    "outline": "none 3px",
+    "beforeContent": "\"\"",
+    "beforeBorder": "2px solid rgb(255, 246, 238)",
+    "beforeBg": "radial-gradient(circle, rgb(255, 246, 238) 0px, rgb(255, 246",
+    "afterContent": "\"许愿星\"",
+    "afterColor": "rgb(255, 244, 236)",
+    "afterBg": "rgba(24, 9, 20, 0.93)"
+  },
+  "fallback": {
+    "active": "BODY",
+    "role": null,
+    "ariaLive": null,
+    "tabindex": null,
+    "heading": "光线暂时走神了",
+    "appInert": true,
+    "coverHidden": true,
+    "focusables": [
+      "skip-link"
+    ]
+  },
+  "maker": {
+    "skip": {
+      "href": "#main",
+      "targetTabindex": "-1"
+    },
+    "afterSkip": {
+      "activeId": "main",
+      "activeTag": "MAIN"
+    },
+    "tabOrder": [
+      "from",
+      "msg",
+      "generate",
+      "BODY",
+      "skip-link",
+      "to",
+      "from",
+      "msg",
+      "generate",
+      "skip-link",
+      "to",
+      "from"
+    ],
+    "afterGenerate": {
+      "activeId": "generate",
+      "status": "链接已生成，可以复制发给那个人，或先打开预览确认一下。",
+      "resultHidden": false,
+      "resultLabel": "result-title",
+      "copyBtnLabel": "复制链接",
+      "urlValueLen": 262,
+      "urlDescribedBy": "url-warning",
+      "warningText": ""
+    },
+    "afterGenerateTabs": [
+      {
+        "id": "gift-url",
+        "text": "",
+        "label": null
+      },
+      {
+        "id": "copy-link",
+        "text": "复制链接",
+        "label": null
+      },
+      {
+        "id": "open-preview",
+        "text": "打开预览",
+        "label": null
+      },
+      {
+        "id": "BODY",
+        "text": "跳到主要内容\n\n    \n   ",
+        "label": null
+      },
+      {
+        "id": "skip-link",
+        "text": "跳到主要内容",
+        "label": null
+      },
+      {
+        "id": "to",
+        "text": "",
+        "label": null
+      },
+      {
+        "id": "from",
+        "text": "",
+        "label": null
+      },
+      {
+        "id": "msg",
+        "text": "",
+        "label": null
+      }
+    ]
+  }
+}

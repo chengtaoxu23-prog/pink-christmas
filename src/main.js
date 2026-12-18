@@ -55,6 +55,12 @@ function showFallback(message) {
   }
   const app = $('app');
   if (app) app.inert = true;
+  const skip = document.querySelector('.skip-link');
+  if (skip) skip.setAttribute('href', '#webgl-fallback');
+  if (fallback) {
+    fallback.setAttribute('tabindex', '-1');
+    fallback.focus?.({ preventScroll: true });
+  }
 }
 
 const data = parseGiftParams(window.location.search);
@@ -287,8 +293,8 @@ enterButton?.addEventListener('click', () => {
   void enterGift();
 });
 
-hintsButton?.addEventListener('click', () => {
-  ui.openHints();
+hintsButton?.addEventListener('click', (event) => {
+  ui.openHints(event.currentTarget);
   ui.hideStageNote();
 });
 
@@ -669,6 +675,7 @@ function resetGestureVisuals() {
   fistStart = 0;
   fistFired = false;
   clearPointState();
+  setGestureChip('把手举到画面里');
 }
 
 function updateGestureChipForPose(pose, hasMetrics) {
@@ -706,28 +713,30 @@ function classifyGesturePose(label, score, metrics) {
   const threshold = [0.6, 0.5, 0.4][gestureSensitivity - 1] || 0.5;
   const mapped = score >= threshold ? GESTURE_LABEL_MAP[label] || null : null;
 
-  if (mapped === 'victory' && metrics.victory) return 'victory';
-  if (mapped === 'ily' && metrics.ily) return 'ily';
-  if (mapped === 'point' && metrics.pointing) return 'point';
-  if (mapped === 'fist' && metrics.fist) return 'fist';
+  // A label only wins when the landmarks agree. If MediaPipe sees "Open_Palm"
+  // while the hand is clearly a fist, trust the concrete geometry instead of
+  // rotating when the person meant to squeeze. Real pointing is also protected
+  // from being mistaken for a pinch.
+  const labelAgrees =
+    mapped === 'open'
+      ? metrics.openPalm && !metrics.pinch
+      : mapped === 'point'
+        ? metrics.pointing
+        : mapped === 'fist'
+          ? metrics.fist
+          : mapped === 'victory'
+            ? metrics.victory
+            : mapped === 'ily'
+              ? metrics.ily
+              : false;
+  if (mapped && labelAgrees) return mapped;
 
-  if (metrics.pinch) {
-    // A strong point with a genuinely extended index finger should never zoom.
-    if (mapped === 'point' && metrics.pointing) return 'point';
-    if (mapped === 'victory') return 'victory';
-    if (mapped === 'ily') return 'ily';
-    return 'pinch';
-  }
-
-  if (mapped === 'open') return 'open';
-
-  if (!mapped) {
-    if (metrics.victory) return 'victory';
-    if (metrics.ily) return 'ily';
-    if (metrics.fist) return 'fist';
-    if (metrics.pointing) return 'point';
-    if (metrics.openPalm) return 'open';
-  }
+  if (metrics.pinch) return 'pinch';
+  if (metrics.pointing) return 'point';
+  if (metrics.victory) return 'victory';
+  if (metrics.ily) return 'ily';
+  if (metrics.fist) return 'fist';
+  if (metrics.openPalm) return 'open';
   return mapped || 'none';
 }
 
@@ -1136,7 +1145,7 @@ function toggleGestureCollapsed() {
   }
 }
 
-gestureButton?.addEventListener('click', () => {
+gestureButton?.addEventListener('click', (event) => {
   if (!entered) return;
   if (gesturePanelOpen) {
     const failed = !gestureActive && !gestureStarting && gesturePanel?.dataset.gestureState === 'error';
@@ -1146,7 +1155,7 @@ gestureButton?.addEventListener('click', () => {
       toggleGestureCollapsed();
     }
   } else {
-    ui.openCameraDialog();
+    ui.openCameraDialog(event.currentTarget);
   }
 });
 

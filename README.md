@@ -66,7 +66,7 @@
 - **食指指向挂饰，停一下**：星形光标在挂饰上停留约 0.8 秒（默认灵敏度）即可触碰。
 - **拇指和食指捏住并保持，整只手上下移动**：抬高拉近，放低推远。
 
-面板里还有**灵敏度**三档（稳一点 / 标准 / 灵敏）、折叠与关闭按钮。关闭面板、切到后台或离开页面时，摄像头会被释放。面板底部写着：「还有几个小动作，都藏在底部的『小秘密』里。」
+面板里还有**灵敏度**三档（稳一点 / 标准 / 灵敏）、折叠与关闭按钮。关闭面板、切到后台或离开页面时，摄像头会被释放。面板底部写着：「还有几个小动作，藏在线索里。」
 
 小提示：
 
@@ -140,7 +140,7 @@
 - **MediaPipe Tasks Vision 1.4.0**（`@mediapipe/tasks-vision`）：手势识别。运行时、WASM 与模型全部自托管在 `assets/gesture/`，不使用 CDN；`GestureService` 懒加载，只有点开隔空手势才会下载。
 - **Web Audio API**：原创八音盒圆舞曲与全部音效实时合成，没有音频文件。
 - **Canvas 2D**：程序化粒子特效，全部由代码绘制，没有位图素材。
-- **构建与测试**：esbuild 0.25.10 打包；Node 内置测试运行器做单元测试；Playwright 1.54.2 做浏览器端到端测试。
+- **构建与测试**：esbuild 0.25.10 打包；Node 内置测试运行器做单元测试；Playwright 1.54.2 做端到端测试与跨浏览器核对；`@axe-core/playwright` 做无障碍审计。
 - **字体**：Cormorant Garamond（本地 woff2，SIL OFL 1.1）；中文使用系统字体栈。
 
 ### 本地开发
@@ -155,7 +155,7 @@ npm run serve        # 预览构建产物：http://127.0.0.1:4173/
 ```
 
 - `npm run build` 会先**清空 `docs/`**，再重新生成：把 `src/main.js`、`src/maker.js` 打包到 `docs/assets/`（含共享 chunk、CSS、带哈希的字体），复制 `index.html`、`maker.html`、`favicon.svg`、`robots.txt`、`og.jpg`（若根目录存在）、`third-party/`，以及 `assets/gesture/` 下的运行时、WASM 与模型。
-- 整个 `docs/` 约 25 MB（本次核对）：其中约 24 MB 是 `assets/gesture/` 的 WASM 与模型，约 1 MB 是随附的许可文本。这样换来的是手势识别完全自托管、不依赖外部 CDN。
+- 整个 `docs/` 约 27 MB（本次核对）：其中约 24 MB 是 `assets/gesture/` 的 WASM 与模型，约 2 MB 是随附的许可文本，其余是脚本、样式、字体与分享图。这样换来的是手势识别完全自托管、不依赖外部 CDN。
 - `npm run serve` 只提供 `docs/`，不监听源码变化；改完源码记得重新 `npm run build`。它默认绑定 `127.0.0.1:4173`，可以用 `PORT=4181 npm run serve` 换端口，并设置 `cache-control: no-store`。
 - 制作页的本地地址是 `http://127.0.0.1:4173/maker.html`；在本地生成的链接会指向 `http://127.0.0.1:4173/...`，部署后则会自动指向正式地址，不需要改代码。
 - 若 `assets/gesture/` 缺少 `vision_bundle.mjs`、`wasm/` 或模型，构建脚本会静默跳过缺失项，手势模式到运行时会报「手势识别模型没能加载」。改动资源后可以检查 `docs/assets/gesture/` 是否齐全。
@@ -169,17 +169,24 @@ npm test             # 先单元测试，再端到端测试
 ```
 
 - **单元测试**（`tests/unit/`）：覆盖音频合成、手势关键点数学、相机控制器等纯逻辑；当前 119 个用例全部通过（在 Node 26.13.1 下核对，以你本机实际运行结果为准）。
-- **端到端测试**（`tests/e2e/`，配置在 `playwright.config.mjs`）：覆盖封面进入、场景拖拽/缩放/重置、十个小秘密与进度持久化、个性化链接与文本安全、制作页、弹窗、合成手势帧、假摄像头冒烟、移动端布局与 reduced-motion 等。通常先构建再跑：
+- **端到端测试**（`tests/e2e/`，配置在 `playwright.config.mjs`）：共 **37** 个用例，覆盖封面进入、场景拖拽/缩放/重置、十个小秘密与进度持久化、个性化链接与文本安全、制作页、弹窗、合成手势帧、假摄像头冒烟、移动端布局与 reduced-motion 等。已知问题（MediaPipe 的 INFO 日志、`feedGesture` 测试钩子的限制、并发运行下的偶发 flake）与逐项覆盖/运行记录见 [`tests/e2e/BUG_REPORT.md`](tests/e2e/BUG_REPORT.md)。通常先构建再跑：
 
   ```sh
   npm run build && npm run test:e2e
   ```
 
   - 配置会通过 `webServer` 自动启动 `node scripts/serve.mjs`（`127.0.0.1:4173`，`reuseExistingServer: true`，已有服务会被复用），所以一般不需要手动另开预览服务；`docs/` 仍需先构建好。
+  - **先构建一次再跑，不要并发**：请单独完成一次 `npm run build`，然后只运行一轮 `npm run test:e2e`；测试运行期间不要重建 `docs/`，也不要同时开另一轮 Playwright，混合构建会造成偶发失败。
   - 端口冲突时可用 `E2E_PORT` 或 `PORT` 换端口；也可以设置 `E2E_BASE_URL` 指向一个已经构建好的站点地址（此时配置不再启动 `webServer`）。默认使用 2 个 worker，可用 `E2E_WORKERS=1` 强制串行。
   - 测试使用**系统 Chrome**（`channel: 'chrome'`，无头模式），不下载额外浏览器；WebGL 场景的 Chromium 参数包含 `--use-angle=metal`、`--enable-webgl`、`--ignore-gpu-blocklist`，并带 `--autoplay-policy=no-user-gesture-required`。假摄像头用例会另开 Chrome，带 `--use-fake-device-for-media-stream`、`--use-fake-ui-for-media-stream` 并授予摄像头权限；它依赖 `docs/assets/gesture/` 里已构建好的本地模型。
   - 一般不需要额外环境变量；测试报告、trace 与失败截图输出到 `/tmp/pinkshots/`（`outputDir` 为 `/tmp/pinkshots/playwright-artifacts`，截图仅在失败时保留），不提交进仓库；通过用例的截图证据也会写到 `/tmp/pinkshots/e2e-*.png`。
   - 测试页面支持 `?test=1&quality=high` 等调试参数（见下文）；手势逻辑可以不开摄像头，用 `window.__giftTest.feedGesture()` 直接喂帧。
+
+- **另外几个手工校验脚本**（不在 `npm` scripts 里；同样需要先 `npm run build` 并让站点在本地可访问）：
+
+  - 无障碍审计：`node tests/a11y/axe-audit.mjs`（可用 `A11Y_BASE_URL` 指向已有站点；原始结果与截图写到 `/tmp/pinkshots/a11y`）。
+  - 跨浏览器冒烟：`node tests/cross-browser/verify.mjs webkit` 或 `node tests/cross-browser/verify.mjs firefox`（需要已安装对应的 Playwright 浏览器；结果写到 `tests/cross-browser/results-<engine>.json` 与 `/tmp/pinkshots/cross-<engine>-*.png`；仓库里带了一份 `results-webkit.json` 供参考）。
+  - 手势压力模拟：`node tests/gesture-sim/run.mjs`（可加场景名，例如 `open,pinch`；证据写到 `/tmp/gesture-sim`）。
 
 ### 调试参数与测试钩子
 
@@ -217,7 +224,7 @@ npm test             # 先单元测试，再端到端测试
 
 注意：
 
-- Pages 只发布 `docs/` 里的内容；根目录的 `README.md` 与 `THIRD_PARTY_NOTICES.md` 不随构建复制（`favicon.svg`、`robots.txt`、`og.jpg`、`third-party/` 会由构建复制进 `docs/`）。部署后的许可原文在 `/pink-christmas/third-party/three/LICENSE`、`/pink-christmas/third-party/mediapipe-tasks-vision/LICENSE` 等具体文件路径（该目录没有索引页）。
+- Pages 只发布 `docs/` 里的内容；根目录的 `README.md` 与 `THIRD_PARTY_NOTICES.md` 不随构建复制（`favicon.svg`、`robots.txt`、`og.jpg`、`third-party/` 会由构建复制进 `docs/`）。部署后可通过 `/pink-christmas/third-party/` 查看 `third-party/README.md` 呈现的来源说明与文件列表，或直接访问 `/pink-christmas/third-party/three/LICENSE`、`/pink-christmas/third-party/mediapipe-tasks-vision/LICENSE` 等文件；本地 `npm run serve` 不做目录索引，直接访问具体文件路径即可。
 - 之后每次改动源码、文案、样式，或者新增 `og.jpg`、`favicon.svg`、`robots.txt`，都要重新 `npm run build` 并提交 `docs/`。
 - 页面默认 `noindex, nofollow`，`robots.txt` 也全部 `Disallow: /`；这是有意为之，方便把礼物只分享给想分享的人。
 
@@ -272,6 +279,7 @@ pink-christmas/
 │   ├── config.js             默认文案、长度上限、URL 解析/生成、十个小秘密的线索文案
 │   ├── store.js              localStorage 进度、本机文字记录与偏好（按收礼人隔离）
 │   ├── audio.js              原创八音盒圆舞曲与全部音效（Web Audio 实时合成）
+│   ├── privacy.js            同源 fetch 守卫：拦截跨域请求（含 MediaPipe 指标上报）
 │   ├── scene/
 │   │   └── ChristmasScene.js Three.js 场景：圣诞树、挂饰、雪、可交互物件与后期
 │   ├── view/
@@ -293,11 +301,13 @@ pink-christmas/
 │   └── gesture/              MediaPipe 运行时、WASM 与 gesture_recognizer.task（自托管）
 ├── scripts/
 │   ├── build.mjs             esbuild 打包 + 静态文件/许可/手势资源复制到 docs/
-│   ├── serve.mjs             本地静态预览服务器（127.0.0.1:4173）
-│   └── _*.mjs                开发/发布辅助脚本（截图、分享图、上线核对等；不属于构建或测试流程，发布前可删除）
+│   └── serve.mjs             本地静态预览服务器（127.0.0.1:4173）
 ├── tests/
 │   ├── unit/                 Node 内置测试运行器（音频、手势数学、相机控制）
-│   └── e2e/                  Playwright 端到端测试（配置见 playwright.config.mjs）
+│   ├── e2e/                  Playwright 端到端测试（37 个用例；已知问题见 e2e/BUG_REPORT.md）
+│   ├── a11y/                 axe 无障碍审计脚本（@axe-core/playwright）
+│   ├── cross-browser/        WebKit / Firefox 跨浏览器冒烟脚本与结果
+│   └── gesture-sim/          手势关键点与姿态压力模拟脚本
 ├── third-party/              第三方许可原文与来源说明（会被复制到 docs/third-party/）
 ├── docs/                     构建产物：提交到 main，由 GitHub Pages 发布
 ├── README.md
@@ -318,7 +328,7 @@ pink-christmas/
 ### 已知限制
 
 - 隔空手势需要 HTTPS（或 localhost）、可用摄像头与 WebAssembly；部分内置浏览器或旧设备不支持。只识别**单只手**。
-- 首次开启手势需要加载约 23 MB 资源（经 GitHub Pages 压缩传输约 10 MB）；部署产物约 25 MB，移动网络下第一次会慢一些。
+- 首次开启手势需要加载约 23 MB 资源（经 GitHub Pages 压缩传输约 10 MB）；部署产物约 27 MB，移动网络下第一次会慢一些。
 - 手势识别依赖 MediaPipe 的模型与阈值；光线、背景、手离镜头的距离都会影响识别。灵敏度三档可以缓解，但触控体验始终完整可用。
 - 进度只存在本机浏览器，不跨设备同步；清理浏览器数据会丢失进度。
 - 页面以中文为主，英文只用于装饰性标题；没有做多语言切换。

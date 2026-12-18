@@ -20,7 +20,7 @@
 <body>
   <a class="skip-link" href="#enter-btn">跳到礼物</a>
 
-  <div id="app" class="app" data-entered="false">
+  <div id="app" class="app" role="main" data-entered="false">
     <canvas id="scene" class="scene-canvas" role="img" aria-label="一棵由玫瑰粉丝带和轻纱组成的粉色圣诞树，周围飘着雪，树下有三只礼物盒。" aria-describedby="scene-help"></canvas>
     <div class="atmosphere" aria-hidden="true">
       <div class="atmosphere__moon"></div>
@@ -66,14 +66,14 @@
       <span>拖动旋转</span><i></i><span>滚轮 / 双指缩放</span><i></i><span>点击发亮的挂饰</span>
     </div>
 
-    <div class="wish-star-layer" id="wish-star-layer"></div>
+    <div class="wish-star-layer" id="wish-star-layer" role="group" aria-label="我的愿望"></div>
 
     <div class="whisper" id="whisper" role="status" aria-live="polite" hidden>
       <span class="whisper__spark" aria-hidden="true"></span>
       <p class="whisper__text" id="whisper-text"></p>
     </div>
 
-    <nav class="dock" id="dock" aria-label="礼物控制">
+    <nav class="dock" id="dock" aria-label="礼物控制" tabindex="-1">
       <button class="dock__main" id="gesture-btn" type="button" aria-expanded="false" aria-controls="gesture-panel">
         <svg class="dock__icon" viewBox="0 0 32 32" aria-hidden="true">
           <path d="M11.5 15V7.4a1.7 1.7 0 0 1 3.4 0v6.2" />
@@ -109,7 +109,7 @@
           </div>
         </div>
         <div class="gesture-panel__tools">
-          <button class="panel-icon" id="gesture-collapse-btn" type="button" aria-label="收起手势面板" aria-expanded="true">
+          <button class="panel-icon" id="gesture-collapse-btn" type="button" aria-label="收起手势面板" aria-expanded="true" aria-controls="gesture-panel">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6" /></svg>
           </button>
           <button class="panel-icon" id="gesture-close-btn" type="button" aria-label="关闭隔空手势">
@@ -171,7 +171,7 @@
       </svg>
     </div>
 
-    <div class="hotspots" id="hotspots" aria-label="圣诞树上的互动挂饰"></div>
+    <div class="hotspots" id="hotspots" role="group" aria-label="圣诞树上的互动挂饰"></div>
 
     <div class="loaded-mark" id="loaded-mark" aria-hidden="true"></div>
   </div>
@@ -266,7 +266,7 @@
           <p class="eyebrow">LITTLE SECRETS</p>
           <h2 class="dialog__title" id="hints-title">十个小秘密</h2>
         </div>
-        <div class="hints__total" aria-label="已发现">
+        <div class="hints__total" role="group" aria-label="已发现">
           <span id="hints-total-found">0</span><small>/ 10</small>
         </div>
       </div>
@@ -304,10 +304,10 @@
     </div>
   </dialog>
 
-  <div class="fallback" id="webgl-fallback" hidden>
+  <div class="fallback" id="webgl-fallback" role="alert" aria-labelledby="fallback-title" tabindex="-1" hidden>
     <div class="fallback__card">
       <p class="eyebrow">A LITTLE PINK CHRISTMAS</p>
-      <h2>这棵树需要一点更新的光</h2>
+      <h2 id="fallback-title">这棵树需要一点更新的光</h2>
       <p>这台设备或浏览器暂时打不开 3D 场景。请用最新版的 Chrome、Edge 或 Safari 再试一次。</p>
       <p class="fallback__note">礼物不会跑掉，它在这里等你。</p>
     </div>

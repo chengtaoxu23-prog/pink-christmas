@@ -1,6 +1,6 @@
 {
   "engine": "webkit",
-  "startedAt": "2026-12-18T17:11:27.100Z",
+  "startedAt": "2026-12-18T17:13:33.806Z",
   "base": "http://127.0.0.1:4173",
   "browserVersion": "26.0",
   "capabilities": {
@@ -115,7 +115,7 @@
     {
       "id": "desktop: cover screenshot is non-trivial",
       "ok": true,
-      "detail": "1649854 bytes"
+      "detail": "1651119 bytes"
     },
     {
       "id": "desktop: no horizontal overflow at 1440x900",
@@ -145,12 +145,12 @@
     {
       "id": "desktop: WebGL scene renders frames, shaders, geometry, post-processing",
       "ok": true,
-      "detail": "{\"frame\":3024,\"calls\":1,\"programs\":30,\"textures\":17,\"geometries\":105,\"children\":7,\"composerPasses\":3,\"dataUrlLength\":30434}"
+      "detail": "{\"frame\":2964,\"calls\":1,\"programs\":30,\"textures\":17,\"geometries\":105,\"children\":7,\"composerPasses\":3,\"dataUrlLength\":30434}"
     },
     {
       "id": "desktop: entered screenshot shows rendered scene (non-blank)",
       "ok": true,
-      "detail": "1387129 bytes"
+      "detail": "1385980 bytes"
     },
     {
       "id": "desktop: post-enter Tab reaches a focusable control or records default-Safari behaviour",
@@ -160,7 +160,7 @@
     {
       "id": "desktop: mouse drag rotates theta",
       "ok": true,
-      "detail": "theta 0.160→-1.589, phi 1.460→1.460"
+      "detail": "theta 0.160→-1.590, phi 1.460→1.460"
     },
     {
       "id": "desktop: wheel zooms in",
@@ -175,12 +175,12 @@
     {
       "id": "desktop: keyboard ArrowLeft orbits the tree",
       "ok": true,
-      "detail": "theta 0.160→1.746"
+      "detail": "theta 0.160→1.757"
     },
     {
       "id": "desktop: hints dialog opens natively, focus inside, modal flag on, auto-rotate paused",
       "ok": true,
-      "detail": "{\"modal\":true,\"auto\":false,\"focusInside\":true,\"active\":\"dialog__close\",\"rows\":10,\"total\":\"0\",\"count\":\"0 / 10\",\"paper\":{\"x\":410.0570983886719,\"y\":16.198301315307617,\"w\":619.8857421875,\"h\":867.8401489257812,\"right\":1029.9428405761719,\"bottom\":884.0384502410889}}"
+      "detail": "{\"modal\":true,\"auto\":false,\"focusInside\":true,\"active\":\"dialog__close\",\"rows\":10,\"total\":\"0\",\"count\":\"0 / 10\",\"paper\":{\"x\":410.030029296875,\"y\":16.104305267333984,\"w\":619.93994140625,\"h\":867.9158935546875,\"right\":1029.969970703125,\"bottom\":884.0201988220215}}"
     },
     {
       "id": "desktop: hints list shows 10 rows",
@@ -200,12 +200,12 @@
     {
       "id": "desktop: clicking backdrop closes hints",
       "ok": true,
-      "detail": "{\"active\":\"BODY\",\"open\":false,\"visible\":false}"
+      "detail": "{\"active\":\"hints-dialog\",\"open\":false,\"visible\":false}"
     },
     {
       "id": "desktop: focus returns to hints trigger after backdrop close (native dialog focus restoration)",
       "ok": false,
-      "detail": "active=BODY (expected hints-btn)"
+      "detail": "active=hints-dialog (expected hints-btn)"
     },
     {
       "id": "desktop: close button closes hints",
@@ -225,12 +225,12 @@
     {
       "id": "desktop: wish submit marks progress and closes dialog",
       "ok": true,
-      "detail": "{\"open\":false,\"visible\":false,\"found\":1,\"active\":\"BUTTON\"}"
+      "detail": "{\"open\":false,\"visible\":false,\"found\":1,\"active\":\"star\",\"activeCls\":\"hotspot\"}"
     },
     {
-      "id": "desktop: focus returns to star hotspot after wish submit (native dialog focus restoration)",
-      "ok": false,
-      "detail": "active=BUTTON (expected star)"
+      "id": "desktop: focus returns to star hotspot after wish submit (keyboard-opened dialog)",
+      "ok": true,
+      "detail": "active=star (expected star)"
     },
     {
       "id": "desktop: saved wish prefilled, copy button gives feedback without closing dialog",
@@ -275,7 +275,7 @@
     {
       "id": "desktop: camera denial does not crash; panel reaches error/ready state",
       "ok": true,
-      "detail": "{\"camState\":\"ready\",\"state\":\"ready\",\"panelHidden\":false,\"loadingText\":\"正在打开摄像头…\",\"chip\":\"把手举到画面里\",\"videoStream\":true,\"auto\":false}"
+      "detail": "{\"camState\":\"error\",\"state\":\"error\",\"panelHidden\":false,\"loadingText\":\"摄像头权限被拒绝了。可在浏览器地址栏重新允许，再试一次。\",\"chip\":\"摄像头没有打开\",\"videoStream\":false,\"auto\":true}"
     },
     {
       "id": "desktop: closing gesture panel releases camera and resumes auto-rotate",
@@ -285,7 +285,7 @@
     {
       "id": "desktop: full desktop session diagnostics clean except MediaPipe/getUserMedia noise",
       "ok": true,
-      "detail": "{\"consoleErrors\":[\"INFO: Created TensorFlow Lite XNNPACK delegate for CPU.\"],\"pageErrors\":[],\"failedRequests\":[],\"badResponses\":[],\"dialogs\":[]}"
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[],\"failedRequests\":[],\"badResponses\":[],\"dialogs\":[]}"
     },
     {
       "id": "personalized: names in title/cover/brand/letter",
@@ -330,7 +330,7 @@
     {
       "id": "reduced-motion: media query honored by view/scene/fx and auto-rotate disabled",
       "ok": true,
-      "detail": "{\"pre\":{\"media\":true,\"reduced\":true,\"sceneReduced\":true,\"fxReduced\":true,\"auto\":false,\"theta\":0.16},\"enterMs\":897,\"rmEntered\":{\"auto\":false,\"autoRotating\":false,\"theta\":0.16,\"active\":\"gesture-btn\"}}"
+      "detail": "{\"pre\":{\"media\":true,\"reduced\":true,\"sceneReduced\":true,\"fxReduced\":true,\"auto\":false,\"theta\":0.16},\"enterMs\":896,\"rmEntered\":{\"auto\":false,\"autoRotating\":false,\"theta\":0.16,\"active\":\"gesture-btn\"}}"
     },
     {
       "id": "reduced-motion: idle theta does not drift",
@@ -350,7 +350,7 @@
     {
       "id": "mobile: cover fits 390x844 with no horizontal overflow and 44px+ CTA",
       "ok": true,
-      "detail": "{\"ov0\":{\"innerWidth\":390,\"innerHeight\":844,\"docSW\":390,\"bodySW\":390},\"coverBox\":{\"x\":0,\"y\":0,\"w\":390,\"h\":844,\"top\":0,\"right\":390,\"bottom\":844,\"left\":0,\"cx\":195,\"cy\":422},\"enterBox\":{\"x\":109.6875,\"y\":552.4986572265625,\"w\":170.609375,\"h\":54,\"top\":552.4986572265625,\"right\":280.296875,\"bottom\":606.4986572265625,\"left\":109.6875,\"cx\":194.9921875,\"cy\":579.4986572265625}}"
+      "detail": "{\"ov0\":{\"innerWidth\":390,\"innerHeight\":844,\"docSW\":390,\"bodySW\":390},\"coverBox\":{\"x\":0,\"y\":0,\"w\":390,\"h\":844,\"top\":0,\"right\":390,\"bottom\":844,\"left\":0,\"cx\":195,\"cy\":422},\"enterBox\":{\"x\":109.6875,\"y\":552.5059204101562,\"w\":170.609375,\"h\":54,\"top\":552.5059204101562,\"right\":280.296875,\"bottom\":606.5059204101562,\"left\":109.6875,\"cx\":194.9921875,\"cy\":579.5059204101562}}"
     },
     {
       "id": "mobile: enter button initially focused after cover renders",
@@ -360,7 +360,7 @@
     {
       "id": "mobile: cover screenshot non-trivial",
       "ok": true,
-      "detail": "1734262 bytes"
+      "detail": "1733946 bytes"
     },
     {
       "id": "mobile: after tap-enter, no horizontal overflow; dock/controls visible and hit-testable",
@@ -370,7 +370,7 @@
     {
       "id": "mobile: entered scene screenshot non-trivial (tree rendered)",
       "ok": true,
-      "detail": "1541273 bytes"
+      "detail": "1538844 bytes"
     },
     {
       "id": "mobile: two-finger touch pinch zooms without rotating",
@@ -400,7 +400,7 @@
     {
       "id": "mobile: camera dialog fits, enable button >=44px, no camera requested on open",
       "ok": true,
-      "detail": "{\"paper\":{\"x\":10.034067153930664,\"y\":130.42210388183594,\"right\":379.96595191955566,\"bottom\":713.8146209716797},\"enable\":{\"w\":329.939208984375,\"h\":47.99114990234375},\"title\":\"把手伸给这棵树\",\"docSW\":390}"
+      "detail": "{\"paper\":{\"x\":10.033270835876465,\"y\":130.4180908203125,\"right\":379.96674251556396,\"bottom\":713.8131713867188},\"enable\":{\"w\":329.940673828125,\"h\":47.9913330078125},\"title\":\"把手伸给这棵树\",\"docSW\":390}"
     },
     {
       "id": "mobile: diagnostics clean",
@@ -410,16 +410,11 @@
   ],
   "diagnostics": {
     "desktop": {
-      "consoleErrors": [
-        "INFO: Created TensorFlow Lite XNNPACK delegate for CPU."
-      ],
+      "consoleErrors": [],
       "consoleWarnings": [
-        "W1218 17:11:42.312999 2119184 gesture_recognizer_graph.cc:150] HandGestureRecognizerGraph contains CPU only ops, so only this subgraph runs on XNNPACK; HandLandmarkerGraph keeps the requested acceleration.",
+        "W1218 17:13:51.747000 2119184 gesture_recognizer_graph.cc:150] HandGestureRecognizerGraph contains CPU only ops, so only this subgraph runs on XNNPACK; HandLandmarkerGraph keeps the requested acceleration.",
         "WebGL: non-portable extension enabled: WEBGL_polygon_mode",
-        "W1218 17:11:42.359000 2119184 gl_context.cc:1136] OpenGL error checking is disabled",
-        "W1218 17:11:45.849999 2119184 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.",
-        "W1218 17:11:45.849999 2119184 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.",
-        "W1218 17:11:45.867000 2119184 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX."
+        "W1218 17:13:51.780000 2119184 gl_context.cc:1136] OpenGL error checking is disabled"
       ],
       "pageErrors": [],
       "failedRequests": [],
@@ -429,11 +424,11 @@
         "http://127.0.0.1:4173/?test=1&quality=high",
         "http://127.0.0.1:4173/assets/app.css",
         "http://127.0.0.1:4173/assets/app.js",
-        "http://127.0.0.1:4173/assets/chunks/chunk-YMRPM65Z.js",
         "http://127.0.0.1:4173/assets/cormorant-garamond-latin-300-normal-35QW4ZZX.woff2",
         "http://127.0.0.1:4173/assets/cormorant-garamond-latin-400-italic-I5MQXJDL.woff2",
         "http://127.0.0.1:4173/assets/cormorant-garamond-latin-400-normal-WQ2RPA6D.woff2",
         "http://127.0.0.1:4173/assets/cormorant-garamond-latin-500-normal-2JNAKPEZ.woff2",
+        "http://127.0.0.1:4173/assets/chunks/chunk-YMRPM65Z.js",
         "http://127.0.0.1:4173/assets/gesture/vision_bundle.mjs",
         "http://127.0.0.1:4173/assets/gesture/gesture_recognizer.task",
         "http://127.0.0.1:4173/assets/gesture/wasm/vision_wasm_internal.js",
@@ -478,10 +473,10 @@
         "http://127.0.0.1:4173/maker.html",
         "http://127.0.0.1:4173/assets/maker.css",
         "http://127.0.0.1:4173/assets/maker.js",
-        "http://127.0.0.1:4173/assets/chunks/chunk-YMRPM65Z.js",
         "http://127.0.0.1:4173/assets/cormorant-garamond-latin-500-normal-2JNAKPEZ.woff2",
         "http://127.0.0.1:4173/assets/cormorant-garamond-latin-400-italic-I5MQXJDL.woff2",
         "http://127.0.0.1:4173/assets/cormorant-garamond-latin-400-normal-WQ2RPA6D.woff2",
+        "http://127.0.0.1:4173/assets/chunks/chunk-YMRPM65Z.js",
         "http://127.0.0.1:4173/assets/cormorant-garamond-latin-300-normal-35QW4ZZX.woff2"
       ]
     },
@@ -514,11 +509,11 @@
         "http://127.0.0.1:4173/?test=1&quality=high",
         "http://127.0.0.1:4173/assets/app.css",
         "http://127.0.0.1:4173/assets/app.js",
+        "http://127.0.0.1:4173/assets/chunks/chunk-YMRPM65Z.js",
         "http://127.0.0.1:4173/assets/cormorant-garamond-latin-300-normal-35QW4ZZX.woff2",
         "http://127.0.0.1:4173/assets/cormorant-garamond-latin-400-italic-I5MQXJDL.woff2",
         "http://127.0.0.1:4173/assets/cormorant-garamond-latin-400-normal-WQ2RPA6D.woff2",
-        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-500-normal-2JNAKPEZ.woff2",
-        "http://127.0.0.1:4173/assets/chunks/chunk-YMRPM65Z.js"
+        "http://127.0.0.1:4173/assets/cormorant-garamond-latin-500-normal-2JNAKPEZ.woff2"
       ]
     }
   },
@@ -526,59 +521,58 @@
     {
       "name": "desktop-cover",
       "file": "/tmp/pinkshots/cross-webkit-desktop-cover.png",
-      "bytes": 1649854
+      "bytes": 1651119
     },
     {
       "name": "desktop-entered",
       "file": "/tmp/pinkshots/cross-webkit-desktop-entered.png",
-      "bytes": 1387129
+      "bytes": 1385980
     },
     {
       "name": "desktop-hints",
       "file": "/tmp/pinkshots/cross-webkit-desktop-hints.png",
-      "bytes": 1701224
+      "bytes": 1692289
     },
     {
       "name": "desktop-camera-dialog",
       "file": "/tmp/pinkshots/cross-webkit-desktop-camera-dialog.png",
-      "bytes": 1470611
+      "bytes": 1478626
     },
     {
       "name": "desktop-letter",
       "file": "/tmp/pinkshots/cross-webkit-desktop-letter.png",
-      "bytes": 1407102
+      "bytes": 1407480
     },
     {
       "name": "desktop-maker",
       "file": "/tmp/pinkshots/cross-webkit-desktop-maker.png",
-      "bytes": 1678418
+      "bytes": 1678684
     },
     {
       "name": "mobile-cover",
       "file": "/tmp/pinkshots/cross-webkit-mobile-cover.png",
-      "bytes": 1734262
+      "bytes": 1733946
     },
     {
       "name": "mobile-entered",
       "file": "/tmp/pinkshots/cross-webkit-mobile-entered.png",
-      "bytes": 1541273
+      "bytes": 1538844
     },
     {
       "name": "mobile-hints",
       "file": "/tmp/pinkshots/cross-webkit-mobile-hints.png",
-      "bytes": 1898234
+      "bytes": 1899166
     },
     {
       "name": "mobile-camera-dialog",
       "file": "/tmp/pinkshots/cross-webkit-mobile-camera-dialog.png",
-      "bytes": 1675010
+      "bytes": 1674695
     }
   ],
   "notes": [
     "WebKit Tab from the focused enter button moved focus to <body> (default-safari-tab-skips-buttons); native Tab-to-buttons is off by default in Safari/WebKit. Enter, pointer and programmatic focus still work; re-focusing #enter-btn before Enter.",
     "WebKit Tab after entering the scene also moved focus to <body>; hotspot buttons are not reachable via native Tab without Safari's \"Press Tab to highlight each item\" setting. Programmatic focus + Enter on .hotspot[data-id=\"star\"] is tested below.",
-    "camera-denied path on webkit: state=ready after 3717ms, panel={\"state\":\"ready\",\"panelHidden\":false,\"loadingText\":\"正在打开摄像头…\",\"chip\":\"把手举到画面里\",\"videoStream\":true,\"auto\":false}",
-    "camera-denied simulation was active but panel reported ready — investigate getUserMedia reference capture (webkit)"
+    "camera-denied path on webkit: state=error after 200ms, panel={\"state\":\"error\",\"panelHidden\":false,\"loadingText\":\"摄像头权限被拒绝了。可在浏览器地址栏重新允许，再试一次。\",\"chip\":\"摄像头没有打开\",\"videoStream\":false,\"auto\":true}"
   ],
-  "finishedAt": "2026-12-18T17:12:10.804Z"
+  "finishedAt": "2026-12-18T17:14:17.420Z"
 }

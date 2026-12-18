@@ -1,0 +1,683 @@
+{
+  "coverInitialActive": {
+    "tag": "BUTTON",
+    "id": "enter-btn",
+    "cls": "enter-button",
+    "label": null,
+    "dataId": null,
+    "text": "拆开礼物",
+    "hidden": false
+  },
+  "coverTabs": [
+    {
+      "tag": "BUTTON",
+      "id": "cover-sound-btn",
+      "cls": "cover__sound",
+      "label": "关闭音乐",
+      "dataId": null,
+      "text": "音乐 · 开",
+      "hidden": false
+    },
+    {
+      "tag": "BODY",
+      "body": true
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "cls": "skip-link",
+      "label": null,
+      "dataId": null,
+      "text": "跳到礼物",
+      "hidden": false
+    },
+    {
+      "tag": "BUTTON",
+      "id": "enter-btn",
+      "cls": "enter-button",
+      "label": null,
+      "dataId": null,
+      "text": "拆开礼物",
+      "hidden": false
+    }
+  ],
+  "coverSkip": {
+    "active": {
+      "tag": "BUTTON",
+      "id": "enter-btn",
+      "cls": "enter-button",
+      "label": null,
+      "dataId": null,
+      "text": "拆开礼物",
+      "hidden": false
+    },
+    "hash": "#enter-btn"
+  },
+  "afterEnterActive": {
+    "tag": "BUTTON",
+    "id": "gesture-btn",
+    "cls": "dock__main",
+    "label": null,
+    "dataId": null,
+    "text": "隔空手势",
+    "hidden": false
+  },
+  "dom": {
+    "hotspots": {
+      "role": null,
+      "label": "圣诞树上的互动挂饰",
+      "hasButtons": 16
+    },
+    "wishStarLayer": {
+      "role": null,
+      "label": "我的愿望",
+      "hasButtons": 0
+    },
+    "gestureBtn": {
+      "expanded": "false",
+      "controls": "gesture-panel",
+      "haspopup": null
+    },
+    "hotspotCount": 16,
+    "visibleHotspots": [
+      {
+        "id": "star",
+        "label": "许愿星",
+        "r": [
+          619,
+          84,
+          44,
+          44
+        ]
+      },
+      {
+        "id": "ball-0",
+        "label": "许愿球 1",
+        "r": [
+          771,
+          352,
+          44,
+          44
+        ]
+      },
+      {
+        "id": "ball-1",
+        "label": "许愿球 2",
+        "r": [
+          636,
+          198,
+          44,
+          44
+        ]
+      },
+      {
+        "id": "ball-2",
+        "label": "许愿球 3",
+        "r": [
+          446,
+          492,
+          44,
+          44
+        ]
+      },
+      {
+        "id": "heart",
+        "label": "心形挂饰",
+        "r": [
+          725,
+          458,
+          44,
+          44
+        ]
+      },
+      {
+        "id": "globe",
+        "label": "雪景球挂饰",
+        "r": [
+          467,
+          329,
+          44,
+          44
+        ]
+      },
+      {
+        "id": "light",
+        "label": "灯球挂饰",
+        "r": [
+          563,
+          193,
+          44,
+          44
+        ]
+      },
+      {
+        "id": "gift-0",
+        "label": "礼物盒 1",
+        "r": [
+          790,
+          685,
+          44,
+          44
+        ]
+      },
+      {
+        "id": "gift-1",
+        "label": "礼物盒 2",
+        "r": [
+          383,
+          652,
+          44,
+          44
+        ]
+      }
+    ],
+    "skip": {
+      "href": "#enter-btn",
+      "targetHidden": false,
+      "coverHidden": true
+    },
+    "scene": {
+      "role": "img",
+      "label": "一棵由玫瑰粉丝带和轻纱组成的粉色圣诞树，周围飘着雪，树下有三只礼物盒。",
+      "describedby": "scene-help",
+      "tabindex": null
+    },
+    "stageNote": {
+      "ariaHidden": "true",
+      "text": "拖动旋转滚轮 / 双指缩放点击发亮的挂饰"
+    }
+  },
+  "shiftTabsFromGesture": [
+    {
+      "tag": "BUTTON",
+      "id": "reset-view-btn",
+      "cls": "icon-button",
+      "label": "回到正面视角",
+      "dataId": null,
+      "text": "",
+      "hidden": false
+    },
+    {
+      "tag": "BUTTON",
+      "id": "sound-btn",
+      "cls": "icon-button",
+      "label": "关闭声音",
+      "dataId": null,
+      "text": "",
+      "hidden": false
+    },
+    {
+      "tag": "BUTTON",
+      "id": "brand",
+      "cls": "brand",
+      "label": "Merry Christmas，回到圣诞树标题",
+      "dataId": null,
+      "text": "Merry Christmas\n    ",
+      "hidden": false
+    },
+    {
+      "tag": "A",
+      "id": "",
+      "cls": "skip-link",
+      "label": null,
+      "dataId": null,
+      "text": "跳到礼物",
+      "hidden": false
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "cls": "hotspot",
+      "label": "礼物盒 2",
+      "dataId": "gift-1",
+      "text": "",
+      "hidden": false
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "cls": "hotspot",
+      "label": "礼物盒 1",
+      "dataId": "gift-0",
+      "text": "",
+      "hidden": false
+    }
+  ],
+  "enterSkip": {
+    "active": {
+      "tag": "BODY",
+      "body": true
+    },
+    "hash": "#enter-btn"
+  },
+  "tabWalk": [
+    {
+      "id": "brand",
+      "cls": "brand",
+      "label": "Merry Christmas，回到圣诞树标题",
+      "dataId": null,
+      "inView": true,
+      "rect": [
+        32,
+        13,
+        216,
+        55
+      ],
+      "outline": "solid 2px",
+      "coveredBy": null,
+      "dialogsOpen": []
+    }
+  ],
+  "collapse": {
+    "panelCollapsed": true,
+    "gestureBtnExpanded": "true",
+    "collapseBtnExpanded": "false",
+    "collapseBtnLabel": "展开手势面板",
+    "collapseBtnControls": null
+  },
+  "afterPanelClose": {
+    "active": {
+      "tag": "BUTTON",
+      "id": "gesture-btn",
+      "cls": "dock__main",
+      "label": null,
+      "dataId": null,
+      "text": "隔空手势",
+      "hidden": false
+    },
+    "panelHidden": true,
+    "gestureExpanded": "false"
+  },
+  "hints": {
+    "initial": {
+      "tag": "DIV",
+      "id": "",
+      "cls": "dialog__paper dialog__paper--hints",
+      "label": null,
+      "dataId": null,
+      "text": "LITTLE SECRETS\n     ",
+      "hidden": false
+    },
+    "tabs": [
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "dialog__close",
+        "label": "关闭线索",
+        "dataId": null,
+        "text": "",
+        "hidden": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "reset-progress-btn",
+        "cls": "text-button",
+        "label": null,
+        "dataId": null,
+        "text": "重新开始",
+        "hidden": false
+      },
+      {
+        "tag": "BODY",
+        "body": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "dialog__close",
+        "label": "关闭线索",
+        "dataId": null,
+        "text": "",
+        "hidden": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "reset-progress-btn",
+        "cls": "text-button",
+        "label": null,
+        "dataId": null,
+        "text": "重新开始",
+        "hidden": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "dialog__close",
+        "label": "关闭线索",
+        "dataId": null,
+        "text": "",
+        "hidden": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "reset-progress-btn",
+        "cls": "text-button",
+        "label": null,
+        "dataId": null,
+        "text": "重新开始",
+        "hidden": false
+      },
+      {
+        "tag": "BODY",
+        "body": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "dialog__close",
+        "label": "关闭线索",
+        "dataId": null,
+        "text": "",
+        "hidden": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "reset-progress-btn",
+        "cls": "text-button",
+        "label": null,
+        "dataId": null,
+        "text": "重新开始",
+        "hidden": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "dialog__close",
+        "label": "关闭线索",
+        "dataId": null,
+        "text": "",
+        "hidden": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "reset-progress-btn",
+        "cls": "text-button",
+        "label": null,
+        "dataId": null,
+        "text": "重新开始",
+        "hidden": false
+      },
+      {
+        "tag": "BODY",
+        "body": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "dialog__close",
+        "label": "关闭线索",
+        "dataId": null,
+        "text": "",
+        "hidden": false
+      }
+    ],
+    "inside": true,
+    "afterEscape": {
+      "tag": "BUTTON",
+      "id": "hints-btn",
+      "cls": "dock__hints",
+      "label": null,
+      "dataId": null,
+      "text": "小秘密\n        0 / 10",
+      "hidden": false
+    }
+  },
+  "letter": {
+    "envBefore": {
+      "hidden": false,
+      "label": "树下的一封信",
+      "rect": [
+        456,
+        622,
+        44,
+        44
+      ]
+    },
+    "initial": {
+      "tag": "BUTTON",
+      "id": "",
+      "cls": "dialog__close",
+      "label": "把信收好",
+      "dataId": null,
+      "text": "",
+      "hidden": false
+    },
+    "tabs": [
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "button button--primary",
+        "label": null,
+        "dataId": null,
+        "text": "把信收好",
+        "hidden": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "dialog__close",
+        "label": "把信收好",
+        "dataId": null,
+        "text": "",
+        "hidden": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "button button--primary",
+        "label": null,
+        "dataId": null,
+        "text": "把信收好",
+        "hidden": false
+      },
+      {
+        "tag": "BODY",
+        "body": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "dialog__close",
+        "label": "把信收好",
+        "dataId": null,
+        "text": "",
+        "hidden": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "button button--primary",
+        "label": null,
+        "dataId": null,
+        "text": "把信收好",
+        "hidden": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "dialog__close",
+        "label": "把信收好",
+        "dataId": null,
+        "text": "",
+        "hidden": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "button button--primary",
+        "label": null,
+        "dataId": null,
+        "text": "把信收好",
+        "hidden": false
+      },
+      {
+        "tag": "BODY",
+        "body": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "dialog__close",
+        "label": "把信收好",
+        "dataId": null,
+        "text": "",
+        "hidden": false
+      }
+    ],
+    "inside": [
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+    ],
+    "afterEscape": {
+      "tag": "BUTTON",
+      "id": "",
+      "cls": "hotspot",
+      "label": "树下的一封信",
+      "dataId": "envelope",
+      "text": "",
+      "hidden": false
+    },
+    "afterState": {
+      "envHidden": false,
+      "envExists": true,
+      "letterOpen": false
+    }
+  },
+  "rotation": {
+    "visibleStart": [
+      "star",
+      "ball-0",
+      "ball-1",
+      "ball-2",
+      "heart",
+      "globe",
+      "light",
+      "gift-0",
+      "gift-1",
+      "envelope"
+    ],
+    "target": "star",
+    "trace": [
+      {
+        "hidden": false,
+        "activeIsTarget": true,
+        "activeTag": "BUTTON",
+        "activeId": null,
+        "theta": -0.44
+      },
+      {
+        "hidden": false,
+        "activeIsTarget": true,
+        "activeTag": "BUTTON",
+        "activeId": null,
+        "theta": -1.27
+      },
+      {
+        "hidden": false,
+        "activeIsTarget": true,
+        "activeTag": "BUTTON",
+        "activeId": null,
+        "theta": -2.1
+      },
+      {
+        "hidden": false,
+        "activeIsTarget": true,
+        "activeTag": "BUTTON",
+        "activeId": null,
+        "theta": -2.94
+      },
+      {
+        "hidden": false,
+        "activeIsTarget": true,
+        "activeTag": "BUTTON",
+        "activeId": null,
+        "theta": -3.77
+      },
+      {
+        "hidden": false,
+        "activeIsTarget": true,
+        "activeTag": "BUTTON",
+        "activeId": null,
+        "theta": -4.6
+      },
+      {
+        "hidden": false,
+        "activeIsTarget": true,
+        "activeTag": "BUTTON",
+        "activeId": null,
+        "theta": -5.43
+      },
+      {
+        "hidden": false,
+        "activeIsTarget": true,
+        "activeTag": "BUTTON",
+        "activeId": null,
+        "theta": -6.26
+      },
+      {
+        "hidden": false,
+        "activeIsTarget": true,
+        "activeTag": "BUTTON",
+        "activeId": null,
+        "theta": -7.1
+      },
+      {
+        "hidden": false,
+        "activeIsTarget": true,
+        "activeTag": "BUTTON",
+        "activeId": null,
+        "theta": -7.93
+      },
+      {
+        "hidden": false,
+        "activeIsTarget": true,
+        "activeTag": "BUTTON",
+        "activeId": null,
+        "theta": -8.76
+      },
+      {
+        "hidden": false,
+        "activeIsTarget": true,
+        "activeTag": "BUTTON",
+        "activeId": null,
+        "theta": -9.59
+      },
+      {
+        "hidden": false,
+        "activeIsTarget": true,
+        "activeTag": "BUTTON",
+        "activeId": null,
+        "theta": -10.42
+      },
+      {
+        "hidden": false,
+        "activeIsTarget": true,
+        "activeTag": "BUTTON",
+        "activeId": null,
+        "theta": -11.26
+      },
+      {
+        "hidden": false,
+        "activeIsTarget": true,
+        "activeTag": "BUTTON",
+        "activeId": null,
+        "theta": -12.09
+      },
+      {
+        "hidden": false,
+        "activeIsTarget": true,
+        "activeTag": "BUTTON",
+        "activeId": null,
+        "theta": -12.92
+      }
+    ]
+  }
+}

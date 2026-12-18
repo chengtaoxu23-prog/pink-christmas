@@ -380,9 +380,12 @@ try {
   await waitModal(page, false);
   await page.waitForTimeout(700);
   const wishDone = await page.evaluate(() => ({ found: window.__giftTest.director.foundCount, active: document.activeElement?.id, wishStar: Boolean(document.querySelector('.wish-star')) }));
-  const wishClosed = await page.evaluate(() => ({ open: document.getElementById('wish-dialog').open, visible: document.getElementById('wish-dialog').getClientRects().length > 0, found: window.__giftTest.director.foundCount, active: document.activeElement?.id || document.activeElement?.tagName }));
+  const wishClosed = await page.evaluate(() => {
+    const a = document.activeElement;
+    return { open: document.getElementById('wish-dialog').open, visible: document.getElementById('wish-dialog').getClientRects().length > 0, found: window.__giftTest.director.foundCount, active: a?.dataset?.id || a?.id || a?.tagName, activeCls: String(a?.className || '') };
+  });
   record('desktop: wish submit marks progress and closes dialog', wishClosed.found === 1 && wishClosed.open === false && wishClosed.visible === false, JSON.stringify(wishClosed));
-  record('desktop: focus returns to star hotspot after wish submit (native dialog focus restoration)', wishClosed.active === 'star', `active=${wishClosed.active} (expected star)`);
+  record('desktop: focus returns to star hotspot after wish submit (keyboard-opened dialog)', wishClosed.active === 'star', `active=${wishClosed.active} (expected star)`);
   await page.locator('.wish-star').click();
   await page.waitForFunction(() => document.getElementById('wish-dialog').open === true);
   await page.waitForTimeout(250);
@@ -428,9 +431,10 @@ try {
   record('desktop: "先用手触摸" quiet button closes camera dialog', await page.evaluate(() => { const d = document.getElementById('camera-dialog'); return d.open === false && d.getClientRects().length === 0; }), '');
   // camera denied path: reject getUserMedia before enabling
   await page.evaluate(() => {
-    Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+    const fake = { getUserMedia: () => Promise.reject(new DOMException('Permission denied', 'NotAllowedError')) };
+    Object.defineProperty(Navigator.prototype, 'mediaDevices', {
       configurable: true,
-      value: () => Promise.reject(new DOMException('Permission denied', 'NotAllowedError')),
+      get: () => fake,
     });
   });
   const overrideActive = await page.evaluate(async () => {

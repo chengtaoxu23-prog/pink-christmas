@@ -41,7 +41,8 @@ Cormorant Garamond 字体除外），除另有说明外，版权归项目作者�
 | 工具 | 版本 | 许可 | 用途 | 许可原文 |
 | --- | --- | --- | --- | --- |
 | **esbuild**（含可选平台二进制 `@esbuild/*`） | 0.25.10 | MIT | 打包 JS/CSS、提取字体与静态资源 | [`third-party/esbuild/LICENSE.md`](third-party/esbuild/LICENSE.md) |
-| **Playwright**（`playwright`、`@playwright/test`、`playwright-core`） | 1.54.2 | Apache-2.0 | 浏览器端到端测试与本地截图辅助脚本 | [`third-party/playwright/LICENSE`](third-party/playwright/LICENSE)（三个包许可文本相同，仅保留一份） |
+| **Playwright**（`playwright`、`@playwright/test`、`playwright-core`） | 1.54.2 | Apache-2.0 | 浏览器端到端测试、无障碍审计、跨浏览器核对与手势压力脚本 | [`third-party/playwright/LICENSE`](third-party/playwright/LICENSE)（三个包许可文本相同，仅保留一份） |
+| **@axe-core/playwright**（含传递依赖 **axe-core**） | 4.10.2 / 4.10.3 | MPL-2.0 | 无障碍审计（`tests/a11y/axe-audit.mjs`） | [`third-party/axe-core/LICENSE`](third-party/axe-core/LICENSE)、[`LICENSE-3RD-PARTY.txt`](third-party/axe-core/LICENSE-3RD-PARTY.txt) |
 | **Node.js 内置测试运行器**（`node --test`） | 随 Node.js 提供（Node 18+ 起可用；本项目建议 Node 20+） | Node.js 自身许可（MIT 及第三方声明） | 运行 `tests/unit/` 单元测试 | 不随仓库分发，未复制 |
 | **fsevents**（Playwright 依赖树中的 macOS 可选包） | 2.3.2 | MIT | 仅本地文件监听 | 不随仓库分发，未复制 |
 
@@ -51,11 +52,13 @@ GitHub Pages 发布**。列出它们是为了让依赖清单保持完整。
 ## 三、随附的许可原文
 
 所有原文均位于 [`third-party/`](third-party/)，并会在 `npm run build` 时整体复制到
-`docs/third-party/`。部署后可访问具体文件，例如
+`docs/third-party/`。部署后可通过
+`https://chengtaoxu23-prog.github.io/pink-christmas/third-party/` 查看来源说明与文件列表
+（GitHub Pages 会把 `third-party/README.md` 呈现为目录页），或直接访问具体文件，例如
 `https://chengtaoxu23-prog.github.io/pink-christmas/third-party/three/LICENSE` 或
-`https://chengtaoxu23-prog.github.io/pink-christmas/third-party/mediapipe-tasks-vision/NOTICE`
-（目录本身没有索引页；仓库创建并启用 Pages 后生效）。文件与来源的对应关系、SHA-256 以及
-刷新命令见 [`third-party/README.md`](third-party/README.md)。
+`https://chengtaoxu23-prog.github.io/pink-christmas/third-party/mediapipe-tasks-vision/NOTICE`。
+本地 `npm run serve` 不做目录索引，请直接访问具体文件路径。文件与来源的对应关系、SHA-256
+以及刷新命令见 [`third-party/README.md`](third-party/README.md)。
 
 - `third-party/three/LICENSE` — Three.js MIT 许可
 - `third-party/mediapipe-tasks-vision/LICENSE` — Apache License 2.0
@@ -63,8 +66,10 @@ GitHub Pages 发布**。列出它们是为了让依赖清单保持完整。
 - `third-party/cormorant-garamond/LICENSE` — SIL Open Font License 1.1
 - `third-party/esbuild/LICENSE.md` — esbuild MIT 许可
 - `third-party/playwright/LICENSE` — Playwright Apache-2.0 许可
+- `third-party/axe-core/LICENSE` — MPL-2.0（@axe-core/playwright 与 axe-core 共用文本）
+- `third-party/axe-core/LICENSE-3RD-PARTY.txt` — axe-core 内置第三方组件声明
 
-## 四、MediaPipe 的隐私与指标上报（请发布者留意）
+## 四、MediaPipe 的隐私与指标上报（本站点已拦截）
 
 `@mediapipe/tasks-vision` 的 `NOTICE` 开头（第 1–16 行）原文如下，复制自随包的
 `node_modules/@mediapipe/tasks-vision/NOTICE`：
@@ -96,8 +101,8 @@ GitHub Pages 发布**。列出它们是为了让依赖清单保持完整。
    适用法律取得用户知情同意。本项目自身没有账号、后端、Cookie 或统计脚本，但
    `@mediapipe/tasks-vision@1.4.0` 的 `vision_bundle.mjs` 中确实包含指标上报逻辑：
    在持续推理约 30 秒后开始累积统计，约每 60 秒（以及关闭识别器时）向
-   `https://odml.pa.googleapis.com/v1/log` 发送一次性能指标；实际是否成功发送取决于
-   运行时配置、网络环境与浏览器策略。
+   `https://odml.pa.googleapis.com/v1/log` 发送一次性能指标（若不加拦截，实际是否成功发送
+   取决于运行时配置、网络环境与浏览器策略）。
 3. **本站点已主动拦截这类指标请求**：`src/privacy.js` 中的同源 fetch 守卫会让
    `vision_bundle.mjs` 发出的所有跨域请求得到空响应（不做真实网络传输），`index.html`
    的 Content-Security-Policy 同时把 `connect-src` 限制为同源。模型、WASM、字体等
@@ -113,6 +118,8 @@ GitHub Pages 发布**。列出它们是为了让依赖清单保持完整。
   （原创八音盒圆舞曲，由 Web Audio 实时合成）均为本项目原创或程序化生成。
 - `favicon.svg` 与页面文案为原创；英文装饰字体 Cormorant Garamond 的许可见上。
 - 若转载或再分发本项目的页面，请保留本文件与 `third-party/` 中的许可原文。
+- 测试与校验脚本（`tests/e2e`、`tests/a11y`、`tests/cross-browser`、`tests/gesture-sim`）只在本地
+  开发时运行，不会进入 `docs/`；它们用到的 Playwright 与 axe-core 许可见上表及 `third-party/`。
 
 ---
 
