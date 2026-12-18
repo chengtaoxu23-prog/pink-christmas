@@ -1,0 +1,1351 @@
+import './styles/app.css';
+import { parseGiftParams } from './config.js';
+import { GiftStore } from './store.js';
+import { ChristmasScene } from './scene/ChristmasScene.js';
+import { ViewController } from './view/ViewController.js';
+import { ParticleFX } from './fx/ParticleFX.js';
+import { Soundscape } from './audio.js';
+import { GiftUI } from './ui/GiftUI.js';
+import { EggDirector } from './experience/EggDirector.js';
+import { GestureService } from './gesture/GestureService.js';
+import { handMetrics, smoothPoint, mapToViewport } from './gesture/handMath.js';
+
+const $ = (id) => document.getElementById(id);
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const nowMs = () => performance.now();
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+const settle = (value) => {
+  if (value && typeof value.catch === 'function') value.catch(() => {});
+  return value;
+};
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const params = new URLSearchParams(window.location.search);
+const testMode = params.has('test');
+const explicitQuality = ['high', 'medium', 'low'].includes(params.get('quality'))
+  ? params.get('quality')
+  : null;
+
+document.documentElement.classList.remove('no-js');
+document.documentElement.dataset.palette = 'rose';
+
+function detectQuality() {
+  const memory = Number(navigator.deviceMemory || 8);
+  const cores = Number(navigator.hardwareConcurrency || 8);
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  const mobileUA = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  if (memory <= 2 || cores <= 2) return 'low';
+  if (coarse || mobileUA || memory <= 4) return 'medium';
+  return 'high';
+}
+
+function showFallback(message) {
+  const cover = $('cover');
+  if (cover) cover.hidden = true;
+  const fallback = $('webgl-fallback');
+  if (fallback) {
+    const title = fallback.querySelector('h2');
+    const text = fallback.querySelector('p:not(.eyebrow):not(.fallback__note)');
+    if (message) {
+      if (title) title.textContent = '光线暂时走神了';
+      if (text) text.textContent = message;
+    }
+    fallback.hidden = false;
+  }
+  const app = $('app');
+  if (app) app.inert = true;
+}
+
+const data = parseGiftParams(window.location.search);
+const store = new GiftStore(data.to);
+const reducedMotion0 = reducedMotionQuery.matches;
+let qualityName = explicitQuality || (testMode ? 'high' : detectQuality());
+let autoQuality = !explicitQuality && !testMode;
+let reducedMotion = reducedMotion0;
+
+const canvas = $('scene');
+let scene;
+try {
+  scene = new ChristmasScene({ canvas, quality: qualityName, reducedMotion });
+  scene.resize(window.innerWidth, window.innerHeight);
+} catch (error) {
+  console.warn('WebGL scene could not start.', error);
+  showFallback('这台设备或浏览器暂时打不开 3D 场景。请用最新版的 Chrome、Edge 或 Safari 再试一次。');
+  throw error;
+}
+
+canvas.style.touchAction = 'none';
+canvas.addEventListener('webglcontextlost', (event) => {
+  event.preventDefault();
+  showFallback('这棵树的光暂时走丢了。刷新一下页面，它就会回来。');
+});
+
+const view = new ViewController(scene.camera, {
+  width: window.innerWidth,
+  height: window.innerHeight,
+  reducedMotion,
+  autoRotate: false,
+  onCircle: () => {
+    if (entered && !modalOpen) eggDirector?.triggerAction('circle');
+  },
+});
+
+// The first frame behind the cover is a gentle close-up. When the cover
+// lifts, the camera pulls back to the full view as part of the reveal.
+view.zoomBy(0.84);
+
+const fxDpr = () => Math.min(window.devicePixelRatio || 1, qualityName === 'low' ? 1 : 1.6);
+const fx = new ParticleFX($('fx'), { reducedMotion });
+fx.resize(window.innerWidth, window.innerHeight, fxDpr());
+
+const audio = new Soundscape();
+const soundButton = $('sound-btn');
+const coverSoundButton = $('cover-sound-btn');
+const coverSoundLabel = $('cover-sound-label');
+const gestureButton = $('gesture-btn');
+const gesturePanel = $('gesture-panel');
+const gestureChip = $('gesture-chip');
+const cameraLoadingText = $('camera-loading-text');
+const gestureCursor = $('gesture-cursor');
+const gestureCanvas = $('gesture-canvas');
+const gestureVideo = $('gesture-video');
+const cameraDialog = $('camera-dialog');
+const enterButton = $('enter-btn');
+const brandButton = $('brand');
+const hintsButton = $('hints-btn');
+const resetViewButton = $('reset-view-btn');
+const collapseButton = $('gesture-collapse-btn');
+const closeGestureButton = $('gesture-close-btn');
+const enableCameraButton = $('enable-camera-btn');
+const sensitivityButtons = Array.from(document.querySelectorAll('.sensitivity__btn'));
+
+let entered = false;
+let entering = false;
+let modalOpen = false;
+let eggDirector = null;
+let currentQuality = qualityName;
+
+/* ------------------------------------------------------------------ */
+/* shared state helpers                                               */
+/* ------------------------------------------------------------------ */
+
+function refreshSceneHover() {
+  const next = gestureHoverId ?? pointerHoverId ?? null;
+  if (next !== hoveredId) {
+    hoveredId = next;
+    scene.setHover(next);
+  }
+}
+
+let pointerHoverId = null;
+let gestureHoverId = null;
+let hoveredId = null;
+let keyboardDragging = false;
+let keyboardKeys = new Set();
+let activePointers = new Map();
+let pointerDragging = false;
+let gestureDragActive = false;
+let pointerPinch = null;
+
+function syncAutoRotate() {
+  view.setAutoRotate(
+    entered && !modalOpen && !gestureActive && !gestureStarting && !reducedMotion,
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* sound                                                              */
+/* ------------------------------------------------------------------ */
+
+function syncSoundButtons() {
+  const on = !audio.muted;
+  if (soundButton) {
+    soundButton.setAttribute('aria-pressed', String(on));
+    soundButton.setAttribute('aria-label', on ? '关闭声音' : '开启声音');
+  }
+  if (coverSoundButton) {
+    coverSoundButton.setAttribute('aria-pressed', String(on));
+    coverSoundButton.setAttribute('aria-label', on ? '关闭音乐' : '开启音乐');
+  }
+  if (coverSoundLabel) coverSoundLabel.textContent = on ? '音乐 · 开' : '音乐 · 关';
+}
+
+async function setSoundEnabled(enabled) {
+  try {
+    if (enabled) {
+      await audio.unlock();
+      audio.setMuted(false);
+      if (entered) await audio.startMusic();
+    } else {
+      audio.setMuted(true);
+    }
+  } catch {
+    // Sound is a bonus; never let it block the gift.
+  }
+  syncSoundButtons();
+}
+
+soundButton?.addEventListener('click', () => {
+  void setSoundEnabled(audio.muted);
+});
+coverSoundButton?.addEventListener('click', () => {
+  void setSoundEnabled(audio.muted);
+});
+
+syncSoundButtons();
+
+/* ------------------------------------------------------------------ */
+/* UI + director                                                      */
+/* ------------------------------------------------------------------ */
+
+const ui = new GiftUI({
+  data,
+  onReset: () => eggDirector?.reset(),
+  onHotspotActivate: (id) => activatePick(id),
+  onWishStarActivate: () => {
+    if (eggDirector) void eggDirector.trigger('star');
+  },
+});
+
+eggDirector = new EggDirector({
+  scene,
+  view,
+  ui,
+  fx,
+  audio,
+  store,
+  data,
+  reducedMotion,
+});
+
+ui.initHotspots(scene.getPickableMeta());
+ui.syncHotspots(scene.getPickableMeta());
+
+const pickLabels = new Map(scene.getPickableMeta().map((item) => [item.id, item.label]));
+
+window.addEventListener('gift:modalchange', (event) => {
+  const open = Boolean(event.detail?.open);
+  if (modalOpen === open) return;
+  modalOpen = open;
+  if (modalOpen) {
+    if (keyboardDragging) {
+      view.endDrag();
+      keyboardDragging = false;
+    }
+    endGestureDrag();
+    resetGestureVisuals();
+    gestureUnarmed = Boolean(gestureActive || gestureStarting);
+    unarmedNeutralSince = 0;
+  }
+  syncAutoRotate();
+});
+
+/* ------------------------------------------------------------------ */
+/* cover → scene                                                      */
+/* ------------------------------------------------------------------ */
+
+async function enterGift() {
+  if (entered || entering) return;
+  entering = true;
+  ui.hideStageNote();
+  view.setAutoRotate(false);
+  view.reset();
+  // Start audio inside the click gesture. The scene transition does not wait for it.
+  audio
+    .unlock()
+    .then(() => {
+      if (!audio.muted) return audio.startMusic();
+      return null;
+    })
+    .catch(() => {});
+  await ui.enterApp();
+  entered = true;
+  entering = false;
+  $('app').dataset.entered = 'true';
+  syncAutoRotate();
+  const welcome = '树为你亮了。拖动看看背面，或抬起手试试隔空手势。';
+  if (typeof eggDirector.say === 'function') {
+    eggDirector.say(welcome, { duration: 5200, important: true });
+  } else {
+    ui.showWhisper(welcome, { duration: 5200 });
+  }
+  const starPoint = scene.getScreenPoint('star');
+  if (starPoint?.visible) {
+    fx.stardust({ x: starPoint.x, y: starPoint.y, count: 26, radius: 130 });
+  }
+}
+
+enterButton?.addEventListener('click', () => {
+  void enterGift();
+});
+
+hintsButton?.addEventListener('click', () => {
+  ui.openHints();
+  ui.hideStageNote();
+});
+
+resetViewButton?.addEventListener('click', () => {
+  view.reset();
+  ui.hideStageNote();
+});
+
+$('sound-btn')?.addEventListener('keydown', (event) => event.stopPropagation());
+
+/* ------------------------------------------------------------------ */
+/* activation                                                         */
+/* ------------------------------------------------------------------ */
+
+function activatePick(id) {
+  if (!entered || modalOpen) return;
+  ui.hideStageNote();
+  pointerHoverId = null;
+  gestureHoverId = null;
+  refreshSceneHover();
+  audio.unlock().catch(() => {});
+  void eggDirector.trigger(id);
+}
+
+/* ------------------------------------------------------------------ */
+/* pointer / touch / wheel                                            */
+/* ------------------------------------------------------------------ */
+
+function hideStageOnInteraction() {
+  ui.hideStageNote();
+}
+
+function distanceBetween(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function beginPointerPinch() {
+  const points = Array.from(activePointers.values());
+  pointerPinch = points.length >= 2 ? { distance: Math.max(1, distanceBetween(points[0], points[1])) } : null;
+  pointerDragging = false;
+  view.endDrag();
+}
+
+function cancelKeyboardDrag() {
+  if (!keyboardDragging) return;
+  view.endDrag();
+  keyboardDragging = false;
+}
+
+canvas.addEventListener('pointerdown', (event) => {
+  if (!entered || modalOpen) return;
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+  hideStageOnInteraction();
+  activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  try {
+    canvas.setPointerCapture(event.pointerId);
+  } catch {
+    // Some old browsers don't allow capture; drags still work inside the canvas.
+  }
+
+  if (activePointers.size === 1) {
+    cancelKeyboardDrag();
+    pointerHoverId = null;
+    refreshSceneHover();
+    pointerDragging = true;
+    pointerTap = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      time: nowMs(),
+      moved: false,
+    };
+    view.beginDrag();
+    canvas.style.cursor = 'grabbing';
+  } else if (activePointers.size === 2) {
+    pointerTap = null;
+    beginPointerPinch();
+  }
+});
+
+let pointerTap = null;
+
+canvas.addEventListener('pointermove', (event) => {
+  if (!entered || modalOpen) return;
+  const previous = activePointers.get(event.pointerId);
+  if (previous) {
+    const dx = event.clientX - previous.x;
+    const dy = event.clientY - previous.y;
+    activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointerTap && Math.hypot(event.clientX - pointerTap.x, event.clientY - pointerTap.y) > 6) {
+      pointerTap.moved = true;
+    }
+    if (activePointers.size >= 2) {
+      const points = Array.from(activePointers.values());
+      if (!pointerPinch) {
+        pointerPinch = { distance: Math.max(1, distanceBetween(points[0], points[1])) };
+      } else {
+        const nextDistance = Math.max(1, distanceBetween(points[0], points[1]));
+        view.zoomBy(pointerPinch.distance / nextDistance);
+        pointerPinch.distance = nextDistance;
+      }
+    } else if (pointerDragging) {
+      view.dragBy(dx, dy);
+    }
+    return;
+  }
+
+  // Hover only makes sense for a mouse / pen, not for a finger in mid-air.
+  if (event.pointerType === 'touch') return;
+  const hit = scene.pickAt(event.clientX, event.clientY, window.innerWidth, window.innerHeight);
+  pointerHoverId = hit || null;
+  refreshSceneHover();
+  canvas.style.cursor = hit ? 'pointer' : 'grab';
+});
+
+function finishPointer(event, cancelled = false) {
+  if (!activePointers.has(event.pointerId)) return;
+  activePointers.delete(event.pointerId);
+  if (activePointers.size === 1) {
+    // One finger remains after a pinch: carry on with a one-finger orbit.
+    pointerPinch = null;
+    pointerTap = null;
+    pointerDragging = true;
+    view.beginDrag();
+    return;
+  }
+  if (activePointers.size === 0) {
+    const wasTap = Boolean(pointerTap && !pointerTap.moved && !cancelled && nowMs() - pointerTap.time < 650);
+    const tapX = pointerTap?.x;
+    const tapY = pointerTap?.y;
+    const tapPointer = pointerTap?.pointerId;
+    pointerTap = null;
+    pointerPinch = null;
+    pointerDragging = false;
+    view.endDrag();
+    canvas.style.cursor = 'grab';
+    if (wasTap && tapPointer === event.pointerId) {
+      const hit = scene.pickAt(tapX, tapY, window.innerWidth, window.innerHeight);
+      if (hit) activatePick(hit);
+    }
+  }
+}
+
+canvas.addEventListener('pointerup', (event) => finishPointer(event, false));
+canvas.addEventListener('pointercancel', (event) => finishPointer(event, true));
+canvas.addEventListener('pointerleave', (event) => {
+  if (event.pointerType === 'touch' || pointerDragging) return;
+  pointerHoverId = null;
+  refreshSceneHover();
+  canvas.style.cursor = 'grab';
+});
+
+canvas.addEventListener('wheel', (event) => {
+  if (!entered || modalOpen) return;
+  event.preventDefault();
+  hideStageOnInteraction();
+  const factor = Math.exp(clamp(event.deltaY, -180, 180) * 0.0012);
+  view.zoomBy(factor);
+}, { passive: false });
+
+/* ------------------------------------------------------------------ */
+/* keyboard                                                           */
+/* ------------------------------------------------------------------ */
+
+const ARROW_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
+const INTERACTIVE_FOCUS = 'input, textarea, select, [contenteditable="true"]';
+
+function isTypingTarget(target) {
+  return Boolean(target?.closest?.(INTERACTIVE_FOCUS));
+}
+
+function updateKeyboardOrbit(dt) {
+  if (!entered || modalOpen) {
+    if (keyboardDragging) {
+      view.endDrag();
+      keyboardDragging = false;
+    }
+    return;
+  }
+  const x = (keyboardKeys.has('ArrowRight') ? 1 : 0) - (keyboardKeys.has('ArrowLeft') ? 1 : 0);
+  const y = (keyboardKeys.has('ArrowDown') ? 1 : 0) - (keyboardKeys.has('ArrowUp') ? 1 : 0);
+  if ((x || y) && !keyboardDragging && !pointerDragging && activePointers.size === 0) {
+    view.beginDrag();
+    keyboardDragging = true;
+  }
+  if (keyboardDragging) {
+    if (!x && !y) {
+      view.endDrag();
+      keyboardDragging = false;
+      return;
+    }
+    view.dragBy(x * 620 * dt, y * 320 * dt);
+  }
+}
+
+let secretBuffer = '';
+let secretBufferAt = 0;
+let brandTaps = [];
+
+window.addEventListener('keydown', (event) => {
+  if (!entered || modalOpen) return;
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (isTypingTarget(event.target)) return;
+
+  if (ARROW_KEYS.has(event.key)) {
+    event.preventDefault();
+    if (!event.repeat) keyboardKeys.add(event.key);
+    ui.hideStageNote();
+    return;
+  }
+  if (event.key === '+' || event.key === '=') {
+    event.preventDefault();
+    view.zoomBy(0.9);
+    ui.hideStageNote();
+    return;
+  }
+  if (event.key === '-' || event.key === '_') {
+    event.preventDefault();
+    view.zoomBy(1.1);
+    ui.hideStageNote();
+    return;
+  }
+  if (event.key === 'r' || event.key === 'R') {
+    if (event.repeat) return;
+    view.reset();
+    ui.hideStageNote();
+    return;
+  }
+
+  if (event.repeat) return;
+  const key = event.key.toLowerCase();
+  if (!/^[a-z]$/.test(key)) {
+    secretBuffer = '';
+    return;
+  }
+  const now = nowMs();
+  if (now - secretBufferAt > 4000) secretBuffer = '';
+  secretBufferAt = now;
+  secretBuffer = (secretBuffer + key).slice(-8);
+  if (secretBuffer.includes('merry')) {
+    secretBuffer = '';
+    secretBufferAt = 0;
+    ui.hideStageNote();
+    void eggDirector.triggerAction('aurora');
+  }
+});
+
+window.addEventListener('keyup', (event) => {
+  if (!ARROW_KEYS.has(event.key)) return;
+  keyboardKeys.delete(event.key);
+});
+
+window.addEventListener('blur', () => {
+  keyboardKeys.clear();
+  if (keyboardDragging) {
+    view.endDrag();
+    keyboardDragging = false;
+  }
+});
+
+brandButton?.addEventListener('click', () => {
+  if (!entered || modalOpen) return;
+  const now = nowMs();
+  brandTaps = brandTaps.filter((stamp) => now - stamp < 2800);
+  brandTaps.push(now);
+  if (brandTaps.length >= 5) {
+    brandTaps = [];
+    ui.hideStageNote();
+    void eggDirector.triggerAction('aurora');
+  }
+});
+
+/* ------------------------------------------------------------------ */
+/* gesture mode                                                       */
+/* ------------------------------------------------------------------ */
+
+let gesturePanelOpen = false;
+let gestureStarting = false;
+let gestureActive = false;
+let gestureSession = 0;
+let gestureSensitivity = store.getSensitivity();
+let gestureUnarmed = false;
+let unarmedNeutralSince = 0;
+
+let currentGesturePose = 'none';
+let candidateGesturePose = 'none';
+let candidateGestureSince = 0;
+let lastGestureNow = 0;
+let palmPrev = null;
+let pinchPalmPrevY = null;
+let gestureCursorPos = null;
+let dwellId = null;
+let dwellTime = 0;
+let dwellLockedId = null;
+let fistStart = 0;
+let fistFired = false;
+const lastActivationAt = new Map();
+let gestureChipText = '';
+let gestureService = null;
+
+const GESTURE_LABEL_MAP = {
+  Open_Palm: 'open',
+  Pointing_Up: 'point',
+  Closed_Fist: 'fist',
+  Victory: 'victory',
+  ILoveYou: 'ily',
+};
+
+function gestureErrorMessage(error) {
+  const code = error?.code || 'unknown';
+  switch (code) {
+    case 'unsupported':
+      return '这个浏览器不支持摄像头。换用 Safari 或 Chrome 试试。';
+    case 'insecure':
+      return '摄像头需要 HTTPS 才能打开。请通过正式链接访问。';
+    case 'permission':
+      return '摄像头权限被拒绝了。可在浏览器地址栏重新允许，再试一次。';
+    case 'notfound':
+      return '没有找到可用的摄像头。';
+    case 'busy':
+      return '摄像头正被别的应用占用。关掉它，再试一次。';
+    case 'model':
+      return '手势识别模型没能加载。检查网络后再试一次。';
+    case 'aborted':
+      return '手势已取消。';
+    default:
+      return '摄像头没有准备好。再试一次吧。';
+  }
+}
+
+function setGestureChip(text) {
+  if (text === gestureChipText) return;
+  gestureChipText = text;
+  if (gestureChip) gestureChip.textContent = text;
+}
+
+function hideGestureCursor() {
+  if (gestureCursor && !gestureCursor.hidden) gestureCursor.hidden = true;
+}
+
+function showGestureCursorAt(x, y) {
+  if (!gestureCursor) return;
+  gestureCursor.hidden = false;
+  gestureCursor.style.left = `${Math.round(x)}px`;
+  gestureCursor.style.top = `${Math.round(y)}px`;
+}
+
+function setGestureDwellProgress(progress) {
+  if (!gestureCursor) return;
+  gestureCursor.style.setProperty('--dwell', clamp(progress, 0, 1).toFixed(3));
+}
+
+function endGestureDrag() {
+  if (!gestureDragActive) return;
+  view.endDrag();
+  gestureDragActive = false;
+}
+
+function clearPointState() {
+  dwellId = null;
+  dwellTime = 0;
+  dwellLockedId = null;
+  gestureCursorPos = null;
+  gestureHoverId = null;
+  hideGestureCursor();
+  setGestureDwellProgress(0);
+  refreshSceneHover();
+}
+
+function resetGestureVisuals() {
+  endGestureDrag();
+  currentGesturePose = 'none';
+  candidateGesturePose = 'none';
+  candidateGestureSince = 0;
+  lastGestureNow = 0;
+  palmPrev = null;
+  pinchPalmPrevY = null;
+  fistStart = 0;
+  fistFired = false;
+  clearPointState();
+}
+
+function updateGestureChipForPose(pose, hasMetrics) {
+  switch (pose) {
+    case 'open':
+      setGestureChip('✋ 正在转动');
+      break;
+    case 'pinch':
+      setGestureChip('🤏 抬高拉近 · 放低推远');
+      break;
+    case 'point':
+      setGestureChip('☝ 用指尖对准挂饰');
+      break;
+    case 'fist':
+      setGestureChip('✊ 握紧，再等一小会儿');
+      break;
+    case 'victory':
+      setGestureChip('✌️ 换一种光');
+      break;
+    case 'ily':
+      setGestureChip('🤟 收到你的心意了');
+      break;
+    default:
+      setGestureChip(hasMetrics ? '把手势做清楚一点' : '把手举到画面里');
+  }
+}
+
+/**
+ * Turn the landmarks + built-in label into one of the gestures we care about.
+ * Pinch has no built-in MediaPipe label, so it is derived from landmarks. Real
+ * pointing is protected from being mistaken for a pinch.
+ */
+function classifyGesturePose(label, score, metrics) {
+  if (!metrics) return 'none';
+  const threshold = [0.6, 0.5, 0.4][gestureSensitivity - 1] || 0.5;
+  const mapped = score >= threshold ? GESTURE_LABEL_MAP[label] || null : null;
+
+  if (mapped === 'victory' && metrics.victory) return 'victory';
+  if (mapped === 'ily' && metrics.ily) return 'ily';
+  if (mapped === 'point' && metrics.pointing) return 'point';
+  if (mapped === 'fist' && metrics.fist) return 'fist';
+
+  if (metrics.pinch) {
+    // A strong point with a genuinely extended index finger should never zoom.
+    if (mapped === 'point' && metrics.pointing) return 'point';
+    if (mapped === 'victory') return 'victory';
+    if (mapped === 'ily') return 'ily';
+    return 'pinch';
+  }
+
+  if (mapped === 'open') return 'open';
+
+  if (!mapped) {
+    if (metrics.victory) return 'victory';
+    if (metrics.ily) return 'ily';
+    if (metrics.fist) return 'fist';
+    if (metrics.pointing) return 'point';
+    if (metrics.openPalm) return 'open';
+  }
+  return mapped || 'none';
+}
+
+function gestureDragActiveOrPointer() {
+  return activePointers.size > 0 || keyboardDragging;
+}
+
+function enterGesturePose(pose, metrics, now) {
+  switch (pose) {
+    case 'open':
+      if (!gestureDragActiveOrPointer()) {
+        view.beginDrag();
+        gestureDragActive = true;
+      }
+      palmPrev = metrics.palm ? { x: metrics.palm.x, y: metrics.palm.y } : null;
+      break;
+    case 'pinch':
+      pinchPalmPrevY = metrics.palm ? metrics.palm.y : null;
+      break;
+    case 'point':
+      gestureCursorPos = null;
+      dwellId = null;
+      dwellTime = 0;
+      dwellLockedId = null;
+      break;
+    case 'fist':
+      fistStart = now;
+      fistFired = false;
+      break;
+    case 'victory':
+      ui.hideStageNote();
+      void eggDirector.triggerAction('lights');
+      break;
+    case 'ily':
+      ui.hideStageNote();
+      void eggDirector.triggerAction('hearts');
+      break;
+    default:
+      break;
+  }
+}
+
+function exitGesturePose(pose) {
+  if (pose === 'open') endGestureDrag();
+  if (pose === 'point') clearPointState();
+}
+
+function gestureDwellRequired() {
+  return [0.95, 0.8, 0.65][gestureSensitivity - 1] || 0.8;
+}
+
+function gestureFistRequired() {
+  return [1450, 1200, 1000][gestureSensitivity - 1] || 1200;
+}
+
+function updatePointerDwell(metrics, now, frameDt) {
+  if (!metrics) {
+    clearPointState();
+    updateGestureChipForPose('none', false);
+    return;
+  }
+  const rect = { width: window.innerWidth, height: window.innerHeight };
+  const mapped = mapToViewport(metrics.indexTip, rect, { mirror: true });
+  gestureCursorPos = smoothPoint(gestureCursorPos, mapped, 0.45);
+  const x = gestureCursorPos.x;
+  const y = gestureCursorPos.y;
+  const inView = x >= 0 && x <= rect.width && y >= 0 && y <= rect.height;
+  if (!inView) {
+    clearPointState();
+    updateGestureChipForPose('none', true);
+    return;
+  }
+  showGestureCursorAt(x, y);
+
+  const targetEl = document.elementFromPoint(x, y);
+  const blocked = Boolean(
+    targetEl?.closest?.(
+      'button, a, input, textarea, select, label, nav, aside, header, dialog, .hud, .dock, .gesture-panel, .whisper, .toast, .wish-star, .sensitivity',
+    ),
+  );
+  const hit = !blocked && targetEl ? scene.pickAt(x, y, rect.width, rect.height) : null;
+
+  if (gestureHoverId !== (hit || null)) {
+    gestureHoverId = hit || null;
+    refreshSceneHover();
+  }
+
+  if (!hit) {
+    dwellId = null;
+    dwellTime = 0;
+    dwellLockedId = null;
+    setGestureDwellProgress(0);
+    updateGestureChipForPose('point', true);
+    return;
+  }
+
+  if (hit !== dwellId) {
+    dwellId = hit;
+    dwellTime = 0;
+    dwellLockedId = null;
+  }
+
+  const required = gestureDwellRequired();
+  const cooldownDone = now - (lastActivationAt.get(hit) || 0) > 700;
+  const locked = dwellLockedId === hit;
+  let progress = 0;
+
+  if (!locked && cooldownDone) {
+    dwellTime += frameDt;
+    progress = dwellTime / required;
+    if (dwellTime >= required) {
+      lastActivationAt.set(hit, now);
+      dwellLockedId = hit;
+      dwellTime = 0;
+      progress = 0;
+      ui.hideStageNote();
+      audio.unlock().catch(() => {});
+      void eggDirector.trigger(hit);
+    }
+  }
+
+  setGestureDwellProgress(progress);
+  if (locked) {
+    setGestureChip('☝ 已经碰到它了');
+  } else {
+    const label = (pickLabels.get(hit) || '').split('，')[0];
+    setGestureChip(label ? `☝ 停一下 · ${label}` : '☝ 停一下，就碰它');
+  }
+}
+
+function updateGestureOpen(metrics, now) {
+  if (!metrics) return;
+  if (!gestureDragActive && !gestureDragActiveOrPointer()) {
+    view.beginDrag();
+    gestureDragActive = true;
+    palmPrev = metrics.palm ? { x: metrics.palm.x, y: metrics.palm.y } : null;
+    if (palmPrev) return;
+  }
+  if (!palmPrev || !metrics.palm) {
+    palmPrev = metrics.palm ? { x: metrics.palm.x, y: metrics.palm.y } : palmPrev;
+    return;
+  }
+  const dxNorm = -(metrics.palm.x - palmPrev.x);
+  const dyNorm = metrics.palm.y - palmPrev.y;
+  palmPrev.x = metrics.palm.x;
+  palmPrev.y = metrics.palm.y;
+  const sensitivityFactor = 0.85 + gestureSensitivity * 0.075;
+  const dx = clamp(dxNorm * 820 * sensitivityFactor, -140, 140);
+  const dy = clamp(dyNorm * 600 * sensitivityFactor, -120, 120);
+  if (dx || dy) {
+    view.dragBy(dx, dy);
+    ui.hideStageNote();
+  }
+}
+
+function updateGesturePinch(metrics) {
+  if (!metrics || !metrics.palm) return;
+  if (pinchPalmPrevY === null) {
+    pinchPalmPrevY = metrics.palm.y;
+    return;
+  }
+  const dyNorm = metrics.palm.y - pinchPalmPrevY;
+  pinchPalmPrevY = metrics.palm.y;
+  if (Math.abs(dyNorm) < 0.0015) return;
+  const sensitivityFactor = 0.85 + gestureSensitivity * 0.075;
+  // Raising the hand (smaller y) should pull the tree closer.
+  const factor = clamp(Math.exp(dyNorm * 2.8 * sensitivityFactor), 0.86, 1.16);
+  view.zoomBy(factor);
+  ui.hideStageNote();
+}
+
+function updateGestureFist(now) {
+  if (!fistStart) return;
+  setGestureChip('✊ 握紧，再等一小会儿');
+  if (!fistFired && now - fistStart >= gestureFistRequired()) {
+    fistFired = true;
+    ui.hideStageNote();
+    void eggDirector.triggerAction('snow');
+  }
+}
+
+function handleGestureFrame(rawFrame) {
+  if (!rawFrame || !gesturePanelOpen || !gestureActive) return;
+  if (modalOpen) return;
+
+  const now = Number.isFinite(rawFrame.now) ? rawFrame.now : nowMs();
+  let metrics = null;
+  if (Array.isArray(rawFrame.landmarks) && rawFrame.landmarks.length >= 21) {
+    try {
+      metrics = handMetrics(rawFrame.landmarks, Number.isFinite(rawFrame.aspect) ? rawFrame.aspect : 4 / 3);
+    } catch {
+      metrics = null;
+    }
+  }
+
+  const rawPose = metrics
+    ? classifyGesturePose(rawFrame.label || 'None', Number(rawFrame.score) || 0, metrics)
+    : 'none';
+
+  // After a dialog, require the hand to become neutral before accepting input again.
+  if (gestureUnarmed) {
+    hideGestureCursor();
+    if (rawPose === 'none') {
+      if (!unarmedNeutralSince) unarmedNeutralSince = now;
+      if (now - unarmedNeutralSince >= 220) {
+        gestureUnarmed = false;
+        unarmedNeutralSince = 0;
+        resetGestureVisuals();
+      }
+    } else {
+      unarmedNeutralSince = 0;
+    }
+    return;
+  }
+
+  const frameDt = lastGestureNow ? clamp((now - lastGestureNow) / 1000, 0, 0.1) : 0;
+  lastGestureNow = now;
+
+  const sensitivityFactor = [1.25, 1, 0.78][gestureSensitivity - 1] || 1;
+  const needed = rawPose === 'none'
+    ? 170 * sensitivityFactor
+    : rawPose === 'open' || rawPose === 'pinch' || rawPose === 'point'
+      ? 75 * sensitivityFactor
+      : 110 * sensitivityFactor;
+
+  if (rawPose === currentGesturePose) {
+    candidateGesturePose = currentGesturePose;
+    candidateGestureSince = now;
+  } else if (rawPose === candidateGesturePose) {
+    if (now - candidateGestureSince >= needed) {
+      const previousPose = currentGesturePose;
+      if (previousPose !== 'none') exitGesturePose(previousPose);
+      currentGesturePose = rawPose;
+      candidateGesturePose = rawPose;
+      candidateGestureSince = now;
+      if (rawPose !== 'none') enterGesturePose(rawPose, metrics, now);
+    }
+  } else {
+    candidateGesturePose = rawPose;
+    candidateGestureSince = now;
+  }
+
+  const pose = currentGesturePose;
+  if (pose === 'open') {
+    updateGestureOpen(metrics, now);
+    updateGestureChipForPose('open', true);
+  } else if (pose === 'pinch') {
+    updateGesturePinch(metrics);
+    updateGestureChipForPose('pinch', true);
+  } else if (pose === 'point') {
+    updatePointerDwell(metrics, now, frameDt);
+  } else if (pose === 'fist') {
+    if (metrics) updateGestureFist(now);
+    else updateGestureChipForPose('fist', false);
+  } else if (pose === 'victory' || pose === 'ily') {
+    updateGestureChipForPose(pose, Boolean(metrics));
+  } else if (pose === 'none') {
+    updateGestureChipForPose('none', Boolean(metrics));
+  }
+}
+
+function openGesturePanel() {
+  if (!gesturePanel) return;
+  gesturePanel.hidden = false;
+  gesturePanel.classList.remove('is-collapsed');
+  if (collapseButton) collapseButton.setAttribute('aria-expanded', 'true');
+  gestureButton?.setAttribute('aria-expanded', 'true');
+  gesturePanelOpen = true;
+}
+
+function hideGesturePanel() {
+  if (!gesturePanel) return;
+  gesturePanel.hidden = true;
+  gesturePanelOpen = false;
+  gestureButton?.setAttribute('aria-expanded', 'false');
+}
+
+function stopGesture({ silent = false } = {}) {
+  if (!gesturePanelOpen && !gestureStarting && !gestureActive) return;
+  gestureSession += 1;
+  gestureStarting = false;
+  gestureActive = false;
+  resetGestureVisuals();
+  gestureUnarmed = false;
+  unarmedNeutralSince = 0;
+  clearPointState();
+  setGestureChip('把手举到画面里');
+  disableGestureService();
+  hideGesturePanel();
+  syncAutoRotate();
+  if (!silent) ui.hideStageNote();
+}
+
+function disableGestureService() {
+  if (!gestureService) return;
+  try {
+    const result = gestureService.disable();
+    if (result && typeof result.catch === 'function') result.catch(() => {});
+  } catch {
+    // The camera may already be closed by the browser.
+  }
+}
+
+async function startGesture() {
+  if (gestureStarting || gestureActive) return;
+  if (!gestureService) {
+    gestureService = new GestureService({ video: gestureVideo, overlay: gestureCanvas });
+  }
+  ui.closeDialog(cameraDialog);
+  openGesturePanel();
+  gestureSession += 1;
+  const token = gestureSession;
+  gestureStarting = true;
+  gestureActive = false;
+  gestureUnarmed = false;
+  unarmedNeutralSince = 0;
+  resetGestureVisuals();
+  setGestureChip('把手举到画面里');
+  if (gesturePanel) gesturePanel.dataset.gestureState = 'loading';
+  if (cameraLoadingText) cameraLoadingText.textContent = '正在准备识别手势…';
+  syncAutoRotate();
+  ui.hideStageNote();
+
+  try {
+    await gestureService.enable({
+      onProgress: (progress) => {
+        if (token !== gestureSession) return;
+        if (gesturePanel) gesturePanel.dataset.gestureState = 'loading';
+        if (!cameraLoadingText) return;
+        if (progress.phase === 'model') {
+          const pct = Number.isFinite(progress.progress) ? Math.round(progress.progress * 100) : null;
+          cameraLoadingText.textContent = pct === null ? '正在准备识别手势…' : `正在准备识别手势 ${pct}%`;
+        } else if (progress.phase === 'camera') {
+          cameraLoadingText.textContent = '正在打开摄像头…';
+        }
+      },
+      onFrame: (frame) => {
+        if (token !== gestureSession) return;
+        handleGestureFrame(frame);
+      },
+      onStatus: (status) => {
+        if (token !== gestureSession) return;
+        if (status.type === 'ready') {
+          gestureStarting = false;
+          gestureActive = true;
+          if (gesturePanel) gesturePanel.dataset.gestureState = 'ready';
+          setGestureChip('把手举到画面里');
+          syncAutoRotate();
+        } else if (status.type === 'tracking') {
+          if (!gestureActive) return;
+          if (currentGesturePose === 'none' && !gestureUnarmed) {
+            setGestureChip('看到你了，张开手掌或指一指');
+          }
+        } else if (status.type === 'lost') {
+          if (!gestureActive) return;
+          resetGestureVisuals();
+          if (gestureUnarmed) {
+            if (!modalOpen) {
+              gestureUnarmed = false;
+              unarmedNeutralSince = 0;
+            }
+          }
+          setGestureChip('挥挥手，让我看到你');
+        } else if (status.type === 'error' && !modalOpen) {
+          if (gesturePanel) gesturePanel.dataset.gestureState = 'error';
+          setGestureChip('摄像头没有准备好');
+        }
+      },
+    });
+    if (token !== gestureSession) return;
+    gestureStarting = false;
+    gestureActive = true;
+    if (gesturePanel) gesturePanel.dataset.gestureState = 'ready';
+    syncAutoRotate();
+  } catch (error) {
+    if (token !== gestureSession) return;
+    gestureStarting = false;
+    gestureActive = false;
+    if (gesturePanel) gesturePanel.dataset.gestureState = 'error';
+    const message = gestureErrorMessage(error);
+    if (cameraLoadingText) cameraLoadingText.textContent = message;
+    setGestureChip('摄像头没有打开');
+    disableGestureService();
+    syncAutoRotate();
+  }
+}
+
+function toggleGestureCollapsed() {
+  if (!gesturePanel || !gesturePanelOpen) return;
+  const collapsed = gesturePanel.classList.toggle('is-collapsed');
+  if (collapseButton) {
+    collapseButton.setAttribute('aria-expanded', String(!collapsed));
+    collapseButton.setAttribute('aria-label', collapsed ? '展开手势面板' : '收起手势面板');
+  }
+}
+
+gestureButton?.addEventListener('click', () => {
+  if (!entered) return;
+  if (gesturePanelOpen) {
+    toggleGestureCollapsed();
+  } else {
+    ui.openCameraDialog();
+  }
+});
+
+enableCameraButton?.addEventListener('click', () => {
+  if (!entered) return;
+  void startGesture();
+});
+
+closeGestureButton?.addEventListener('click', () => {
+  stopGesture();
+});
+
+collapseButton?.addEventListener('click', () => {
+  toggleGestureCollapsed();
+});
+
+sensitivityButtons.forEach((button) => {
+  const level = Number(button.dataset.level) || 2;
+  button.setAttribute('aria-pressed', String(level === gestureSensitivity));
+  button.addEventListener('click', () => {
+    gestureSensitivity = store.setSensitivity(level);
+    sensitivityButtons.forEach((other) => {
+      other.setAttribute('aria-pressed', String(Number(other.dataset.level) === gestureSensitivity));
+    });
+    audio.unlock().then(() => audio.uiClick()).catch(() => {});
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* visibility / lifecycle                                             */
+/* ------------------------------------------------------------------ */
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    stopGesture({ silent: true });
+    settle(audio.suspend());
+    if (keyboardDragging) {
+      view.endDrag();
+      keyboardDragging = false;
+    }
+  } else {
+    lastFrame = nowMs();
+    perfWindowStart = 0;
+    perfWindowFrames = 0;
+    perfWindowTime = 0;
+    settle(audio.resume());
+    syncAutoRotate();
+  }
+});
+
+window.addEventListener('pagehide', () => {
+  stopGesture({ silent: true });
+  disableGestureService();
+});
+
+/* ------------------------------------------------------------------ */
+/* sizing & visual quality                                            */
+/* ------------------------------------------------------------------ */
+
+function updateFxDpr() {
+  fx.resize(window.innerWidth, window.innerHeight, fxDpr());
+}
+
+function handleResize() {
+  const width = Math.max(1, window.innerWidth);
+  const height = Math.max(1, window.innerHeight);
+  scene.resize(width, height);
+  view.resize(width, height);
+  fx.resize(width, height, fxDpr());
+}
+
+window.addEventListener('resize', handleResize);
+window.addEventListener('orientationchange', () => {
+  window.setTimeout(handleResize, 120);
+});
+
+function setQuality(name) {
+  if (!['high', 'medium', 'low'].includes(name) || name === qualityName) return;
+  qualityName = name;
+  scene.setQuality(name);
+  updateFxDpr();
+  handleResize();
+}
+
+function setReducedMotion(value) {
+  reducedMotion = Boolean(value);
+  scene.setReducedMotion(reducedMotion);
+  view.setReducedMotion(reducedMotion);
+  fx.setReducedMotion(reducedMotion);
+  ui.setReducedMotion(reducedMotion);
+  syncAutoRotate();
+}
+
+if (reducedMotionQuery.addEventListener) {
+  reducedMotionQuery.addEventListener('change', (event) => {
+    setReducedMotion(event.matches);
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* render loop + adaptive quality                                     */
+/* ------------------------------------------------------------------ */
+
+let lastFrame = nowMs();
+const startedAt = lastFrame;
+let perfWindowStart = 0;
+let perfWindowFrames = 0;
+let perfWindowTime = 0;
+let lastQualityChange = 0;
+let loopStopped = false;
+
+function monitorPerformance(now, rawDt) {
+  if (!entered || !autoQuality || loopStopped) return;
+  if (!lastQualityChange) lastQualityChange = now;
+  if (now - lastQualityChange < 4500) return;
+  if (!perfWindowStart) {
+    perfWindowStart = now;
+    perfWindowFrames = 0;
+    perfWindowTime = 0;
+  }
+  perfWindowFrames += 1;
+  perfWindowTime += rawDt;
+  if (now - perfWindowStart < 2400) return;
+  const average = perfWindowTime / Math.max(1, perfWindowFrames);
+  const index = ['high', 'medium', 'low'].indexOf(qualityName);
+  const limit = index === 0 ? 0.026 : 0.036;
+  if (index >= 0 && index < 2 && average > limit) {
+    setQuality(['high', 'medium', 'low'][index + 1]);
+    lastQualityChange = now;
+    perfWindowStart = now;
+    perfWindowFrames = 0;
+    perfWindowTime = 0;
+  } else {
+    perfWindowStart = now;
+    perfWindowFrames = 0;
+    perfWindowTime = 0;
+  }
+}
+
+function frame(now) {
+  if (loopStopped) return;
+  requestAnimationFrame(frame);
+  const rawDt = Math.max(0, (now - lastFrame) / 1000);
+  lastFrame = now;
+  const dt = clamp(rawDt, 0.001, 0.05);
+  const elapsed = (now - startedAt) / 1000;
+
+  updateKeyboardOrbit(dt);
+  view.update(dt, now / 1000);
+  scene.render(dt, elapsed);
+  fx.update(dt);
+  fx.render();
+  ui.updateHotspotPositions(scene);
+  monitorPerformance(now, rawDt);
+}
+
+requestAnimationFrame((now) => {
+  lastFrame = now;
+  frame(now);
+});
+
+/* ------------------------------------------------------------------ */
+/* test hook (only with ?test=1)                                      */
+/* ------------------------------------------------------------------ */
+
+if (testMode) {
+  window.__giftTest = {
+    data,
+    scene,
+    view,
+    fx,
+    audio,
+    store,
+    ui,
+    director: eggDirector,
+    enter: enterGift,
+    activatePick,
+    trigger: (id) => eggDirector.trigger(id),
+    triggerAction: (name) => eggDirector.triggerAction(name),
+    feedGesture: (frameData) => {
+      // Camera-free path for tests; production frames come from GestureService.
+      gesturePanelOpen = true;
+      gestureActive = true;
+      gestureStarting = false;
+      gestureUnarmed = false;
+      unarmedNeutralSince = 0;
+      if (gesturePanel) gesturePanel.hidden = false;
+      handleGestureFrame(frameData);
+    },
+    feedGestureStatus: (status) => {
+      if (status.type === 'lost') {
+        resetGestureVisuals();
+        setGestureChip('挥挥手，让我看到你');
+      }
+    },
+    setGestureSensitivity: (level) => {
+      gestureSensitivity = store.setSensitivity(level);
+    },
+    getGestureState: () => ({
+      panelOpen: gesturePanelOpen,
+      active: gestureActive,
+      pose: currentGesturePose,
+      chip: gestureChipText,
+      cursorHidden: gestureCursor?.hidden ?? true,
+      dwell: gestureCursor?.style.getPropertyValue('--dwell') || '0',
+    }),
+    isModalOpen: () => modalOpen,
+    getQuality: () => qualityName,
+    enterState: () => ({ entered, entering }),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* small late bindings                                                */
+/* ------------------------------------------------------------------ */
+
+void (async () => {
+  // Wait a tick so any deferred dialog initialization can settle.
+  await nextFrame();
+  syncSoundButtons();
+})();
+
+// If a page-level error makes the scene loop impossible, at least leave a clue.
+window.addEventListener('error', (event) => {
+  if (event.error && /webgl/i.test(String(event.error.message || ''))) {
+    showFallback('这棵树的画面暂时没能亮起来。换用最新版浏览器再试一次。');
+  }
+});
