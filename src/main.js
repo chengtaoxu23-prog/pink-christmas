@@ -1,4 +1,5 @@
 import './styles/app.css';
+import { installSameOriginFetchGuard } from './privacy.js';
 import { parseGiftParams } from './config.js';
 import { GiftStore } from './store.js';
 import { ChristmasScene } from './scene/ChristmasScene.js';
@@ -25,6 +26,7 @@ const explicitQuality = ['high', 'medium', 'low'].includes(params.get('quality')
   ? params.get('quality')
   : null;
 
+installSameOriginFetchGuard();
 document.documentElement.classList.remove('no-js');
 document.documentElement.dataset.palette = 'rose';
 

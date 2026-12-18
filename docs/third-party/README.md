@@ -69,6 +69,7 @@ cp node_modules/esbuild/LICENSE.md third-party/esbuild/LICENSE.md
 cp node_modules/playwright/LICENSE third-party/playwright/LICENSE
 ```
 
-`npm run build` 会把整个 `third-party/` 复制到 `docs/third-party/`，因此部署后的
-`/pink-christmas/third-party/` 也能直接访问这些许可原文；仓库根目录的
+`npm run build` 会把整个 `third-party/` 复制到 `docs/third-party/`，因此部署后可以通过
+`/pink-christmas/third-party/three/LICENSE`、`/pink-christmas/third-party/mediapipe-tasks-vision/NOTICE`
+等具体路径直接访问这些许可原文（目录本身没有索引页）；仓库根目录的
 `THIRD_PARTY_NOTICES.md` 与 `README.md` 不在构建复制清单里。

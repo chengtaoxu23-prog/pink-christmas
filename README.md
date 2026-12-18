@@ -12,11 +12,11 @@
 
 ## 链接
 
-下面的礼物页与制作页是**发布后地址**（仓库创建并启用 GitHub Pages 后生效；正式发布前尚不可访问，见[发布到 GitHub Pages](#发布到-github-pages)），第三个是发布者要创建的仓库：
+下面的礼物页与制作页已经发布；第三个是发布者维护的仓库：
 
-- **礼物页（发布后地址）**：https://chengtaoxu23-prog.github.io/pink-christmas/
-- **制作页（发布后地址）**：https://chengtaoxu23-prog.github.io/pink-christmas/maker.html
-- **GitHub 仓库（由发布者创建）**：https://github.com/chengtaoxu23-prog/pink-christmas
+- **礼物页**：https://chengtaoxu23-prog.github.io/pink-christmas/
+- **制作页**：https://chengtaoxu23-prog.github.io/pink-christmas/maker.html
+- **GitHub 仓库**：https://github.com/chengtaoxu23-prog/pink-christmas
 
 直接打开不带参数的礼物页也能看，只是会使用默认的称呼、署名与祝福语。个性化的名字与留言通过链接里的 `to`、`from`、`msg` 参数带过去。
 
@@ -24,7 +24,7 @@
 
 ## 送出一份专属礼物
 
-1. 打开**制作页**（发布后地址：https://chengtaoxu23-prog.github.io/pink-christmas/maker.html）。
+1. 打开**制作页**（https://chengtaoxu23-prog.github.io/pink-christmas/maker.html）。
 2. 填三个字段：
    - **送给谁**：TA 的名字或称呼，最多 **20** 个字；会出现在封面和浏览器标题上。
    - **署名**：你希望 TA 看到的名字，最多 **20** 个字。
@@ -75,7 +75,7 @@
 - 如果摄像头权限被拒绝，可以在浏览器地址栏的站点设置里重新允许，再点一次「隔空手势」；没有找到摄像头、摄像头被其他应用占用、模型加载失败等情况，页面都会显示对应的中文说明。
 - 手势只是锦上添花：**不用它，触控、鼠标与键盘体验也完整可用**，而且永远不会要求摄像头。
 
-**隐私**：只有在你亲手点开「隔空手势」，并在说明里点「打开摄像头」、允许权限之后，浏览器才会打开摄像头。摄像头画面只在你的设备上用于识别，**不会上传、录制或保存**。手势识别由 MediaPipe 在设备本地完成；不过，MediaPipe 运行时会按其隐私声明向 Google 发送性能与使用指标（不包含摄像头画面）。页面自身没有接入任何统计脚本。详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+**隐私**：只有在你亲手点开「隔空手势」，并在说明里点「打开摄像头」、允许权限之后，浏览器才会打开摄像头。摄像头画面只在你的设备上用于识别，**不会上传、录制或保存**。手势识别由 MediaPipe 在设备本地完成。MediaPipe 运行时带有可选的性能指标上报，本站点已通过同源网络守卫和 Content-Security-Policy 将其拦截，页面不会向任何第三方发起请求。详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ### 声音
 
@@ -126,7 +126,7 @@
 
 - `to`、`from`、`msg` 都被当作**纯文本**处理：先做 NFC 规范化、去掉控制字符、整理空白，再按上限截断（20 / 20 / 200 字符），最后用 `textContent` 写入页面，不会被当成 HTML 执行。
 - 它们会出现在 URL 里（URL 编码不是加密），任何拿到链接的人都能看到。
-- 本项目没有账号、没有后端、没有数据库、没有 Cookie，也没有接入统计脚本；页面需要的字体、脚本、模型与图像都随站点发布，不依赖外部 CDN。唯一的第三方网络行为来自 MediaPipe 运行时可能发送的指标，见上文与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- 本项目没有账号、没有后端、没有数据库、没有 Cookie，也没有接入统计脚本；页面需要的字体、脚本、模型与图像都随站点发布，不依赖外部 CDN。页面通过同源请求守卫与 CSP 禁止跨域网络请求，MediaPipe 运行时自带的指标上报也已被拦截。
 - 为了不被搜索引擎收录，礼物页与制作页都带有 `<meta name="robots" content="noindex, nofollow">`，`robots.txt` 也禁止所有爬虫抓取；这里没有 sitemap，也不打算被搜到。
 
 ---
@@ -200,7 +200,7 @@ npm test             # 先单元测试，再端到端测试
    ```
 
 2. 在 GitHub 创建仓库 `chengtaoxu23-prog/pink-christmas`（免费版 GitHub Pages 通常要求公开仓库；若希望源码不公开，请确认你的 GitHub 方案支持私有仓库 Pages，或只把 `docs/` 发布到单独的仓库）。
-3. 提交并推送 `main`。**`docs/` 是构建产物，需要一并提交**；`node_modules/` 不要提交（建议在 `.gitignore` 里忽略）。建议本地至少确认 `docs/index.html`、`docs/maker.html`、`docs/favicon.svg`、`docs/robots.txt`、`docs/assets/` 与 `docs/third-party/` 都存在。
+3. 提交并推送 `main`。**`docs/` 是构建产物，需要一并提交**；`node_modules/` 已在 `.gitignore` 中忽略，不要提交。建议本地至少确认 `docs/index.html`、`docs/maker.html`、`docs/favicon.svg`、`docs/robots.txt`、`docs/og.jpg`、`docs/assets/` 与 `docs/third-party/` 都存在。
 4. 打开仓库 **Settings → Pages → Build and deployment**：Source 选 **Deploy from a branch**，Branch 选 `main`，目录选 `/docs`，保存。
 
    也可以用 `gh` CLI（仓库须已存在，且本机已 `gh auth login`）：
@@ -227,7 +227,7 @@ npm test             # 先单元测试，再端到端测试
 - **硬编码的公开链接**：`index.html` 里的 `<meta property="og:url">` 与 `<meta property="og:image">` 目前写死为 `https://chengtaoxu23-prog.github.io/pink-christmas/` 与 `.../og.jpg`；本 README 的地址也是硬编码的。如果仓库地址或域名变化，请同步修改这两处元信息与本文件中的链接。
 - **默认称呼、署名、留言与长度上限**：在 `src/config.js` 的 `DEFAULTS` 与 `LIMITS`。`maker.js` 会用 `DEFAULTS` 覆盖输入框占位符，但 `index.html`、`maker.html` 的静态首屏文案里也写着默认值（如「最特别的你」「一个想给你惊喜的人」），改默认值时要一起检查。
 - **页面标题与描述**：`index.html` 的 `<title>`、`description`、OG 标签，以及 `maker.html` 的 `<title>` 与描述。
-- **分享卡片图**：在根目录放一张 `og.jpg`（建议 1200×630 左右），`npm run build` 会在它存在时复制到 `docs/og.jpg`；不存在时跳过，不影响站点运行。
+- **分享卡片图**：根目录的 `og.jpg`（当前为 1200×630）会由 `npm run build` 复制到 `docs/og.jpg`；替换它时建议保持 1200×630 左右。不存在时构建会跳过，不影响站点运行。
 - **十个小秘密的文案、线索与台词**：集中在 `src/config.js` 的 `EGGS` 等文案常量与 `src/experience/EggDirector.js`。README 有意不剧透具体内容。
 - **视觉与布局**：`src/styles/app.css`（礼物页）与 `src/styles/maker.css`（制作页）；页面结构与无障碍标签在 `index.html`、`maker.html`；交互入口与手势映射在 `src/main.js`。
 - **字体与图标**：字体在 `assets/fonts/`（升级 Cormorant Garamond 时记得同步 `OFL-CormorantGaramond.txt` 与 `third-party/cormorant-garamond/LICENSE`）；站点图标是 `favicon.svg`。
@@ -264,7 +264,8 @@ pink-christmas/
 ├── maker.html                制作页：表单、实时预览、链接生成
 ├── favicon.svg               站点图标（深莓圆角方块 + 香槟玫瑰四芒星）
 ├── robots.txt                禁止所有爬虫抓取（配合页面 noindex）
-├── og.jpg                    分享卡片图（根目录存在时由构建复制）
+├── og.jpg                    分享卡片图（1200×630，由构建复制到 docs/）
+├── playwright.config.mjs     Playwright 端到端测试配置（webServer、Chrome 参数等）
 ├── src/
 │   ├── main.js               礼物页入口：状态、输入、渲染循环、手势到动作的映射
 │   ├── maker.js              制作页入口：表单校验、预览、复制、URL 生成
@@ -293,7 +294,7 @@ pink-christmas/
 ├── scripts/
 │   ├── build.mjs             esbuild 打包 + 静态文件/许可/手势资源复制到 docs/
 │   ├── serve.mjs             本地静态预览服务器（127.0.0.1:4173）
-│   └── _shot*.mjs           开发期临时截图脚本（不属于构建或测试流程，可在发布前删除）
+│   └── _*.mjs                开发/发布辅助脚本（截图、分享图、上线核对等；不属于构建或测试流程，发布前可删除）
 ├── tests/
 │   ├── unit/                 Node 内置测试运行器（音频、手势数学、相机控制）
 │   └── e2e/                  Playwright 端到端测试（配置见 playwright.config.mjs）
@@ -307,7 +308,7 @@ pink-christmas/
 
 - **无后端**：没有服务器代码、数据库、账号或 Cookie。制作链接、读取参数、保存进度全部发生在浏览器里。
 - **页面自身无统计**：没有接入任何统计 SDK 或第三方脚本；字体、脚本、样式、模型与图像都同源加载。
-- **MediaPipe 例外**：如[第三方声明](THIRD_PARTY_NOTICES.md)所述，手势识别运行时会按其隐私声明向 Google 发送性能与使用指标（不含摄像头画面）；不启用隔空手势时不会加载它。若需要完全的零外部请求，可以在网络层屏蔽 `odml.pa.googleapis.com` 或替换运行时。
+- **MediaPipe 指标已拦截**：如[第三方声明](THIRD_PARTY_NOTICES.md)所述，MediaPipe 运行时自带向 Google 发送性能指标的代码（不含摄像头画面）；本站点的 `src/privacy.js` 会拦截所有跨域 fetch，`index.html` 的 CSP 也将 `connect-src` 限制为同源，因此不会实际发出这些请求。
 - **用户输入按纯文本处理**：`to` / `from` / `msg` 经 `sanitizeName` / `sanitizeMessage` 处理（NFC 规范化、去控制字符、整理空白、按码点截断，避免把 emoji 截半），再通过 `textContent` 写入页面；没有把用户内容拼进 `innerHTML`。`to` 还会写入 `document.title`，其余用户文本只作为文本节点或属性值使用，同样不会被解析为 HTML。
 - **摄像头**：只在用户点击「打开摄像头」后请求；先加载模型，再申请摄像头；关闭面板、页面隐藏或 `pagehide` 时停止轨道并释放摄像头；初始化被中途取消时不会遗留摄像头流。
 - **降级**：WebGL 不可用或上下文丢失时会显示说明卡片；未启用 JavaScript 时有 `<noscript>` 提示；`prefers-reduced-motion` 下会限制自动旋转、粒子与动画。
