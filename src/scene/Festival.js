@@ -32,7 +32,7 @@ export function festival(s){
   }));
   points.frustumCulled=false;points.renderOrder=-5;s.scene.add(points);
   return t=>{
-    points.visible=!!s.theme;
+    points.visible=s.theme===1||s.theme===2;
     g.setDrawRange(0,s.theme===1?420:14500);
     uniforms.theme.value=s.theme||0;
     uniforms.time.value=s.reducedMotion?1:t;

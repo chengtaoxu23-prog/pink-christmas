@@ -25,7 +25,7 @@ export function buildPetals(s) {
   }
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
   g.setAttribute('seed',new T.Float32BufferAttribute(seeds,4));
-  const uniforms={heart:{value:0},time:{value:0},p:{value:0},scale:{value:1},theme:{value:0},tint:{value:new T.Color()}};
+  const uniforms={heart:{value:0},orbit:{value:0},time:{value:0},p:{value:0},scale:{value:1},theme:{value:0},tint:{value:new T.Color()}};
   // Deep coloured mist absorbs light from the far side. No opaque cone.
   const mistGeo=new T.BufferGeometry();
   mistGeo.setAttribute('position',new T.Float32BufferAttribute(xyz.slice(Math.floor(count*.2)*3,Math.floor(count*.28)*3),3));
@@ -38,7 +38,8 @@ export function buildPetals(s) {
     }`,
     fragmentShader:`uniform float theme,p;void main(){
       vec2 q=gl_PointCoord-.5;
-      vec3 c=theme<.5?vec3(.087,.004,.04):theme<1.5?vec3(.018,.014,.044):vec3(.009,.019,.075);
+      vec3 c=theme<.5?vec3(.21,.047,.105):theme<1.5?vec3(.018,.014,.044):vec3(.009,.019,.075);
+      if(theme>2.5)c=vec3(.003,.043,.018);
       gl_FragColor=vec4(c,exp(-dot(q,q)*18.)*.15*smoothstep(.55,.96,p));
     }`
   }));
@@ -47,7 +48,7 @@ export function buildPetals(s) {
     uniforms,transparent:true,depthWrite:false,blending:T.NormalBlending,
     vertexShader:`
     attribute vec4 seed;
-    uniform float time,p,scale,theme,heart;
+    uniform float time,p,scale,theme,heart,orbit;
     uniform vec3 tint;
     varying vec3 light;
     varying float energy;
@@ -56,7 +57,7 @@ export function buildPetals(s) {
       float h=pos.y/5.5;
       float delay=.25*seed.z+.32*h;
       float flight=1.-smoothstep(delay*.49,.54+delay*.79,p);
-      float angle=atan(pos.z,pos.x)+flight*(8.+seed.y*5.+time*.21);
+      float angle=atan(pos.z,pos.x)-orbit*seed.w+flight*(8.+seed.y*5.+time*.21);
       float radius=length(pos.xz)+flight*(1.3+seed.x*8.);
       pos.xz=radius*vec2(cos(angle),sin(angle));
       pos.y=mix(pos.y,3.+(fract(seed.y*63.)-.5)*10.+sin(time+seed.z*40.),flight);
@@ -74,7 +75,7 @@ export function buildPetals(s) {
       float hot=pow(seed.y,12.);
       float size=(.011+.013*seed.x+.009*hot)*(.9+.18*tw);
       gl_PointSize=clamp(size*scale/max(1.,-mv.z),1.35,9.);
-      vec3 rose=mix(vec3(.84,.019,.17),vec3(1.,.29,.55),seed.z*seed.z);
+      vec3 rose=mix(vec3(1.,.19,.49),vec3(1.,.62,.82),seed.z);
       vec3 gold=mix(vec3(.56,.24,.052),vec3(1.,.86,.52),seed.z);
       float layer=length(position.xz)/max(.16,2.2*(1.-h)+.16);
       vec3 gala=mix(vec3(.27,.34,.92),vec3(.23,.85,1.),smoothstep(.45,.96,layer));
@@ -82,6 +83,8 @@ export function buildPetals(s) {
       if(theme>1.5)gl_PointSize*=.72+.6*layer+.42*hot;
       light=theme<.5?rose:theme<1.5?gold:gala*gala;
       light=mix(light,vec3(1.,.66,.42),hot*.58+seed.w*.37)*tint;
+      if(theme>2.5)light=mix(vec3(.008,.13,.057),vec3(.13,.78,.31),seed.z*seed.z);
+      if(theme>2.5 && (seed.w>.5||hot>.8))light=vec3(1.,.53,.13);
       light=mix(light,vec3(1.,.64,.78),.15*heart);
       energy=(.12+.46*tw+hot*1.8)*(.55+.55*seed.w+.3*h);
       energy*=mix(.64-.34*h+.28*seed.w,.85,flight)*(1.-.58*heart);
@@ -105,7 +108,7 @@ export function buildPetals(s) {
   return (time,p)=>{
     mist.visible=p>.55;
     uniforms.heart.value=s.heart||0;
-    uniforms.p.value=p;
+    uniforms.orbit.value=s.orbit||0;uniforms.p.value=p;
     uniforms.time.value=s.reducedMotion?0:time;
     uniforms.theme.value=s.theme||0;
     uniforms.tint.value.copy(s._paletteTint);

@@ -11,7 +11,7 @@ export const LIMITS = Object.freeze({
 
 export const DEFAULTS = Object.freeze({
   to: '最特别的你',
-  from: '一个想给你惊喜的人',
+  from: '',
   msg: '圣诞快乐。愿这个冬天，所有温柔都朝你而来。',
 });
 
@@ -161,5 +161,5 @@ export function buildGiftLetter({ to, from, msg }) {
 }
 
 export function giftLineForSender(from) {
-  return `这份礼物，来自${from || DEFAULTS.from}。`;
+  return from ? `这份礼物，来自${from}。` : '这份礼物，只送给你。';
 }

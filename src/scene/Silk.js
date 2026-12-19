@@ -33,8 +33,8 @@ export function silk(s) {
         float phase=clock*1.7-a*1.37;
         vec3 pos=position;
         float lift=wind*sin(uv.x*3.14159);
-        pos.xz+=vec2(cos(a),sin(a))*lift*(.38+.29*sin(phase)+.09*cos(phase*3.+v*4.));
-        pos.y+=lift*(.32*sin(phase+.7)+.08*sin(a*3.4-clock*2.)+v*.13*cos(phase*3.));
+        pos.xz+=vec2(cos(a),sin(a))*lift*(.08+.042*sin(phase)+.02*cos(phase*3.+v*4.));
+        pos.y+=lift*(.047*sin(phase+.7)+v*.048*cos(phase*3.));
         gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
       }`,
       fragmentShader:`varying vec2 st; uniform float reveal,clock,theme;
@@ -43,12 +43,12 @@ export function silk(s) {
         float seam=1.-smoothstep(.012,.036,d);
         float fold=sin(v*18.+st.x*93.);
         float spark=pow(max(0.,cos(st.x*116.-clock*1.6)),16.);
-        vec3 c=mix(vec3(1.,.32,.42),vec3(1.8,1.05,.64),seam);
+        vec3 c=mix(vec3(1.,.59,.83),vec3(1.8,1.05,.64),seam);
         float silk=exp(-abs(v-.5-.14*sin(st.x*56.+clock))*16.);
-        float alpha=.13+.1*fold+.12*cos(v*89.)+.55*seam+.51*silk;
+        float alpha=.075+.1*fold+.12*cos(v*89.)+.55*seam+.51*silk;
         c+=vec3(.77,.31,.27)*silk*(1.+spark*2.);
         if(theme>.5 && theme<1.5)c=mix(c,vec3(1.3,.89,.46),.78);
-        if(theme>1.5)c=mix(c,vec3(.39,.75,1.6),.44+.36*sin(st.x*37.+clock));
+        if(theme>2.5)c=vec3(1.,.57,.12);else if(theme>1.5)c=mix(c,vec3(.39,.75,1.6),.44+.36*sin(st.x*37.+clock));
         gl_FragColor=vec4(c*(1.+spark*.9+.14*fold),alpha*smoothstep(st.x,st.x+.08,reveal));
       }`});
     fabric.add(new T.Mesh(g,mat));
@@ -77,7 +77,7 @@ export function silk(s) {
     const arc=new T.Mesh(geom,mat);arc.frustumCulled=false;arcs.add(arc);
   }
   return (t,p)=>{
-    uniforms.theme.value=s.theme||0;uniforms.wind.value=s.wind;uniforms.clock.value=t;uniforms.reveal.value=(p-.46)*2.2;
+    fabric.rotation.y=s.orbit;uniforms.theme.value=s.theme||0;uniforms.wind.value=s.wind;uniforms.clock.value=t;uniforms.reveal.value=(p-.46)*2.2;
     arcs.visible=p>0&&p<1;
     if(arcs.visible)for(const a of arcs.children){a.material.uniforms.p.value=p;a.material.uniforms.fade.value=.26*(1-s.heart)**3;}
   };

@@ -151,7 +151,8 @@ function init() {
   function updatePreview() {
     const safe = readSafe();
     setText(previewTo, safe.to || DEFAULTS.to);
-    setText(previewFrom, safe.from || DEFAULTS.from);
+    setText(previewFrom, safe.from);
+    previewFrom.parentElement.hidden=!safe.from;
     setText(previewMsg, safe.msg || DEFAULTS.msg);
     scheduleStickyCheck();
   }
@@ -454,7 +455,7 @@ function init() {
     if (maxEl) maxEl.textContent = String(field.max);
   }
   if (fields.to.input instanceof HTMLInputElement) fields.to.input.placeholder = DEFAULTS.to;
-  if (fields.from.input instanceof HTMLInputElement) fields.from.input.placeholder = DEFAULTS.from;
+  if (fields.from.input instanceof HTMLInputElement) fields.from.input.placeholder = '选填';
   fields.msg.input.placeholder = DEFAULTS.msg;
 
   prefillFromQuery();

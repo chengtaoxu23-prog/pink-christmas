@@ -63,8 +63,8 @@
       </div>
     </header>
 
-    <div class="worlds" aria-label="切换场景"><button>樱雪</button><button>鎏金</button><button>焰火</button><button id="scatter">✧ 散开</button><button title="保持剪刀手 1.5 秒重播">↻ 重播</button></div>
-    <div class="atlas"><select id="sky" aria-label="星空"><option>樱雪</option><option>鎏金</option><option>焰火</option></select><select id="city" aria-label="城市夜景"></select><button id="wind" aria-pressed="true">飘带 · 随风</button></div>
+    <div class="worlds" aria-label="切换场景"><button>樱雪</button><button>鎏金</button><button>焰火</button><button>经典绿</button><button id="scatter">✧ 散开</button><button title="保持剪刀手 1.5 秒重播">↻ 重播</button></div>
+    <div class="atlas"><select id="sky" aria-label="星空"><option>樱雪</option><option>鎏金</option><option>焰火</option><option>经典绿</option></select><label class="location"><span id="location-name" aria-hidden="true"></span><select id="city" aria-label="城市夜景"></select></label><button id="wind" aria-pressed="true">飘带 · 环绕</button></div>
     <aside class="verse"><i>Merry Christmas</i><strong></strong><p></p><small></small></aside>
     <div class="stage-note" id="stage-note" aria-hidden="true">
       <span>拖动旋转</span><i></i><span>滚轮 / 双指缩放</span><i></i><span>点击发亮的挂饰</span>
@@ -252,7 +252,7 @@
       <p class="letter__to">To <span id="letter-to">最特别的你</span></p>
       <h2 class="letter__title" id="letter-title">只写给你的信</h2>
       <div class="letter__body" id="letter-body"></div>
-      <p class="letter__sign">From <span id="letter-from">一个想给你惊喜的人</span></p>
+      <p class="letter__sign">From <span id="letter-from"></span></p>
       <p class="letter__ps">P.S. 那棵树上的每一面，都是为你准备的。</p>
       <div class="dialog__actions dialog__actions--center">
         <button class="button button--primary" type="button" data-close-dialog>把信收好</button>

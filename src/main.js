@@ -777,16 +777,19 @@ const buttons = [...document.querySelectorAll('.worlds button')];
 const verse=document.querySelector('.verse');
 verse.querySelector('strong').textContent='致 '+data.to;
 verse.querySelector('p').textContent=data.msg;
-verse.querySelector('small').textContent='— '+data.from;
+verse.querySelector('small').textContent=data.from?'— '+data.from:'';
 const city=$('city'), wind=$('wind');
-cities.forEach((name,i)=>city.add(new Option(i?name:'无城市',i)));
+const places=['','长城 · 天坛','东方明珠 · 上海中心','中山陵 · 鸡鸣寺','雷峰塔 · 三潭印月','平安金融中心 · 春笋','维港红帆 · 中银大厦'];
+cities.forEach((name,i)=>city.add(new Option(i?name+' · '+places[i]:'无城市',i)));
 city.selectedIndex=Math.max(0,cities.indexOf(params.get('city')));
 scene.fly=params.get('wind')!=='0';
 function syncWorld(){
   scene.city=city.selectedIndex;
-  wind.setAttribute('aria-label',scene.fly?'飘带随风，点击固定':'飘带固定，点击随风');
-  wind.textContent=scene.fly?'随风':'固定';
-  wind.title='飘带 · 点击切换随风或固定';
+  $('location-name').textContent=scene.city?cities[scene.city]:'星野';
+  city.title=places[scene.city]||'无城市';
+  wind.setAttribute('aria-label',scene.fly?'飘带环绕，点击固定':'飘带固定，点击环绕');
+  wind.textContent=scene.fly?'环绕':'固定';
+  wind.title='飘带 · 点击切换环绕或固定';
   wind.setAttribute('aria-pressed',String(scene.fly));
   const selection=new URLSearchParams({sky:String(scene.theme),wind:scene.fly?'1':'0',city:cities[scene.city]});
   document.querySelector('.make-link').href='./maker.html?'+selection;
@@ -800,19 +803,19 @@ function theme(i){
   syncWorld();
   scene.setPalette(i);
   document.body.dataset.theme=i;
-  buttons.slice(0,3).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  buttons.slice(0,4).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
 }
-buttons.slice(0,3).forEach((b,i)=>b.onclick=()=>theme(i));
-theme(['0','1','2'].indexOf(params.get('sky'))>0?Number(params.get('sky')):0);
+buttons.slice(0,4).forEach((b,i)=>b.onclick=()=>theme(i));
+theme(['0','1','2','3'].indexOf(params.get('sky'))>0?Number(params.get('sky')):0);
 function disperse(flag){
   if(flag && scene.progress<1) {
     scene.scatter=1-scene.progress;
     revealStart=-Infinity;
   }
   scene.dispersed=flag;
-  buttons[3].textContent=flag?'✧ 聚回':'✧ 散开';
+  buttons[4].textContent=flag?'✧ 聚回':'✧ 散开';
 }
-buttons[3].onclick=()=>disperse(!scene.dispersed);
+buttons[4].onclick=()=>disperse(!scene.dispersed);
 function replay(){
   if(!entered || modalOpen)return;
   disperse(false);
@@ -824,7 +827,7 @@ function replay(){
   ui.hideStageNote();
   audio.uiClick();
 }
-buttons[4].onclick=replay;
+buttons[5].onclick=replay;
 let stillSince, replayed;
 function enterGesturePose(pose, metrics, now) {
   stillSince=now;

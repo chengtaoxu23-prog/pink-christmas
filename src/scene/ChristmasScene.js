@@ -17,7 +17,7 @@ export const TREE = Object.freeze({
   baseY: 0.62,
   height: 4.7,
   baseRadius: 1.95,
-  starY: 5.64,
+  starY: 5.51,
 });
 
 export const FRAME = Object.freeze({
@@ -290,7 +290,7 @@ export class ChristmasScene {
     const stand = this.stand = new THREE.Group();
     this.world.add(stand);
     const base = new THREE.Mesh(new THREE.CylinderGeometry(.85,.68,.84,96),
-      new THREE.MeshStandardMaterial({color:0x69203f,roughness:.69}));
+      new THREE.MeshStandardMaterial({color:0x332441,roughness:.69}));
     base.position.y=.42;
     stand.add(base);
     for(const y of [.035,.095,.44,.48]){
@@ -1242,7 +1242,8 @@ export class ChristmasScene {
     this.camera.aspect = this.width / this.height;
     const widthScale = THREE.MathUtils.clamp(this.camera.aspect * 1.39, .62, 1);
     const slender=widthScale*(this.camera.aspect<1.15?.80:.79);
-    this.world.scale.set(slender,1,slender);
+    this.world.scale.set(slender*.96,1,slender*.96);
+    this.treeGroup.scale.y=this.camera.aspect<1.2 ? 1.046 : 1.095;
     this.camera.fov=this.camera.aspect<1.15 ? (this.height<720?38.4:35.2) : 34;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(this.width, this.height, false);
@@ -1437,9 +1438,10 @@ export class ChristmasScene {
     this._storm += ((t < this._stormUntil ? 1 : 0) - this._storm) * (1 - Math.exp(-dt * 2));
     this.winter(t,p);
     this.petals(t,p);
-    this.stand.visible = false;
+    this.stand.visible = true;
     this.stand.scale.setScalar(Math.max(.0001,THREE.MathUtils.smoothstep(p,.26,.54)));
     this.wind+=((this.fly && !this.reducedMotion?1:0)-this.wind)*(1-Math.exp(-dt*3));
+    this.orbit=(this.orbit||0)+dt*this.wind*.69;
     this.silk(t,p);
     this.charms(t,p);
     this.fairyLights.visible = p > .53;
@@ -1496,7 +1498,7 @@ export class ChristmasScene {
       item.group.position.y = item.basePosition.y + bob + (item.kind === 'envelope' ? Math.sin(t * 0.8 + item.phase) * 0.028 : 0);
 
       const hoverScale = 1 + item.hover * 0.11;
-      item.group.scale.setScalar(Math.max(0.0001, item.baseScale * appear * hoverScale * THREE.MathUtils.smoothstep(p, item.kind === "star" ? .84 : .54 + .05 * item.basePosition.y, item.kind === "star" ? 1 : .78 + .034 * item.basePosition.y)));
+      item.group.scale.setScalar(Math.max(0.0001, (item.kind==="star"?.66:1)*item.baseScale * appear * hoverScale * THREE.MathUtils.smoothstep(p, item.kind === "star" ? .84 : .54 + .05 * item.basePosition.y, item.kind === "star" ? 1 : .78 + .034 * item.basePosition.y)));
       const correction = 1 / this.world.scale.x;
       item.group.scale.x *= correction;
       item.group.scale.z *= correction;

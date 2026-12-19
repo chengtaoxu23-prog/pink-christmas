@@ -121,6 +121,7 @@ export class GiftUI {
     set('brand-to', to);
     set('letter-to', to);
     set('letter-from', from);
+    $('#letter-from').parentElement.hidden=!from;
     this.wishStarLayer?.setAttribute('aria-label', '我的愿望');
     if (isPersonalized) {
       document.title = `Merry Christmas · 给${to}`;

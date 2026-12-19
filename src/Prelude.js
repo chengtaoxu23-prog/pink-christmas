@@ -50,7 +50,7 @@ export async function showNote(data, reduced){
   const msg=document.createElement('p');
   msg.textContent=data.msg;
   const sign=document.createElement('small');
-  sign.textContent='— '+data.from;
+  sign.textContent=data.from?'— '+data.from:'';
   const button=document.createElement('button');
   button.textContent='让花开成树  ✧';
   paper.append(msg,sign,button);

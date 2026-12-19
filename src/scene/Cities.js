@@ -48,6 +48,52 @@ export function skyline(){
     line('M-280 -20 Q0 -110 280 -20',gold,4);
     for(let i=-12;i<=12;i++)dot(i*22,-70+i*i*.28,2.5)
   }
+  function wall(){
+    function ridge(x){return -76+35*Math.cos(.019*x)+17*Math.sin(.039*x)}
+    for(let i=-330;i<330;i+=5){
+      const y=ridge(i);
+      line(`M${i} ${y}l5 ${ridge(i+5)-y}v27l-5 ${y-ridge(i+5)}Z`,navy,1,'#563653');
+      dot(i,y,1.8);dot(i,y+24,1.4);
+      if(i%10===0)line(`M${i} ${y}v-6h4v5`,gold,2)
+    }
+    for(const x of [-184,0,154]){
+      c.save();c.translate(x,ridge(x)+25);
+      line('M-38 0L-29 -72H29L38 0Z',gold,2,navy);
+      for(let j=-1;j<=1;j++)line(`M${j*17-4} -39v-13q4 -9 8 0v13Z`,gold,2,'#ffd794');
+      c.translate(0,-70);pagoda(0,1,48,25);c.restore()
+    }
+  }
+  function memorial(){
+    for(let i=0;i<23;i++){
+      const w=188-i*5;
+      line(`M${-w} ${-i*4}h${w*2}`,i%4===0?gold:'#856474',2)
+    }
+    c.save();c.translate(0,-92);
+    line('M-88 0V-58H88V0Z',gold,2,'#3f304d');
+    for(const x of [-40,0,40])line(`M${x-11} 0v-31q11 -24 22 0v31Z`,gold,2,'#b8725d');
+    line('M-117 -66 Q-89 -54 -70 -102 H70 Q89 -54 117 -66L84 -55H-84Z',gold,3,'#29477a');
+    for(let i=-9;i<=9;i++)line(`M${7*i} -100L${10*i} -61`,blue,.9)
+    c.restore()
+  }
+  function pools(){
+    for(const [x,k] of [[-112,.72],[100,.8],[0,1.13]]){
+      c.save();c.translate(x,0);c.scale(k,k);
+      line('M-34 0H34L25 -10H-25Z M-22 -10Q-44 -40 -13 -60H13Q44 -40 22 -10Z',gold,2,navy);
+      for(const a of [-17,0,17]){dot(a,-33,5);glow(a,-33,11,gold)}
+      line('M-30 -60Q0 -64 0 -90Q0 -64 30 -60Z',gold,2,navy);
+      dot(0,-92,5);c.restore()
+    }
+  }
+  function shanghai(){
+    line('M-61 0 Q-96 -104 -33 -256 L21 -273 Q60 -152 38 0Z',blue,2,navy);
+    for(let i=0;i<46;i++){
+      const h=i*5.7;
+      const x=-61-.22*h+.00125*h*h;
+      line(`M${x} ${-h}q40 ${-i*.45} ${98-i*.94} ${-i*.33}`,i%4?blue:gold,1.5)
+    }
+    tower(72,44,177,blue,30);
+    line('M78 -168l32 -22 -4 23Z',blue,2,navy)
+  }
   function bank(id,right){
     const modern=[2,5,6].includes(id);
     if(modern){
@@ -60,11 +106,11 @@ export function skyline(){
       }
     }
     if(id===1){
-      if(right){pagoda(0,2,155,45);pagoda(-182,1,68,32);pagoda(182,1,68,32)}
+      if(right)wall();
       else{pagoda(0,3,127,53);line('M-145 0H145M-130 -10H130',gold,6)}
     }
     if(id===2){
-      if(right){tower(-55,61,228,blue,42);tower(32,65,185,gold);line('M-48 -209h46l-8 24h-29Z',blue,3)}
+      if(right)shanghai();
       else{
         line('M-60 0L0 -191L60 0 M0 0V-302',rose,6);
         for(const [y,r] of [[-76,43],[-193,29],[-248,11]]){
@@ -75,8 +121,8 @@ export function skyline(){
         tower(98,52,171,blue,16)
       }
     }
-    if(id===3){if(right)bridge();else{pagoda(0,7,66,30);pagoda(-137,1,84,32);pagoda(135,1,75,32)}}
-    if(id===4){if(right){bridge();pagoda(0,1,38,22)}else{pagoda(-38,5,76,36);glow(112,-177,85,'#ffeaba');dot(112,-177,34,'#fff3d5')}}
+    if(id===3){if(right)memorial();else{pagoda(0,7,66,30);pagoda(-137,1,84,32);pagoda(135,1,75,32)}}
+    if(id===4){if(right)pools();else{pagoda(-38,5,76,36);glow(112,-177,85,'#ffeaba');dot(112,-177,34,'#fff3d5')}}
     if(id===5){
       if(right){line('M-95 0Q-49 -146 0 -230 Q6 -113 90 0',blue,3,navy);for(let i=0;i<10;i++)line(`M0 -226L${i*15-67} 0`,blue)}
       else{line('M-57 0L-23 -246L0 -317L23 -246L57 0',gold,3,navy);for(let y=10;y<245;y+=7)line(`M${-52+y*.13} ${-y}h${104-y*.26}`,'#956565',1.3);for(let i=-3;i<=3;i++)line(`M${i*15} 0L${i*6} -244L0 -310`,gold,2)}
@@ -102,7 +148,21 @@ export function skyline(){
     c.clearRect(0,0,3072,1024);
     if(id)for(const right of [false,true]){
       c.save();c.translate((right?(narrow?.88:.83):(narrow?.12:.19))*3072,754);
-      c.scale(narrow?1.55:1.38,narrow?.39:.71);bank(id,right);c.restore()
+      c.scale(narrow?1.6:1.43,narrow?.36:.72);bank(id,right);c.restore()
+    }
+    if(id){
+      // Break architectural contours into individual points of light.
+      const px=c.getImageData(0,0,3072,1024);
+      for(let y=280;y<775;y++)for(let x=0;x<3072;x++){
+        const i=(3072*y+x)*4;
+        if(!px.data[i+3])continue;
+        const strength=.47+.52*rand();
+        px.data[i+3]*=strength;
+        if(px.data[i]>120&&rand()<.055){
+          px.data[i]=255;px.data[i+1]=234;px.data[i+2]=211;px.data[i+3]=255
+        }
+      }
+      c.putImageData(px,0,0);
     }
     texture.needsUpdate=true;
   }

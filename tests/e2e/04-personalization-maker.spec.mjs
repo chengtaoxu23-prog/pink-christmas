@@ -183,7 +183,7 @@ test.describe('maker page', () => {
     await expect(page.locator('#gift-form')).toBeVisible();
     await expect(page.locator('#result')).toBeHidden();
     await expect(page.locator('#preview-to')).toHaveText('最特别的你');
-    await expect(page.locator('#preview-from')).toHaveText('一个想给你惊喜的人');
+    await expect(page.locator('#preview-from')).toHaveText('');
     await expect(page.locator('#preview-msg')).toHaveText('圣诞快乐。愿这个冬天，所有温柔都朝你而来。');
     expect(
       await page.evaluate(() =>
@@ -318,7 +318,7 @@ test.describe('maker page', () => {
     expect(empty.status).toContain('三项都留空了');
     expect(empty.warning).toBe('');
     expect(empty.pvTo).toBe('最特别的你');
-    expect(empty.pvFrom).toBe('一个想给你惊喜的人');
+    expect(empty.pvFrom).toBe('');
     expect(empty.pvMsg).toBe('圣诞快乐。愿这个冬天，所有温柔都朝你而来。');
     expect(empty.error).toBe('');
 

@@ -228,7 +228,7 @@ test.describe('ten easter eggs', () => {
     expect(await page.evaluate(() => window.__giftTest.isModalOpen())).toBe(true);
     expect((await readGiftState(page)).view.auto, 'auto-rotation pauses behind the letter').toBe(false);
     await expect(page.locator('#letter-to')).toHaveText('最特别的你');
-    await expect(page.locator('#letter-from')).toHaveText('一个想给你惊喜的人');
+    await expect(page.locator('#letter-from')).toHaveText('');
     await expect(page.locator('#letter-body')).toContainText(
       '圣诞快乐。愿这个冬天，所有温柔都朝你而来。',
     );

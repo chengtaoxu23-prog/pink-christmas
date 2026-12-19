@@ -66,7 +66,7 @@ const heavens = /* glsl */`
     c+=mix(vec3(.61,.76,1.),vec3(1.,.79,.65),dust)*s*.54;
     c+=vec3(.035,.009,.06)*(.5+.5*sin(v.x*9.+time*.24+fog*4.));
     if(theme>.5 && theme<1.5)c=mix(c*vec3(.48,.74,.82),vec3(.43,.25,.09),.27*band*gas);
-    if(theme>1.5)c=c.bgr*vec3(.22,.67,1.48);
+    if(theme>2.5)c=c*vec3(.35,1.12,.73);else if(theme>1.5)c=c.bgr*vec3(.22,.67,1.48);
     float mist=clouds(vec2(v.x*4.+time*.014,v.y*12.)+gas);
     float bank=exp(-abs(st.y-.264+.132*(mist-.5))*15.);
     c+=vec3(.18,.13,.27)*bank*mist;
