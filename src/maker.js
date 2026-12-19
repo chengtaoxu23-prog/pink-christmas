@@ -168,7 +168,7 @@ function init() {
     const baseUrl = new URL('./', window.location.href).toString();
     const url=new URL(makeGiftUrl(baseUrl,safe));
     const selected=new URLSearchParams(window.location.search);
-    for(const key of ['sky','city','wind'])if(selected.has(key))url.searchParams.set(key,selected.get(key));
+    for(const key of ['sky','city','wind','frame'])if(selected.has(key))url.searchParams.set(key,selected.get(key));
     return url.toString();
   }
 

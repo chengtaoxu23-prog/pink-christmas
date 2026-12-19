@@ -54,6 +54,7 @@ async function main() {
     await copyIfExists(path.join(root, file), path.join(docs, file));
   }
 
+  await cp(path.join(root,'assets','cities'),path.join(assets,'cities'),{recursive:true});
   const gestureSource = path.join(root, 'assets', 'gesture');
   for (const file of ['vision_bundle.mjs', 'gesture_recognizer.task']) {
     await copyIfExists(path.join(gestureSource, file), path.join(gesture, file));

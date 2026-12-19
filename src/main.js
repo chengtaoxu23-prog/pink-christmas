@@ -1,4 +1,4 @@
-import { cities } from './scene/Cities.js';
+import { cities,atlas,photo } from './scene/Atlas.js';
 import { showNote } from './Prelude.js';
 import './styles/app.css';
 import { installSameOriginFetchGuard } from './privacy.js';
@@ -372,6 +372,7 @@ canvas.addEventListener('pointerdown', (event) => {
   if (!entered || modalOpen) return;
   if (event.pointerType === 'mouse' && event.button !== 0) return;
   hideStageOnInteraction();
+  scene.cityCursor = null;
   activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   try {
     canvas.setPointerCapture(event.pointerId);
@@ -408,6 +409,8 @@ function zoomAt(factor,y){
 
 canvas.addEventListener('pointermove', (event) => {
   if (!entered || modalOpen) return;
+  if (scene.city && !activePointers.size && event.pointerType !== 'touch')
+    scene.cityCursor = [2*event.clientX/innerWidth-1,1-2*event.clientY/innerHeight];
   const previous = activePointers.get(event.pointerId);
   if (previous) {
     const dx = event.clientX - previous.x;
@@ -463,6 +466,13 @@ function finishPointer(event, cancelled = false) {
     if (wasTap && tapPointer === event.pointerId) {
       const hit = scene.pickAt(tapX, tapY, window.innerWidth, window.innerHeight);
       if (hit) activatePick(hit);
+      else if (scene.city) {
+        const x=2*tapX/innerWidth-1, y=1-2*tapY/innerHeight;
+        const axis=scene.camera.aspect;
+        const center=.62+.15*(1-clamp((axis-.65)/.6,0,1));
+        if (Math.abs(Math.abs(x)-center)<Math.min(.36,.36/axis+.05) && y>-.58 && y<.04)
+          shine(x,y);
+      }
     }
   }
 }
@@ -470,6 +480,7 @@ function finishPointer(event, cancelled = false) {
 canvas.addEventListener('pointerup', (event) => finishPointer(event, false));
 canvas.addEventListener('pointercancel', (event) => finishPointer(event, true));
 canvas.addEventListener('pointerleave', (event) => {
+  scene.cityCursor = null;
   if (event.pointerType === 'touch' || pointerDragging) return;
   pointerHoverId = null;
   refreshSceneHover();
@@ -779,11 +790,100 @@ verse.querySelector('strong').textContent='致 '+data.to;
 verse.querySelector('p').textContent=data.msg;
 verse.querySelector('small').textContent=data.from?'— '+data.from:'';
 const city=$('city'), wind=$('wind');
-const places=['','长城 · 天坛','东方明珠 · 上海中心','中山陵 · 鸡鸣寺','雷峰塔 · 三潭印月','平安金融中心 · 春笋','维港红帆 · 中银大厦'];
+const postcards=document.createElement('button');
+postcards.id='postcards';
+wind.after(postcards);
+const album=document.createElement('dialog');
+album.id='city-album';
+album.setAttribute('aria-label','城市来信');
+album.innerHTML='<form method="dialog"><button aria-label="关闭">×</button></form><h2></h2><img draggable="false" alt=""><small></small><section></section><p></p><button class="send-light"></button>';
+document.body.append(album);
+const say=document.createElement('output');
+say.id='city-note';
+document.body.append(say);
+let noteTimer;
+function shine(x,y){
+  scene.cityWish={id:scene.city,x,y,start:scene.time};
+  const [,accent,,symbol,words]=atlas[scene.city];
+  say.style.color=accent;
+  say.textContent=symbol+' · '+words;
+  say.hidden=false;
+  clearTimeout(noteTimer);
+  noteTimer=setTimeout(()=>say.hidden=true,5200);
+}
+say.hidden=true;
+let wishTimer;
+const portrait=album.querySelector('img');
+let press,firstTap=0;
+portrait.oncontextmenu=e=>e.preventDefault();
+portrait.onpointerdown=e=>{
+  portrait.setPointerCapture(e.pointerId);
+  press={x:e.clientX,y:e.clientY,t:e.timeStamp};
+};
+portrait.onpointercancel=()=>{press=null};
+portrait.onpointerup=e=>{
+  if(!press)return;
+  const dx=e.clientX-press.x,dy=e.clientY-press.y;
+  const elapsed=e.timeStamp-press.t;
+  press=null;
+  const tap=Math.hypot(dx,dy)<14;
+  const trigger=[false,dy<-34,tap && firstTap && e.timeStamp-firstTap<550,
+    tap && elapsed>480,tap,Math.abs(dx)>45,Math.abs(dx)>24 && dy<-24][scene.city];
+  firstTap=tap?e.timeStamp:0;
+  if(trigger)album.querySelector('.send-light').click();
+};
+function browse(n){
+  firstTap=0;
+  const id=scene.city;
+  const [name,color,names]=atlas[id];
+  album.querySelector('small').textContent=['','在照片上向上滑，托起月亮','轻点照片两次，让心跳亮起来','按住照片半秒再松开，等花开','轻点照片，漾开一圈涟漪','在照片上横划，连接两颗星','在照片上斜向上划，放飞流光'][id];
+  const titles=names.split('|');
+  album.style.setProperty('--ink',color);
+  album.querySelector('h2').textContent=name+' · '+titles[n-1];
+  const hero=album.querySelector('img');
+  hero.src=photo(id,n);
+  hero.alt=titles[n-1];
+  album.querySelector('section').replaceChildren(...titles.map((title,i)=>{
+    const b=document.createElement('button');
+    b.textContent='0'+(i+1)+' '+title;
+    b.setAttribute('aria-pressed',String(i+1===n));
+    b.onclick=()=>browse(i+1);
+    return b;
+  }));
+  album.querySelector('p').textContent=atlas[id][4];
+  const action=album.querySelector('.send-light');
+  action.textContent=['','升起沙月','点亮心跳','让梅花盛开','轻叩湖面','唤醒双星','放飞流光'][id];
+  action.onclick=()=>{
+    const changed=scene.frame!==n;
+    scene.cityWish=null;
+    scene.frame=n;
+    syncWorld();
+    album.close();
+    clearTimeout(wishTimer);
+    wishTimer=setTimeout(()=>{if(scene.city===id && scene.frame===n)shine(-.65,-.38)},changed?1750:60);
+  };
+}
+postcards.onclick=()=>{
+  clearTimeout(wishTimer);
+  browse(scene.frame);
+  album.showModal();
+  window.dispatchEvent(new CustomEvent('gift:modalchange',{detail:{open:true}}));
+};
+album.onclose=()=>window.dispatchEvent(new CustomEvent('gift:modalchange',{detail:{open:false}}));
+scene.frame=[1,2,3].includes(Number(params.get('frame')))?Number(params.get('frame')):1;
+const places=atlas.map(a=>a?.[2].replaceAll('|',' · ')||'');
 cities.forEach((name,i)=>city.add(new Option(i?name+' · '+places[i]:'无城市',i)));
 city.selectedIndex=Math.max(0,cities.indexOf(params.get('city')));
 scene.fly=params.get('wind')!=='0';
 function syncWorld(){
+  if(scene.city!==city.selectedIndex){
+    scene.cityWish=null;
+    clearTimeout(wishTimer);
+    say.hidden=true;
+  }
+  postcards.hidden=!city.selectedIndex;
+  postcards.textContent='✧ 城市来信';
+  postcards.style.color=atlas[city.selectedIndex]?.[1]||'';
   scene.city=city.selectedIndex;
   $('location-name').textContent=scene.city?cities[scene.city]:'星野';
   city.title=places[scene.city]||'无城市';
@@ -792,9 +892,10 @@ function syncWorld(){
   wind.title='飘带 · 点击切换环绕或固定';
   wind.setAttribute('aria-pressed',String(scene.fly));
   const selection=new URLSearchParams({sky:String(scene.theme),wind:scene.fly?'1':'0',city:cities[scene.city]});
+  if(scene.city)selection.set('frame',String(scene.frame));
   document.querySelector('.make-link').href='./maker.html?'+selection;
 }
-city.onchange=syncWorld;
+city.onchange=()=>{scene.frame=1;syncWorld()};
 $('sky').onchange=()=>theme($('sky').selectedIndex);
 wind.onclick=()=>{scene.fly=!scene.fly;syncWorld()};
 function theme(i){
