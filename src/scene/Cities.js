@@ -1,3 +1,4 @@
+import {district} from './District.js';
 import * as T from 'three';
 import {atlas} from './Atlas.js';
 import {cityModel} from './CityModel.js';
@@ -7,7 +8,7 @@ uniform float time,flight,age,town,dpr,exposure;
 uniform vec3 accent;
 uniform vec2 cursor;
 attribute vec3 albedo;
-varying vec3 tint,local;
+varying vec3 tint;
 varying float strength;
 float hash(vec3 p){return fract(sin(dot(p,vec3(45.5,88.1,11.8)))*1475.37);}
 float sequence(vec3 p){
@@ -22,27 +23,19 @@ float sequence(vec3 p){
 }`;
 const surface=`
   void main(){
-    local=position;
-    vec3 N=normalize(normalMatrix*normal);
-    float side=.24+.54*max(0.,dot(N,normalize(vec3(-.62,.72,.45))))+.15*abs(N.z);
-    float gold=smoothstep(.64,.98,albedo.r)*smoothstep(.39,.8,albedo.g);
-    float pulse=sequence(position);
-    tint=albedo*albedo*(side*.36+gold*.14)+vec3(.022,.013,.046);
-    tint*=.56+.54*hash(floor(position*1.75));
-    tint+=accent*(.024+.14*pulse)+pulse*gold*vec3(.44,.22,.06);
-    strength=1.-smoothstep(.02,.57,flight);
+    strength=.91*(1.-smoothstep(.02,.52,flight));
     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
   }`;
 const lights=`
   void main(){
-    local=position;
+
     vec3 p=position;
     float seed=hash(p);
     float twinkle=pow(.5+.5*sin(time*2.2+seed*79.),9.);
     float pulse=sequence(p);
-    float r=smoothstep(.14*seed,1.,flight);
+    float r=smoothstep(.22*seed,.84+.16*seed,flight);
     float a=seed*62.+r*3.7;
-    p+=r*vec3(212.*cos(a),260.*seed+90.*sin(2.*a),221.*sin(a));
+    p+=r*vec3(315.*cos(a),360.*seed+140.*sin(2.*a),280.*sin(a));
     float fly=step(.966,seed)*pulse;
     p+=vec3(45.*sin(time+seed*700.),93.+95.*cos(seed*430.),65.*cos(a))*fly;
     vec4 mv=modelViewMatrix*vec4(p,1.);
@@ -51,53 +44,31 @@ const lights=`
     clip.xy+=.02*hover*vec2(cos(a),sin(a))*clip.w;
     gl_Position=clip;
     float hot=step(.975,seed)*twinkle;
-    float gain=clamp(12./max(.01,-mv.z),.55,2.);
-    gl_PointSize=dpr*gain*(1.18+.92*seed+hot*4.+fly*1.5);
-    tint=mix(albedo,accent,.21)*(.56+.86*twinkle+.48*hover);
+    float gain=clamp(12./max(.01,-mv.z),.6,1.65);
+    gl_PointSize=dpr*gain*(1.42+1.22*seed+hot*4.+fly*1.5);
+    tint=mix(albedo,accent,.26)*(.97+1.5*twinkle+.48*hover);
+    if(cameraPosition.y<0.) {
+      gl_PointSize*=.48;
+      tint*=.14;
+    }
+    if(town==3. && p.y<155. && abs(p.x)<69.)tint*=.66+.72*pow(.5+.5*cos(p.y*1.047),4.);
     tint+=mix(vec3(1.,.65,.2),accent,seed)*(.48*pulse+hot+fly*.42);
     if(town==6.)tint+=pulse*(.5+.5*cos(vec3(0.,2.,4.)+p.y*.054+age*3.));
     if(town==5.)tint*=1.+.65*pulse*sin(age*9.+step(0.,p.x)*3.14);
     if(town==3.)tint+=vec3(.6,.68,.14)*fly;
-    strength=exposure*(1.-smoothstep(.48,1.,r))*(.34+.55*seed);
+    strength=exposure*(1.-smoothstep(.48,1.,r))*(.28+.68*seed)*mix(1.,.35,r);
   }`;
 function material(uniforms,points){
   return new T.ShaderMaterial({
-    uniforms,side:T.DoubleSide,transparent:points,depthWrite:!points,
+    uniforms,colorWrite:points,side:T.DoubleSide,transparent:points,depthWrite:!points,
     polygonOffset:!points,polygonOffsetFactor:1,polygonOffsetUnits:1,
     blending:points?T.AdditiveBlending:T.NormalBlending,
     vertexShader:common+(points?lights:surface),
-    fragmentShader:`uniform float town;varying vec3 tint,local;varying float strength;void main(){`+(points?
+    fragmentShader:`uniform float town;varying vec3 tint;varying float strength;void main(){`+(points?
     `vec2 p=gl_PointCoord*2.-1.;gl_FragColor=vec4(tint,exp(-3.2*dot(p,p))*strength);`:
     `if(strength<fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837)))))discard;
-      vec3 wall=tint;
-      if((town==1. && local.y<112.)||(town==3. && local.y<150.)){
-        float row=floor(local.y/5.);
-        vec2 uv=vec2((local.x+local.z)/13.+.5*mod(row,2.),local.y/5.);
-        float brick=fract(sin(dot(floor(uv),vec2(331.45,5.87)))*1521.);
-        wall*=.7+.55*brick;
-        wall*=.58+.42*smoothstep(.0,.12,min(fract(uv.x),fract(uv.y)));
-        wall+=vec3(.35,.12,.018)*pow(max(0.,cos(local.x*.145)),7.)*exp(-local.y*.034);
-      }
-      gl_FragColor=vec4(wall,1.);`)+`}`
+      gl_FragColor=vec4(0.);`)+`}`
   })
-}
-
-// A continuous ring of distant windows surrounds the three landmarks.
-function district(rand){
-  const xyz=[],rgb=[];
-  for(let j=0;j<116;j++){
-    const a=j*.054165,r=16+rand()*8,h=2+rand()*rand()*5,w=.36+rand()*.65;
-    for(let y=.1;y<h;y+=.18)for(let x=-w/2;x<w/2;x+=.13){
-      if(rand()<.43)continue;
-      const d=r+Math.max(0,x-w*.27)*2;
-      xyz.push(Math.sin(a)*d+Math.cos(a)*x,y,Math.cos(a)*d-Math.sin(a)*x);
-      rgb.push(...(rand()>.5?[.52,.29,.17]:[.17,.27,.42]))
-    }
-  }
-  const g=new T.BufferGeometry();
-  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
-  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
-  return new T.Points(g,new T.PointsMaterial({size:.066,vertexColors:true,transparent:true,opacity:.68,depthWrite:false,blending:T.AdditiveBlending}))
 }
 
 export function skyline(s){
@@ -145,7 +116,14 @@ export function skyline(s){
       old?.dispose();old=active;
       active=id?build(id,frame):null;
     }
-    distant.visible=!!id;
+    const drift=Math.max(s.scatter||0,1-(s.progress??1));
+    distant.visible=!!id&&drift<1;
+    const env=distant.material.uniforms;
+    env.clock.value=s.reducedMotion?0:time;
+    env.pixel.value=Math.min(2,s.dpr)*Math.min(1.18,s.height/800);
+    env.city.value=id;
+    if(active)env.accent.value.copy(active.parts[0].uniforms.accent.value);
+    env.flight.value=Math.max(drift,(active?.level||0)*.78);
     const focus=id&&s.cityFocus;
     const aspect=s.camera.aspect;
     const portrait=aspect<1.2;
@@ -168,17 +146,18 @@ export function skyline(s){
         group.rotation.y=i===0?.26:i===1?-.24:1.94;
         const front=group.position.x*yaw+group.position.z*z;
         const fade=T.MathUtils.smoothstep(front,5.95,8.02);
-        group.visible=focus?b.n===focus&&!leaving:fade<1.;
+        group.visible=drift<1 && (focus?b.n===focus&&!leaving:fade<1.);
         if(focus&&group.visible){
           group.position.set(0,.015,0);group.rotation.y=0;
           group.scale.setScalar(Math.min(5.3/size.y,5.9*Math.min(1,aspect*1.12)/Math.max(size.x,size.z)));
 
         }
-        u.flight.value=focus?0:Math.max(fade,bank.level);
+        u.flight.value=Math.max(drift,focus?0:Math.max(fade,bank.level));
         u.age.value=s.cityWish?.id===bank.id&&!s.reducedMotion?time-s.cityWish.start-(s.cityWish.n===b.n?0:.4+.21*i):100;
         u.time.value=s.reducedMotion?0:time;
-        u.exposure.value=portrait&&!focus?.31:1;
-        u.dpr.value=Math.min(2,s.dpr)*(focus?1.65:portrait?.56:1.08);
+        const density=[0,1.46,.46,1.55,.74,.73,.21][id]||1;
+        u.exposure.value=(focus?1.18:portrait?.37:.94)*(b.n===1?density:.61);
+        u.dpr.value=Math.min(2,s.dpr)*(focus?1.52:portrait?.73:1.06);
         u.cursor.value.fromArray(!s.reducedMotion&&s.cityCursor||[5,5])
       }
     }

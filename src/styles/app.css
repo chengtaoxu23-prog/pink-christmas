@@ -3873,3 +3873,5 @@ body[data-theme="3"] .worlds button[aria-pressed=true]{background:#bde7c3;color:
 .touring #city-note{bottom:145px}
 @media(max-aspect-ratio:6/5){#tour{left:81px;top:34px}.touring #sights{bottom:calc(90px + var(--safe-bottom))}}
 @media(min-aspect-ratio:6/5){.touring #sights{bottom:14px}.touring #city-note{bottom:65px}}
+.touring .worlds{display:flex}
+.touring .worlds button:not(#scatter){display:none}

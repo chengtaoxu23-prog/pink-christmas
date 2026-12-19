@@ -73,3 +73,17 @@ test('landmark orbit accepts drag, switches subjects and returns to the tree',as
   await expect(page.locator('.verse p')).toContainText('南京');
   expectCleanDiagnostics(diag,origin);
 });
+
+test('city particles disappear and return with the tree',async({page})=>{
+  const {diag,origin}=await openGift(page);
+  await page.selectOption('#city','3');
+  const visible=() => page.evaluate(()=>__giftTest.scene.scene.getObjectByName('City lights').parent.visible);
+  await page.waitForTimeout(1800);
+  expect(await visible()).toBe(true);
+  await page.click('#scatter');
+  await expect.poll(visible,{timeout:9000}).toBe(false);
+  await page.click('#scatter');
+  await expect.poll(visible).toBe(true);
+  await page.waitForFunction(()=>__giftTest.scene.scatter===0);
+  expectCleanDiagnostics(diag,origin);
+});

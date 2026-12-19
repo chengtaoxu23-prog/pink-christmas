@@ -21,7 +21,9 @@ export function cityModel(id,n,rand){
   function triangle(a,b,c){
     const weight=v.subVectors(b,a).cross(pos.subVectors(c,a)).length();
     if(weight<1e-6)return;
-    area+=weight;weights.push(area);
+    // Keep narrow cornices, rails and lit window frames legible at distance.
+    const luminous=Math.max(paint.r,paint.g,paint.b);
+    area+=weight*(.82+.9*luminous*luminous)+Math.min(150,a.distanceTo(b)+b.distanceTo(c)+c.distanceTo(a))*.55*luminous;weights.push(area);
     coords.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z);
     for(let k=0;k<3;k++)hues.push(paint.r,paint.g,paint.b)
   }
@@ -60,7 +62,7 @@ export function cityModel(id,n,rand){
   mesh.computeVertexNormals();mesh.computeBoundingBox();
   const bounds=mesh.boundingBox,center=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3());
   mesh.translate(-center.x,-bounds.min.y,-center.z);
-  const count=Math.min(89000,Math.floor(32000+area*.088));
+  const count=Math.min(152000,Math.floor(43000+area*.079));
   const dust=new T.BufferGeometry(),xyz=new Float32Array(count*3),rgb=new Float32Array(count*3);
   let f=0;
   for(let i=0;i<count;i++){
