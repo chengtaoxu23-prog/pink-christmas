@@ -23,7 +23,7 @@ const noise = /* glsl */`
 const heavens = /* glsl */`
   ${noise}
   uniform float time;
-  uniform vec2 shift; uniform sampler2D city; varying vec2 st; uniform float theme;
+  uniform vec2 shift;  varying vec2 st; uniform float theme;
   varying vec2 screen;
   float stars(vec2 uv,float density,float threshold,float size){
     vec2 g=mat2(.8,.6,-.6,.8)*uv*density;
@@ -70,8 +70,6 @@ const heavens = /* glsl */`
     float mist=clouds(vec2(v.x*4.+time*.014,v.y*12.)+gas);
     float bank=exp(-abs(st.y-.264+.132*(mist-.5))*15.);
     c+=vec3(.18,.13,.27)*bank*mist;
-    vec4 towers=texture2D(city,st);
-    c=mix(c,towers.rgb,towers.a*.8);
     c+=vec3(.17,.093,.16)*exp(-abs(st.y-.262)*56.)*(.35+mist);
     gl_FragColor=vec4(c,1.);
   }
@@ -174,8 +172,8 @@ export function buildWinter(s) {
   field.wrapS=field.wrapT=T.RepeatWrapping;
   field.minFilter=field.magFilter=T.LinearFilter;
   field.needsUpdate=true;
-  const horizon=skyline();
-  const u={city:{value:horizon.texture},
+  const horizon=skyline(s);
+  const u={
     theme:{value:0},field:{value:field},shift:{value:new T.Vector2()},time:{value:0},scale:{value:1},
     gold:{value:0},storm:{value:0},density:{value:.45}
   };
@@ -227,7 +225,7 @@ export function buildWinter(s) {
     fragmentShader:`
       ${noise}
       varying vec2 st;
-      uniform sampler2D city;
+
       uniform float time;
       void main(){
         float height=.264-st.y;
@@ -236,10 +234,7 @@ export function buildWinter(s) {
         float fog=clouds(st*vec2(6.,24.)+vec2(time*.036,0.));
         float edge=height+.052*(fog-.51);
         float mist=exp(-abs(edge)*45.)*(.17+.53*fog);
-        vec4 town=texture2D(city,vec2(st.x+.014*(w-.5),.264+height*1.28+.03*(w-.5)));
-        float opacity=town.a*smoothstep(0.,.015,height)*(1.-smoothstep(.018,.16,height))*.38*w;
-        vec3 light=vec3(.24,.155,.33)*mist+town.rgb*opacity;
-        gl_FragColor=vec4(light/max(.001,mist+opacity),mist+opacity);
+        gl_FragColor=vec4(vec3(.24,.155,.33),mist);
       }`
   }));
   clouds.frustumCulled=false;clouds.renderOrder=-9;
@@ -248,7 +243,7 @@ export function buildWinter(s) {
   return (time,p)=>{
     u.time.value+=(time-previous)*(s.reducedMotion ? .09 : 1)*(1+2.4*s._storm);
     previous=time;
-    horizon.update(s.city||0,s.camera.aspect<1.15);
+    horizon.update(s.city||0,time);
     u.theme.value=s.theme||0;
     u.storm.value=s._storm;
     u.gold.value+=((s._goldSnow||s.theme===1?1:0)-u.gold.value)*.08;

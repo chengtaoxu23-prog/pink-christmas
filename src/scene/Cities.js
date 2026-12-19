@@ -2,11 +2,10 @@ import * as T from 'three';
 
 export const cities=['星野','北京','上海','南京','杭州','深圳','香港'];
 // Painted at the horizon in two banks to keep a clear opening around the tree.
-export function skyline(){
+export function skyline(s){
   const canvas=document.createElement('canvas');
   canvas.width=3072;canvas.height=1024;
-  const c=canvas.getContext('2d'),texture=new T.CanvasTexture(canvas);
-  texture.colorSpace=T.SRGBColorSpace;
+  const c=canvas.getContext('2d',{willReadFrequently:true});
   const navy='#1b1837',gold='#ffcc84',blue='#94d7ff',rose='#fc9aae';
   let state;
   function rand(){state=(state*16807)%2147483647;return state/2147483647}
@@ -94,77 +93,175 @@ export function skyline(){
     tower(72,44,177,blue,30);
     line('M78 -168l32 -22 -4 23Z',blue,2,navy)
   }
-  function bank(id,right){
-    const modern=[2,5,6].includes(id);
-    if(modern){
-      for(let i=-550;i<550;i+=33) tower(i,24+rand()*15,18+rand()*rand()*105,[rose,gold,blue][Math.floor(rand()*3)]);
-    }else{
-      for(let i=0;i<3;i++){
-        c.beginPath();c.moveTo(-650,0);
-        for(let x=-650;x<650;x+=8)c.lineTo(x,-80+i*24+26*Math.sin(x*.014+i)+10*Math.sin(x*.041)+6*rand());
-        c.lineTo(650,0);c.fillStyle=['#58508399','#383364bf',navy][i];c.fill()
-      }
-    }
-    if(id===1){
-      if(right)wall();
-      else{pagoda(0,3,127,53);line('M-145 0H145M-130 -10H130',gold,6)}
-    }
-    if(id===2){
-      if(right)shanghai();
-      else{
-        line('M-60 0L0 -191L60 0 M0 0V-302',rose,6);
-        for(const [y,r] of [[-76,43],[-193,29],[-248,11]]){
-          dot(0,y,r,rose);dot(0,y,r-3,navy);
-          for(let j=-.7;j<1;j+=.34)line(`M${-r*Math.sqrt(1-j*j)} ${y+r*j}h${2*r*Math.sqrt(1-j*j)}`,rose,3);
-          glow(0,y,.85*r,rose)
-        }
-        tower(98,52,171,blue,16)
-      }
-    }
-    if(id===3){if(right)memorial();else{pagoda(0,7,66,30);pagoda(-137,1,84,32);pagoda(135,1,75,32)}}
-    if(id===4){if(right)pools();else{pagoda(-38,5,76,36);glow(112,-177,85,'#ffeaba');dot(112,-177,34,'#fff3d5')}}
-    if(id===5){
-      if(right){line('M-95 0Q-49 -146 0 -230 Q6 -113 90 0',blue,3,navy);for(let i=0;i<10;i++)line(`M0 -226L${i*15-67} 0`,blue)}
-      else{line('M-57 0L-23 -246L0 -317L23 -246L57 0',gold,3,navy);for(let y=10;y<245;y+=7)line(`M${-52+y*.13} ${-y}h${104-y*.26}`,'#956565',1.3);for(let i=-3;i<=3;i++)line(`M${i*15} 0L${i*6} -244L0 -310`,gold,2)}
-    }
-    if(id===6){
-      if(right){tower(-56,96,185,blue,79);line('M-56 -185L40 -105L-56 -20M40 -260L-56 -185L40 -105V-300M-56 -185V-267',blue,3)}
-      else {
-        c.translate(0,-24);line('M-106 0H106L62 25H-63Z',gold,3,navy);
-        for(const [x,h] of [[-54,143],[6,211],[65,115]]){
-          line(`M${x} 0v${-h}q-84 61 -52 ${h-15}Z`,rose,2,'#b42d4a');
-          for(let j=1;j<6;j++)line(`M${x} ${-j*h/6}l-48 9`,gold,1)
-        }c.translate(0,24)
-      }
-    }
-    for(let i=0;i<110;i++){const x=rand()*1100-550,y=-rand()*14;dot(x,y,.8+rand()*1.6);if(rand()>.7)glow(x,y,6,gold)}
-  }
-  let previous;
-  function update(id,narrow){
-    const key=id+'-'+narrow;
-    if(previous===key)return;
-    previous=key;state=975;
-    c.shadowBlur=narrow?3:0;c.shadowColor='#fcbb82';
-    c.clearRect(0,0,3072,1024);
-    if(id)for(const right of [false,true]){
-      c.save();c.translate((right?(narrow?.88:.83):(narrow?.12:.19))*3072,754);
-      c.scale(narrow?1.6:1.43,narrow?.36:.72);bank(id,right);c.restore()
-    }
-    if(id){
-      // Break architectural contours into individual points of light.
-      const px=c.getImageData(0,0,3072,1024);
-      for(let y=280;y<775;y++)for(let x=0;x<3072;x++){
-        const i=(3072*y+x)*4;
-        if(!px.data[i+3])continue;
-        const strength=.47+.52*rand();
-        px.data[i+3]*=strength;
-        if(px.data[i]>120&&rand()<.055){
-          px.data[i]=255;px.data[i+1]=234;px.data[i+2]=211;px.data[i+3]=255
+  function bank(id,right,layer){
+    if(layer===0){
+      const modern=[2,5,6].includes(id);
+      if(modern){
+        for(let i=-550;i<550;i+=33) tower(i,24+rand()*15,18+rand()*rand()*105,[rose,gold,blue][Math.floor(rand()*3)]);
+      }else{
+        for(let i=0;i<3;i++){
+          c.beginPath();c.moveTo(-650,0);
+          for(let x=-650;x<650;x+=8)c.lineTo(x,-80+i*24+26*Math.sin(x*.014+i)+10*Math.sin(x*.041)+6*rand());
+          c.lineTo(650,0);c.fillStyle=['#58508399','#383364bf',navy][i];c.fill()
         }
       }
-      c.putImageData(px,0,0);
+      return;
     }
-    texture.needsUpdate=true;
+    if(layer===1){
+      if(id===1){
+        if(right)wall();
+        else{pagoda(0,3,127,53);line('M-145 0H145M-130 -10H130',gold,6)}
+      }
+      if(id===2){
+        if(right)shanghai();
+        else{
+          line('M-60 0L0 -191L60 0 M0 0V-302',rose,6);
+          for(const [y,r] of [[-76,43],[-193,29],[-248,11]]){
+            dot(0,y,r,rose);dot(0,y,r-3,navy);
+            for(let j=-.7;j<1;j+=.34)line(`M${-r*Math.sqrt(1-j*j)} ${y+r*j}h${2*r*Math.sqrt(1-j*j)}`,rose,3);
+            glow(0,y,.85*r,rose)
+          }
+          tower(98,52,171,blue,16)
+        }
+      }
+      if(id===3){if(right)memorial();else{pagoda(0,7,66,30);pagoda(-137,1,84,32);pagoda(135,1,75,32)}}
+      if(id===4){if(right)pools();else{pagoda(-38,5,76,36);glow(112,-177,85,'#ffeaba');dot(112,-177,34,'#fff3d5')}}
+      if(id===5){
+        if(right){line('M-95 0Q-49 -146 0 -230 Q6 -113 90 0',blue,3,navy);for(let i=0;i<10;i++)line(`M0 -226L${i*15-67} 0`,blue)}
+        else{line('M-57 0L-23 -246L0 -317L23 -246L57 0',gold,3,navy);for(let y=10;y<245;y+=7)line(`M${-52+y*.13} ${-y}h${104-y*.26}`,'#956565',1.3);for(let i=-3;i<=3;i++)line(`M${i*15} 0L${i*6} -244L0 -310`,gold,2)}
+      }
+      if(id===6){
+        if(right){tower(-56,96,185,blue,79);line('M-56 -185L40 -105L-56 -20M40 -260L-56 -185L40 -105V-300M-56 -185V-267',blue,3)}
+        else {
+          c.translate(0,-24);line('M-106 0H106L62 25H-63Z',gold,3,navy);
+          for(const [x,h] of [[-54,143],[6,211],[65,115]]){
+            line(`M${x} 0v${-h}q-84 61 -52 ${h-15}Z`,rose,2,'#b42d4a');
+            for(let j=1;j<6;j++)line(`M${x} ${-j*h/6}l-48 9`,gold,1)
+          }c.translate(0,24)
+        }
+      }
+      return;
+    }
+    for(let i=0;i<210;i++){const x=rand()*1100-550,y=-rand()*14;dot(x,y,.8+rand()*1.6);if(rand()>.7)glow(x,y,6,gold)}
   }
-  return {texture,update};
+  // The drawing is only a sampling mask. Each light has its own depth,
+  // colour, twinkle and flight path. Neither mask nor bitmap reaches the GPU.
+  function build(id){
+    state=id*975;
+    const positions=[],colors=[],seeds=[];
+    for(let layer=0;layer<3;layer++){
+      c.clearRect(0,0,3072,1024);
+      for(const right of [false,true]){
+        c.save();c.translate(right?2304:768,754);
+        bank(id,right,layer);c.restore();
+      }
+      const pixels=c.getImageData(0,400,3072,380).data;
+      for(let i=0;i<pixels.length;i+=4){
+        if(!pixels[i+3])continue;
+        const red=pixels[i]/255,green=pixels[i+1]/255,blue=pixels[i+2]/255;
+        const bright=Math.max(red,green,blue)>.53;
+        if(rand()>(bright?[.29,.55,.47][layer]:[.022,.145,.05][layer])*pixels[i+3]/255)continue;
+        const side=i/4%3072>1536?1:-1;
+        const x=i/4%3072-(side===1?2304:768);
+        const y=354-Math.floor(i/12288);
+        const depth=layer===0?36+6*Math.cos(x*.044):layer===1?23+rand()*2:17+rand()*2;
+        positions.push(x+rand()-.5,y+rand()-.5,depth);
+        const gain=bright?(.55+.85*rand()):.76;
+        colors.push(gain*red,gain*green,gain*blue);
+        seeds.push(side,rand(),rand(),bright?1:0);
+      }
+    }
+    const geometry=new T.BufferGeometry();
+    for(const [key,data,n] of [['position',positions,3],['pigment',colors,3],['seed',seeds,4]])
+      geometry.setAttribute(key,new T.Float32BufferAttribute(data,n));
+    const u={time:{value:0},flight:{value:0},aspect:{value:1},size:{value:1},theme:{value:0}};
+    const objects=[0,1].map(mirror=>{
+      const mat=new T.ShaderMaterial({
+        uniforms:{...u,mirror:{value:mirror}},transparent:true,depthWrite:false,
+        blending:T.AdditiveBlending,
+        vertexShader:`
+        attribute vec3 pigment;
+        attribute vec4 seed;
+        uniform float time,flight,aspect,size,mirror,theme;
+        varying vec3 light;
+        varying float glint;
+        void main(){
+          float nearLayer=1.-smoothstep(16.,29.,position.z);
+          float hero=1.-smoothstep(1.,4.,abs(position.z-24.));
+          float mobile=1.-smoothstep(.65,1.25,aspect);
+          float t=time*.52+seed.y*20.;
+          float f=smoothstep(.24*seed.z,.72+.28*seed.z,flight);
+          float side=seed.x;
+          float scale=mix(.00152,.00086,mobile)*mix(.71,1.,nearLayer);
+          float base=-.46-.04*nearLayer;
+          float x=side*mix(.62,.77,mobile)+position.x*scale/aspect;
+          float parallax=(cameraPosition.x*.00095)*(nearLayer+.22);
+          x+=parallax;
+          float h=position.y*scale;
+
+          float y=base+h;
+          float a=seed.y*6.283+f*3.;
+          x+=f*(.32*cos(a)+.09*sin(t))/aspect;
+          y+=f*(.18+.4*seed.z+.23*sin(a)+.07*sin(t));
+          float depth=position.z-f*8.*seed.z;
+          float wave=sin(125.*h+2.*time+6.*x)+.5*cos(374.*h-time*1.8);
+          if(mirror>.5){
+            x+=(.003+.016*abs(h))*(wave+seed.y-.5)/aspect;
+            y=base-h*.74+(.005+.046*abs(h))*(seed.z-.5)-.15*f;
+          }
+          vec3 view=vec3(x/projectionMatrix[0][0],y/projectionMatrix[1][1],-1.)*depth;
+          gl_Position=projectionMatrix*vec4(view,1.);
+          float spark=pow(max(0.,cos(t*2.6)),14.)*step(.91,seed.z);
+          glint=seed.w*spark;
+          float dotSize=(1.15+seed.y*1.35+hero*.55+glint*4.)*mix(.78,1.,nearLayer);
+          gl_PointSize=clamp(size*dotSize*(1.+f*.54+mirror*.6),1.,15.);
+          vec3 hue=theme<.5?vec3(1.,.49,.77):theme<1.5?vec3(1.,.71,.32):theme<2.5?vec3(.32,.65,1.):vec3(.48,.86,.67);
+          vec3 col=mix(pigment,pigment.rbg*hue,.32);
+          float power=(.54+.26*hero+.22*nearLayer)*(.78+.22*sin(t*2.));
+          power*=1.-mobile*.68;
+          if(hero>.5)col=pow(col,vec3(1.55));
+          if(nearLayer>.95)col*=vec3(1.75,1.13,.75);
+          light=col*power*(.36+.64*seed.w)*(1.-smoothstep(.22,1.,f));
+          light*=smoothstep(.20,.35,abs(x));
+          if(mirror>.5)light*=.43*(.54+.45*sin(h*275.+time*2.))*(1.-smoothstep(.0,.48,h))*(1.-f);
+        }`,
+        fragmentShader:`
+        varying vec3 light;
+        varying float glint;
+        uniform float mirror;
+        void main(){
+          vec2 q=abs(gl_PointCoord-.5)*2.;
+          q.y*=1.+mirror*1.4;
+          float r=dot(q,q);
+          float core=exp(-r*5.)+.12*exp(-r*2.);
+          gl_FragColor=vec4(light*(core+.3*glint*exp(-min(q.x,q.y)*38.-r*3.)),1.);
+        }`
+      });
+      const obj=new T.Points(geometry,mat);
+      obj.frustumCulled=false;obj.renderOrder=-9.5;
+      s.scene.add(obj);return obj;
+    });
+    return {id,u,level:1,dispose(){
+      for(const obj of objects){s.scene.remove(obj);obj.material.dispose()}
+      geometry.dispose();
+    }};
+  }
+  const active=new Map();
+  let last=0;
+  function update(id,time){
+    const dt=Math.max(0,time-last);last=time;
+    if(id&&!active.has(id))active.set(id,build(id));
+    for(const [key,bank] of active){
+      const outgoing=key!==id;
+      bank.level=s.reducedMotion?Number(outgoing):T.MathUtils.clamp(bank.level+dt*(outgoing?.92:-.57),0,1);
+      if(outgoing&&bank.level===1){bank.dispose();active.delete(key);continue}
+      const u=bank.u;
+      u.time.value=s.reducedMotion?0:time;
+      u.flight.value=bank.level;
+      u.aspect.value=s.camera.aspect;
+      u.size.value=Math.min(1.8,Math.max(.82,s.height*s.dpr/930));
+      u.theme.value=s.theme||0;
+    }
+  }
+  return {update};
 }
