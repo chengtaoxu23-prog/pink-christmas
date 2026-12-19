@@ -1,3 +1,4 @@
+import { cities } from './scene/Cities.js';
 import { showNote } from './Prelude.js';
 import './styles/app.css';
 import { installSameOriginFetchGuard } from './privacy.js';
@@ -775,16 +776,34 @@ function gestureDragActiveOrPointer() {
 const buttons = [...document.querySelectorAll('.worlds button')];
 const verse=document.querySelector('.verse');
 verse.querySelector('strong').textContent='致 '+data.to;
-verse.querySelector('p').textContent=data.msg.replace(/([，。！？])/g,'$1\n').trim();
+verse.querySelector('p').textContent=data.msg;
 verse.querySelector('small').textContent='— '+data.from;
+const city=$('city'), wind=$('wind');
+cities.forEach((name,i)=>city.add(new Option(i?name:'无城市',i)));
+city.selectedIndex=Math.max(0,cities.indexOf(params.get('city')));
+scene.fly=params.get('wind')!=='0';
+function syncWorld(){
+  scene.city=city.selectedIndex;
+  wind.setAttribute('aria-label',scene.fly?'飘带随风，点击固定':'飘带固定，点击随风');
+  wind.textContent=scene.fly?'随风':'固定';
+  wind.title='飘带 · 点击切换随风或固定';
+  wind.setAttribute('aria-pressed',String(scene.fly));
+  const selection=new URLSearchParams({sky:String(scene.theme),wind:scene.fly?'1':'0',city:cities[scene.city]});
+  document.querySelector('.make-link').href='./maker.html?'+selection;
+}
+city.onchange=syncWorld;
+$('sky').onchange=()=>theme($('sky').selectedIndex);
+wind.onclick=()=>{scene.fly=!scene.fly;syncWorld()};
 function theme(i){
+  $('sky').selectedIndex=i;
   scene.theme=i;
+  syncWorld();
   scene.setPalette(i);
   document.body.dataset.theme=i;
   buttons.slice(0,3).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
 }
 buttons.slice(0,3).forEach((b,i)=>b.onclick=()=>theme(i));
-theme(0);
+theme(['0','1','2'].indexOf(params.get('sky'))>0?Number(params.get('sky')):0);
 function disperse(flag){
   if(flag && scene.progress<1) {
     scene.scatter=1-scene.progress;

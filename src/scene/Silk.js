@@ -5,7 +5,7 @@ export function silk(s) {
   const fabric = new T.Group();
   s.treeGroup.add(fabric);
   fabric.renderOrder=2;
-  const uniforms = { reveal:{value:0}, clock:{value:0} };
+  const uniforms = { theme:{value:0},wind:{value:0},reveal:{value:0}, clock:{value:0} };
   for (let k=0;k<2;k++) {
     const xyz=[],uv=[],indices=[];
     for(let i=0;i<=512;i++){
@@ -25,8 +25,19 @@ export function silk(s) {
     g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
     g.setIndex(indices);
     const mat=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,side:T.DoubleSide,
-      vertexShader:`varying vec2 st; void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader:`varying vec2 st; uniform float reveal,clock;
+      vertexShader:`varying vec2 st;uniform float wind,clock;
+      void main(){
+        st=uv;
+        float a=uv.x*21.4;
+        float v=uv.y-.5;
+        float phase=clock*1.7-a*1.37;
+        vec3 pos=position;
+        float lift=wind*sin(uv.x*3.14159);
+        pos.xz+=vec2(cos(a),sin(a))*lift*(.38+.29*sin(phase)+.09*cos(phase*3.+v*4.));
+        pos.y+=lift*(.32*sin(phase+.7)+.08*sin(a*3.4-clock*2.)+v*.13*cos(phase*3.));
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
+      }`,
+      fragmentShader:`varying vec2 st; uniform float reveal,clock,theme;
       void main(){
         float v=st.y, d=min(v,1.-v);
         float seam=1.-smoothstep(.012,.036,d);
@@ -36,6 +47,8 @@ export function silk(s) {
         float silk=exp(-abs(v-.5-.14*sin(st.x*56.+clock))*16.);
         float alpha=.13+.1*fold+.12*cos(v*89.)+.55*seam+.51*silk;
         c+=vec3(.77,.31,.27)*silk*(1.+spark*2.);
+        if(theme>.5 && theme<1.5)c=mix(c,vec3(1.3,.89,.46),.78);
+        if(theme>1.5)c=mix(c,vec3(.39,.75,1.6),.44+.36*sin(st.x*37.+clock));
         gl_FragColor=vec4(c*(1.+spark*.9+.14*fold),alpha*smoothstep(st.x,st.x+.08,reveal));
       }`});
     fabric.add(new T.Mesh(g,mat));
@@ -64,7 +77,7 @@ export function silk(s) {
     const arc=new T.Mesh(geom,mat);arc.frustumCulled=false;arcs.add(arc);
   }
   return (t,p)=>{
-    uniforms.clock.value=t;uniforms.reveal.value=(p-.46)*2.2;
+    uniforms.theme.value=s.theme||0;uniforms.wind.value=s.wind;uniforms.clock.value=t;uniforms.reveal.value=(p-.46)*2.2;
     arcs.visible=p>0&&p<1;
     if(arcs.visible)for(const a of arcs.children){a.material.uniforms.p.value=p;a.material.uniforms.fade.value=.26*(1-s.heart)**3;}
   };

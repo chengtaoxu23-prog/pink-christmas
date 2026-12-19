@@ -1,3 +1,4 @@
+import {skyline} from './Cities.js';
 import * as T from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
@@ -22,7 +23,7 @@ const noise = /* glsl */`
 const heavens = /* glsl */`
   ${noise}
   uniform float time;
-  uniform vec2 shift; uniform float theme;
+  uniform vec2 shift; uniform sampler2D city; varying vec2 st; uniform float theme;
   varying vec2 screen;
   float stars(vec2 uv,float density,float threshold,float size){
     vec2 g=mat2(.8,.6,-.6,.8)*uv*density;
@@ -36,7 +37,7 @@ const heavens = /* glsl */`
   }
   void main(){
     vec2 v=screen+shift;
-    vec2 q=vec2(v.x,v.y-.43*v.x-.055*sin(v.x*6.));
+    vec2 q=vec2(v.x,v.y-.53*v.x-.09*sin(v.x*6.)-.043);
     float fog=clouds(q*4.8+7.);
     float gas=clouds(q*11.+fog*2.+3.);
     float dust=clouds(q*43.+gas*3.);
@@ -58,11 +59,20 @@ const heavens = /* glsl */`
     c+=vec3(.25,.108,.19)*exp(-abs(screen.y+.23)*8.);
     float s=stars(v,357.,.68,.18)*(.15+band*1.5)*detail+
             stars(v,133.,.82,.105)*(.6+band)+stars(v,39.,.83,.046)*2.8;
-    c*=.265;
+    c*=.21;
+    c+=vec3(.57,.36,.69)*pow(detail,2.)*band*.54;
+    c+=vec3(.52,.62,.92)*stars(v+shift*.2,620.,.59,.25)*band*detail*2.;
+    c+=vec3(.022,.034,.105)*exp(-abs(h-.075)*14.);
     c+=mix(vec3(.61,.76,1.),vec3(1.,.79,.65),dust)*s*.54;
     c+=vec3(.035,.009,.06)*(.5+.5*sin(v.x*9.+time*.24+fog*4.));
-    if(theme>.5 && theme<1.5)c=vec3(c.b*.74,c.r*.62,c.g*.48);
+    if(theme>.5 && theme<1.5)c=mix(c*vec3(.48,.74,.82),vec3(.43,.25,.09),.27*band*gas);
     if(theme>1.5)c=c.bgr*vec3(.22,.67,1.48);
+    float mist=clouds(vec2(v.x*4.+time*.014,v.y*12.)+gas);
+    float bank=exp(-abs(st.y-.264+.132*(mist-.5))*15.);
+    c+=vec3(.18,.13,.27)*bank*mist;
+    vec4 towers=texture2D(city,st);
+    c=mix(c,towers.rgb,towers.a*.8);
+    c+=vec3(.17,.093,.16)*exp(-abs(st.y-.262)*56.)*(.35+mist);
     gl_FragColor=vec4(c,1.);
   }
 `;
@@ -89,8 +99,9 @@ const ice = /* glsl */`
     snow*=.74+.22*powder+.15*crystals;
     snow+=vec3(.95,.77,.67)*smoothstep(.88,.995,crystals)*smoothstep(.57,.82,powder);
     vec3 c=snow*(.45+.5*smoothstep(1.1,3.,r))+min(reflection,vec3(3.))*(.63-.44*frost);
-    c=mix(c,vec3(.21,.123,.259),smoothstep(3.,10.,r));
-    gl_FragColor=vec4(c*.59,1.-smoothstep(3.7,11.,r+drift*1.6));
+    c=mix(c,vec3(.15,.082,.218),smoothstep(3.,10.,r));
+    c+=vec3(.19,.13,.26)*smoothstep(2.,6.,r)*smoothstep(.32,.85,drift);
+    gl_FragColor=vec4(c*.51,1.-smoothstep(3.1,7.4,r+drift*1.6));
   }
 `;
 
@@ -163,16 +174,17 @@ export function buildWinter(s) {
   field.wrapS=field.wrapT=T.RepeatWrapping;
   field.minFilter=field.magFilter=T.LinearFilter;
   field.needsUpdate=true;
-  const u={
+  const horizon=skyline();
+  const u={city:{value:horizon.texture},
     theme:{value:0},field:{value:field},shift:{value:new T.Vector2()},time:{value:0},scale:{value:1},
     gold:{value:0},storm:{value:0},density:{value:.45}
   };
   const sky=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     uniforms:u, depthWrite:false,depthTest:false,
     vertexShader:`
-      varying vec2 screen;
+      varying vec2 screen;varying vec2 st;
       void main(){
-        screen=position.xy/vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
+        st=uv;screen=position.xy/vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
         gl_Position=vec4(position.xy,.999,1.);
       }
     `,fragmentShader:heavens
@@ -208,11 +220,35 @@ export function buildWinter(s) {
     last=now;
     reflect.apply(this,args);
   };
-  s.scene.add(sky,lake,snowfall(u));
+  // A narrow bank of drifting low clouds with fragmented city reflections.
+  const clouds=new T.Mesh(sky.geometry,new T.ShaderMaterial({
+    transparent:true,uniforms:u,depthWrite:false,
+    vertexShader:sky.material.vertexShader,
+    fragmentShader:`
+      ${noise}
+      varying vec2 st;
+      uniform sampler2D city;
+      uniform float time;
+      void main(){
+        float height=.264-st.y;
+        if(height<-.052 || height>.23)discard;
+        float w=n(st*vec2(80.,900.)+time*.17);
+        float fog=clouds(st*vec2(6.,24.)+vec2(time*.036,0.));
+        float edge=height+.052*(fog-.51);
+        float mist=exp(-abs(edge)*45.)*(.17+.53*fog);
+        vec4 town=texture2D(city,vec2(st.x+.014*(w-.5),.264+height*1.28+.03*(w-.5)));
+        float opacity=town.a*smoothstep(0.,.015,height)*(1.-smoothstep(.018,.16,height))*.38*w;
+        vec3 light=vec3(.24,.155,.33)*mist+town.rgb*opacity;
+        gl_FragColor=vec4(light/max(.001,mist+opacity),mist+opacity);
+      }`
+  }));
+  clouds.frustumCulled=false;clouds.renderOrder=-9;
+  s.scene.add(sky,lake,clouds,snowfall(u));
   let previous=0;
   return (time,p)=>{
     u.time.value+=(time-previous)*(s.reducedMotion ? .09 : 1)*(1+2.4*s._storm);
     previous=time;
+    horizon.update(s.city||0,s.camera.aspect<1.15);
     u.theme.value=s.theme||0;
     u.storm.value=s._storm;
     u.gold.value+=((s._goldSnow||s.theme===1?1:0)-u.gold.value)*.08;

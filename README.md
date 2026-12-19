@@ -304,7 +304,7 @@ pink-christmas/
 │   └── serve.mjs             本地静态预览服务器（127.0.0.1:4173）
 ├── tests/
 │   ├── unit/                 Node 内置测试运行器（音频、手势数学、相机控制）
-│   ├── e2e/                  Playwright 端到端测试（39 个用例；已知问题见 e2e/BUG_REPORT.md）
+│   ├── e2e/                  Playwright 端到端测试（41 个用例；已知问题见 e2e/BUG_REPORT.md）
 │   ├── a11y/                 axe 无障碍审计脚本（@axe-core/playwright）
 │   ├── cross-browser/        WebKit / Firefox 跨浏览器冒烟脚本与结果
 │   └── gesture-sim/          手势关键点与姿态压力模拟脚本

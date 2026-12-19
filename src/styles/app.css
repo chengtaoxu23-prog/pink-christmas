@@ -3792,13 +3792,43 @@ body:not(.unfolding) .is-entered :is(.worlds,.verse){opacity:1;visibility:visibl
 .verse small{font-size:.72em}
 body[data-theme="1"] :is(.verse,.worlds){color:#ffe2aa}
 body[data-theme="2"] .verse{color:#e0faff}
+.atlas {position:fixed;left:50%;top:calc(16px + var(--safe-top));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:6px;visibility:hidden}
+body:not(.unfolding) .is-entered .atlas{visibility:visible}
+.atlas select,.atlas button {appearance:auto;background:#140e28ad;color:#ffe9d8;border:1px solid #ffdfce45;border-radius:22px;font:14px/1.2 inherit;cursor:pointer;height:38px;padding:0 14px}
+#wind:before{content:'飘带 · '}
+.worlds{left:2vw;top:48%;transform:translateY(-50%);flex-direction:column;gap:5px;border-radius:25px}
+.worlds button{padding:12px 16px}
+.verse {top:40%;right:4vw;max-height:44vh;width:25vw;line-height:1.72}
+.verse p{white-space:pre-wrap;margin:12px 0}
+.verse i{margin-bottom:10px}
 @media(max-aspect-ratio: 6/5){
- .verse{writing-mode:vertical-rl;right:2vw;width:auto;max-width:2em;top:42%;font:17px/1.65 "Songti SC",serif;overflow:auto;max-height:45vh}
- .verse p{white-space:normal;margin:0;letter-spacing:.13em}
- .verse :is(strong,i,small){display:none}
- .worlds{top:calc(66px + var(--safe-top))}
- .worlds button{font-size:13px;padding:8px 13px}
+ .atlas{top:auto;bottom:calc(86px + var(--safe-bottom));gap:3px}
+ .atlas select,.atlas button {font-size:12px;height:30px;padding:0 9px;white-space:nowrap}
+ .worlds{left:50%;top:calc(61px + var(--safe-top));padding:2px;transform:translateX(-50%);flex-direction:row;gap:0}
+ .worlds button{font-size:12px;padding:6px 9px}
+ .verse{top:19%;right:2vw;transform:none;width:31vw;font:500 clamp(13px,3.6vw,19px)/1.6 "Songti SC",serif;max-height:24vh;text-shadow:0 1px 4px #140b20,0 0 8px #150c24}
+ .verse i{display:none}
+ .verse p{margin:4px 0}
+ .verse small{font-size:12px}
 }
-@media(max-height:520px){.worlds{top:6px}.worlds button{padding:6px 9px}.verse{font-size:14px}}
-@media(min-aspect-ratio:6/5){.worlds{left:2vw;top:48%;transform:translateY(-50%);flex-direction:column;gap:5px;border-radius:25px}.worlds button{padding:12px 16px}}
-@media(max-aspect-ratio:6/5){.worlds{top:calc(61px + var(--safe-top));padding:2px}.worlds button{font-size:12px;padding:6px 9px}.verse{font-size:15px;right:1vw}}
+@media(max-height:660px){
+ .verse{top:24%;max-height:26vh;transform:none;font-size:13px}
+ .worlds button{padding:6px 8px}
+ .atlas{top:auto;bottom:12px;left:auto;right:10px;transform:none}
+ .atlas button,.atlas select{font-size:12px;height:30px;padding:0 8px}
+}
+@media(max-height:660px) and (max-width:600px){
+ .atlas{bottom:74px;right:auto;left:50%;transform:translateX(-50%)}
+ .worlds{top:53px}
+}
+#sky{display:none}
+@media(max-aspect-ratio:6/5){
+  #sky{display:block}
+  .worlds button:nth-child(-n+3){display:none}
+  .atlas,.worlds{top:calc(60px + var(--safe-top));bottom:auto;transform:none}
+  .atlas{left:3vw;right:auto;gap:1vw}
+  .worlds{right:3vw;left:auto;padding:0}
+  .worlds button,.atlas button,.atlas select{font-size:clamp(11px,3vw,14px);padding:0 1.65vw;height:31px}
+  #wind:before{content:'纱 · '}
+  .verse{max-height:22vh;top:21%;font-size:clamp(13px,3.42vw,18px)}
+}

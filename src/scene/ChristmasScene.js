@@ -1,3 +1,4 @@
+import {charms} from './Charms.js';
 import {festival} from './Festival.js';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -22,7 +23,7 @@ export const TREE = Object.freeze({
 export const FRAME = Object.freeze({
   targetY: 2.83,
   radiusX: 2.7,
-  radiusY: 3.52,
+  radiusY: 3.44,
 });
 
 export const QUALITY_PRESETS = Object.freeze({
@@ -277,12 +278,14 @@ export class ChristmasScene {
     this.progress = 0;
     this.scatter = 0;
     this.festival = festival(this);
+    this.wind=0;
     this.winter = buildWinter(this);
     this.petals = buildPetals(this);
     this.silk = silk(this);
     this._createFairyLights();
     this._createFillerBaubles();
     this._createHeroObjects();
+    this.charms=charms(this);
     // Ribbed velvet planter below the flowers, with rolled brass edges.
     const stand = this.stand = new THREE.Group();
     this.world.add(stand);
@@ -1238,7 +1241,9 @@ export class ChristmasScene {
     this.height = Math.max(1, height);
     this.camera.aspect = this.width / this.height;
     const widthScale = THREE.MathUtils.clamp(this.camera.aspect * 1.39, .62, 1);
-    this.world.scale.set(widthScale,1,widthScale);
+    const slender=widthScale*(this.camera.aspect<1.15?.80:.79);
+    this.world.scale.set(slender,1,slender);
+    this.camera.fov=this.camera.aspect<1.15 ? (this.height<720?38.4:35.2) : 34;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(this.width, this.height, false);
     this.composer.setSize(this.width, this.height);
@@ -1434,7 +1439,9 @@ export class ChristmasScene {
     this.petals(t,p);
     this.stand.visible = false;
     this.stand.scale.setScalar(Math.max(.0001,THREE.MathUtils.smoothstep(p,.26,.54)));
+    this.wind+=((this.fly && !this.reducedMotion?1:0)-this.wind)*(1-Math.exp(-dt*3));
     this.silk(t,p);
+    this.charms(t,p);
     this.fairyLights.visible = p > .53;
     this.fillerMesh.visible = this.goldMesh.visible = p > .74;
 

@@ -38,7 +38,7 @@ export function buildPetals(s) {
     }`,
     fragmentShader:`uniform float theme,p;void main(){
       vec2 q=gl_PointCoord-.5;
-      vec3 c=theme<.5?vec3(.087,.004,.04):theme<1.5?vec3(.072,.021,.002):vec3(.009,.019,.075);
+      vec3 c=theme<.5?vec3(.087,.004,.04):theme<1.5?vec3(.018,.014,.044):vec3(.009,.019,.075);
       gl_FragColor=vec4(c,exp(-dot(q,q)*18.)*.15*smoothstep(.55,.96,p));
     }`
   }));
@@ -75,13 +75,18 @@ export function buildPetals(s) {
       float size=(.011+.013*seed.x+.009*hot)*(.9+.18*tw);
       gl_PointSize=clamp(size*scale/max(1.,-mv.z),1.35,9.);
       vec3 rose=mix(vec3(.84,.019,.17),vec3(1.,.29,.55),seed.z*seed.z);
-      vec3 gold=mix(vec3(.96,.18,.014),vec3(1.,.81,.27),seed.z);
-      vec3 gala=.5+.49*cos(vec3(0.,2.,4.)+seed.z*6.28+h*3.);
+      vec3 gold=mix(vec3(.56,.24,.052),vec3(1.,.86,.52),seed.z);
+      float layer=length(position.xz)/max(.16,2.2*(1.-h)+.16);
+      vec3 gala=mix(vec3(.27,.34,.92),vec3(.23,.85,1.),smoothstep(.45,.96,layer));
+      gala=mix(gala,vec3(1.,.38,.54),smoothstep(.77,.95,seed.z));
+      if(theme>1.5)gl_PointSize*=.72+.6*layer+.42*hot;
       light=theme<.5?rose:theme<1.5?gold:gala*gala;
       light=mix(light,vec3(1.,.66,.42),hot*.58+seed.w*.37)*tint;
       light=mix(light,vec3(1.,.64,.78),.15*heart);
       energy=(.12+.46*tw+hot*1.8)*(.55+.55*seed.w+.3*h);
       energy*=mix(.64-.34*h+.28*seed.w,.85,flight)*(1.-.58*heart);
+      if(theme>1.5)energy*=.4+smoothstep(.55,1.,layer);
+      if(theme>.5 && theme<1.5)energy*=.74;
       energy*=mix(.33,1.,smoothstep(.3,2.,-mv.z));
     }`,
     fragmentShader:`

@@ -165,7 +165,10 @@ function init() {
     // `new URL('./', location.href)` keeps the current directory, so the link
     // keeps working when the site lives under a GitHub Pages sub-path.
     const baseUrl = new URL('./', window.location.href).toString();
-    return makeGiftUrl(baseUrl, safe);
+    const url=new URL(makeGiftUrl(baseUrl,safe));
+    const selected=new URLSearchParams(window.location.search);
+    for(const key of ['sky','city','wind'])if(selected.has(key))url.searchParams.set(key,selected.get(key));
+    return url.toString();
   }
 
   function resetCopy() {
