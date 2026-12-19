@@ -407,7 +407,7 @@ export class ChristmasScene {
   _createFillerBaubles() {
     const rng = this.gen;
     const colors = PALETTES[0].ornaments;
-    const pearlCount = 34;
+    const pearlCount = 56;
     const geometry = new THREE.SphereGeometry(1, 22, 16);
     const material = new THREE.MeshPhysicalMaterial({
       roughness: 0.16,
@@ -424,11 +424,11 @@ export class ChristmasScene {
     const dummy = new THREE.Object3D();
     this.fillerOrnaments = [];
     for (let i = 0; i < pearlCount; i += 1) {
-      const t = 0.1 + rng() * 0.8;
+      const t = .055+.84*(1-Math.sqrt(1-rng()));
       const angle = rng() * TAU;
       const extra = 0.29 + rng() * 0.11;
       const p = surfacePoint(t, angle, extra);
-      const radius = 0.05 + rng() * 0.06;
+      const radius = .045 + rng() * .074;
       dummy.position.copy(p.position);
       dummy.scale.setScalar(radius);
       dummy.updateMatrix();
@@ -1241,9 +1241,9 @@ export class ChristmasScene {
     this.height = Math.max(1, height);
     this.camera.aspect = this.width / this.height;
     const widthScale = THREE.MathUtils.clamp(this.camera.aspect * 1.39, .62, 1);
-    const slender=widthScale*(this.camera.aspect<1.15?.80:.79);
+    const slender=widthScale*(this.camera.aspect<1.15?.75:.745);
     this.world.scale.set(slender*.96,1,slender*.96);
-    this.treeGroup.scale.y=this.camera.aspect<1.2 ? 1.046 : 1.095;
+    this.treeGroup.scale.y=this.camera.aspect<1.2 ? 1.126 : 1.145;
     this.camera.fov=this.camera.aspect<1.15 ? (this.height<720?38.4:35.2) : 34;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(this.width, this.height, false);
@@ -1386,7 +1386,7 @@ export class ChristmasScene {
     if (this.fillerMesh) {
       for (let i = 0; i < this.fillerOrnaments.length; i += 1) {
         const paletteIndex = this.fillerOrnaments[i].palette;
-        this.fillerMesh.setColorAt(i, sRGB(palette.ornaments[paletteIndex % palette.ornaments.length]));
+        this.fillerMesh.setColorAt(i, sRGB(this.theme===3?['#b51025','#f2bc66','#f8e0c0','#8c0e22'][i%4]:palette.ornaments[paletteIndex % palette.ornaments.length]));
       }
       if (this.fillerMesh.instanceColor) this.fillerMesh.instanceColor.needsUpdate = true;
     }
@@ -1441,7 +1441,7 @@ export class ChristmasScene {
     this.stand.visible = true;
     this.stand.scale.setScalar(Math.max(.0001,THREE.MathUtils.smoothstep(p,.26,.54)));
     this.wind+=((this.fly && !this.reducedMotion?1:0)-this.wind)*(1-Math.exp(-dt*3));
-    this.orbit=(this.orbit||0)+dt*this.wind*.69;
+    this.orbit=(this.orbit||0)+dt*this.wind*.91;
     this.silk(t,p);
     this.charms(t,p);
     this.fairyLights.visible = p > .53;
@@ -1459,7 +1459,7 @@ export class ChristmasScene {
     this.treeGroup.rotation.z = Math.sin(t * (dancing ? 4.2 : 0.55)) * amplitude;
     this.treeGroup.rotation.x = Math.sin(t * (dancing ? 3.3 : 0.37) + 0.8) * amplitude * 0.55;
     this.treeGroup.rotation.y = Math.sin(t * 0.24) * (this.reducedMotion ? 0 : 0.008);
-    this.treeGroup.position.y = Math.abs(Math.sin(t * (dancing ? 3.1 : 0.42))) * (this.reducedMotion ? 0 : dancing ? 0.035 : 0.006);
+    this.treeGroup.position.y = -.17 + Math.abs(Math.sin(t * (dancing ? 3.1 : 0.42))) * (this.reducedMotion ? 0 : dancing ? 0.035 : 0.006);
 
     const fillPulse = 1 + Math.sin(t * 0.8) * 0.06;
     this.fillLight.intensity = 4.5 * fillPulse;
@@ -1498,7 +1498,7 @@ export class ChristmasScene {
       item.group.position.y = item.basePosition.y + bob + (item.kind === 'envelope' ? Math.sin(t * 0.8 + item.phase) * 0.028 : 0);
 
       const hoverScale = 1 + item.hover * 0.11;
-      item.group.scale.setScalar(Math.max(0.0001, (item.kind==="star"?.66:1)*item.baseScale * appear * hoverScale * THREE.MathUtils.smoothstep(p, item.kind === "star" ? .84 : .54 + .05 * item.basePosition.y, item.kind === "star" ? 1 : .78 + .034 * item.basePosition.y)));
+      item.group.scale.setScalar(Math.max(0.0001, (item.kind==="star"?.56:1)*item.baseScale * appear * hoverScale * THREE.MathUtils.smoothstep(p, item.kind === "star" ? .84 : .54 + .05 * item.basePosition.y, item.kind === "star" ? 1 : .78 + .034 * item.basePosition.y)));
       const correction = 1 / this.world.scale.x;
       item.group.scale.x *= correction;
       item.group.scale.z *= correction;

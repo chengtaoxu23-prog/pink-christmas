@@ -470,7 +470,7 @@ function finishPointer(event, cancelled = false) {
         const x=2*tapX/innerWidth-1, y=1-2*tapY/innerHeight;
         const axis=scene.camera.aspect;
         const center=.62+.15*(1-clamp((axis-.65)/.6,0,1));
-        if (Math.abs(Math.abs(x)-center)<Math.min(.36,.36/axis+.05) && y>-.58 && y<.04)
+        if (Math.abs(Math.abs(x)-center)<Math.min(.36,.44/axis+.05) && y>-.58 && y<.22)
           shine(x,y);
       }
     }
@@ -836,7 +836,7 @@ function browse(n){
   firstTap=0;
   const id=scene.city;
   const [name,color,names]=atlas[id];
-  album.querySelector('small').textContent=['','在照片上向上滑，托起月亮','轻点照片两次，让心跳亮起来','按住照片半秒再松开，等花开','轻点照片，漾开一圈涟漪','在照片上横划，连接两颗星','在照片上斜向上划，放飞流光'][id];
+  album.querySelector('small').textContent=['','向上滑动，让灯火漫过城楼','双击照片，点亮浦江两岸','按住半秒再松开，让流萤飞过秦淮','轻点照片，漾开一圈涟漪','横划照片，点亮双塔','在照片上斜向上划，放飞流光'][id];
   const titles=names.split('|');
   album.style.setProperty('--ink',color);
   album.querySelector('h2').textContent=name+' · '+titles[n-1];
@@ -852,7 +852,7 @@ function browse(n){
   }));
   album.querySelector('p').textContent=atlas[id][4];
   const action=album.querySelector('.send-light');
-  action.textContent=['','升起沙月','点亮心跳','让梅花盛开','轻叩湖面','唤醒双星','放飞流光'][id];
+  action.textContent=['','点亮城楼','浦江灯潮','放飞流萤','轻叩湖面','双塔灯影','放飞流光'][id];
   action.onclick=()=>{
     const changed=scene.frame!==n;
     scene.cityWish=null;
@@ -882,7 +882,7 @@ function syncWorld(){
     say.hidden=true;
   }
   postcards.hidden=!city.selectedIndex;
-  postcards.textContent='✧ 城市来信';
+  postcards.textContent='城市来信';
   postcards.style.color=atlas[city.selectedIndex]?.[1]||'';
   scene.city=city.selectedIndex;
   $('location-name').textContent=scene.city?cities[scene.city]:'星野';

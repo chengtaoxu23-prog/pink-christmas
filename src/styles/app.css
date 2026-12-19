@@ -3862,3 +3862,6 @@ body[data-theme="3"] .worlds button[aria-pressed=true]{background:#bde7c3;color:
 #city-album small{display:block;margin-top:8px;color:var(--ink)}
 #city-album button{font:inherit;font-size:14px}
 #city-album form button{font-size:24px}
+@media(min-aspect-ratio:6/5){
+  body:has(#city option:checked:not([value="0"])) .verse{top:33%;max-height:37vh}
+}

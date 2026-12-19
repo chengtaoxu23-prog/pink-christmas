@@ -5,7 +5,7 @@ export function buildPetals(s) {
   let seed=1225;
   const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const g=new T.BufferGeometry(), xyz=[], seeds=[];
-  const count=s.qualityName==='low'?36000:54000;
+  const count=s.qualityName==='low'?41000:68500;
   for(let i=0;i<count;i++){
     const ribbon=i<count*.18;
     let h=1-Math.sqrt(1-rnd()), a=rnd()*6.283;
@@ -13,8 +13,8 @@ export function buildPetals(s) {
     let r=1.95*(1-h)**.9+.025;
     if(ribbon){
       a=21.4*h+.1+jitter*.08;
-      h=.045+.89*h+.016*Math.sin(2*a+.6)+.008*Math.sin(a*4)+.066*jitter;
-      r=1.95*Math.max(0,1-h)**.9+.43-.23*h+.054*Math.sin(a*4)+.12*(rnd()-.5);
+      h=.025+.93*h+.016*Math.sin(2*a+.6)+.008*Math.sin(a*4)+.066*jitter;
+      r=1.95*Math.max(0,1-h)**.9+.58-.39*h+.054*Math.sin(a*4)+.12*(rnd()-.5);
     }else{
       const tuft=.12*Math.sin(9*a+18*h+2*Math.sin(4*a-20*h))+.068*Math.sin(19*a-51*h);
       r=(r+(.15+tuft)*Math.min(1,6*(1-h)))*(rnd()<.38?Math.sqrt(rnd()):.95+.18*jitter);
@@ -25,7 +25,7 @@ export function buildPetals(s) {
   }
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
   g.setAttribute('seed',new T.Float32BufferAttribute(seeds,4));
-  const uniforms={heart:{value:0},orbit:{value:0},time:{value:0},p:{value:0},scale:{value:1},theme:{value:0},tint:{value:new T.Color()}};
+  const uniforms={heart:{value:0},wind:{value:0},orbit:{value:0},time:{value:0},p:{value:0},scale:{value:1},theme:{value:0},tint:{value:new T.Color()}};
   // Deep coloured mist absorbs light from the far side. No opaque cone.
   const mistGeo=new T.BufferGeometry();
   mistGeo.setAttribute('position',new T.Float32BufferAttribute(xyz.slice(Math.floor(count*.2)*3,Math.floor(count*.28)*3),3));
@@ -39,7 +39,7 @@ export function buildPetals(s) {
     fragmentShader:`uniform float theme,p;void main(){
       vec2 q=gl_PointCoord-.5;
       vec3 c=theme<.5?vec3(.21,.047,.105):theme<1.5?vec3(.018,.014,.044):vec3(.009,.019,.075);
-      if(theme>2.5)c=vec3(.003,.043,.018);
+      if(theme>2.5)c=vec3(.004,.028,.034);
       gl_FragColor=vec4(c,exp(-dot(q,q)*18.)*.15*smoothstep(.55,.96,p));
     }`
   }));
@@ -48,7 +48,7 @@ export function buildPetals(s) {
     uniforms,transparent:true,depthWrite:false,blending:T.NormalBlending,
     vertexShader:`
     attribute vec4 seed;
-    uniform float time,p,scale,theme,heart,orbit;
+    uniform float time,p,scale,theme,heart,orbit,wind;
     uniform vec3 tint;
     varying vec3 light;
     varying float energy;
@@ -59,6 +59,10 @@ export function buildPetals(s) {
       float flight=1.-smoothstep(delay*.49,.54+delay*.79,p);
       float angle=atan(pos.z,pos.x)-orbit*seed.w+flight*(8.+seed.y*5.+time*.21);
       float radius=length(pos.xz)+flight*(1.3+seed.x*8.);
+      float wave=time*1.7-(h-.13)*25.7;
+      float lift=wind*seed.w*(.34+.66*sin(clamp(h,0.,1.)*3.14159));
+      radius+=lift*(.36+.16*sin(wave));
+      pos.y+=lift*.16*sin(wave+.7);
       pos.xz=radius*vec2(cos(angle),sin(angle));
       pos.y=mix(pos.y,3.+(fract(seed.y*63.)-.5)*10.+sin(time+seed.z*40.),flight);
       pos+=.019*sin(time*1.6+pos.zxy*6.+seed.xyz*20.);
@@ -83,8 +87,12 @@ export function buildPetals(s) {
       if(theme>1.5)gl_PointSize*=.72+.6*layer+.42*hot;
       light=theme<.5?rose:theme<1.5?gold:gala*gala;
       light=mix(light,vec3(1.,.66,.42),hot*.58+seed.w*.37)*tint;
-      if(theme>2.5)light=mix(vec3(.008,.13,.057),vec3(.13,.78,.31),seed.z*seed.z);
-      if(theme>2.5 && (seed.w>.5||hot>.8))light=vec3(1.,.53,.13);
+      if(theme>2.5){
+        light=mix(vec3(.002,.055,.063),vec3(.037,.57,.30),seed.z);
+        light=mix(light,vec3(.68,.98,.91),smoothstep(.92,1.,seed.z));
+        gl_PointSize*=.82;
+      }
+      if(theme>2.5 && (seed.w>.5||hot>.8))light=mix(vec3(.95,.084,.065),vec3(1.,.78,.34),seed.z);
       light=mix(light,vec3(1.,.64,.78),.15*heart);
       energy=(.12+.46*tw+hot*1.8)*(.55+.55*seed.w+.3*h);
       energy*=mix(.64-.34*h+.28*seed.w,.85,flight)*(1.-.58*heart);
@@ -108,7 +116,7 @@ export function buildPetals(s) {
   return (time,p)=>{
     mist.visible=p>.55;
     uniforms.heart.value=s.heart||0;
-    uniforms.orbit.value=s.orbit||0;uniforms.p.value=p;
+    uniforms.wind.value=s.wind;uniforms.orbit.value=s.orbit||0;uniforms.p.value=p;
     uniforms.time.value=s.reducedMotion?0:time;
     uniforms.theme.value=s.theme||0;
     uniforms.tint.value.copy(s._paletteTint);

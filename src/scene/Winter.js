@@ -22,7 +22,7 @@ const noise = /* glsl */`
 
 const heavens = /* glsl */`
   ${noise}
-  uniform float time;
+  uniform float time,city;
   uniform vec2 shift;  varying vec2 st; uniform float theme;
   varying vec2 screen;
   float stars(vec2 uv,float density,float threshold,float size){
@@ -69,8 +69,11 @@ const heavens = /* glsl */`
     if(theme>2.5)c=c*vec3(.35,1.12,.73);else if(theme>1.5)c=c.bgr*vec3(.22,.67,1.48);
     float mist=clouds(vec2(v.x*4.+time*.014,v.y*12.)+gas);
     float bank=exp(-abs(st.y-.264+.132*(mist-.5))*15.);
-    c+=vec3(.18,.13,.27)*bank*mist;
-    c+=vec3(.17,.093,.16)*exp(-abs(st.y-.262)*56.)*(.35+mist);
+    // Leave the side banks dark behind the lit architecture.
+    float coast=city*smoothstep(.08,.23,abs(st.x-.5))*(1.-smoothstep(.04,.25,abs(st.y-.35)));
+    c*=1.-.58*coast;
+    c+=vec3(.18,.13,.27)*bank*mist*(1.-.82*coast);
+    c+=vec3(.17,.093,.16)*exp(-abs(st.y-.262)*56.)*(.35+mist)*(1.-.87*coast);
     gl_FragColor=vec4(c,1.);
   }
 `;
@@ -105,13 +108,14 @@ const ice = /* glsl */`
 
 function snowfall(uniforms) {
   const geometry = new T.BufferGeometry();
-  const samples = new Float32Array(3*5600);
+  const samples = new Float32Array(3*6400);
   for(let i=0;i<samples.length;i++) samples[i]=Math.random();
   geometry.setAttribute('position',new T.BufferAttribute(samples,3));
   const snow = new T.Points(geometry,new T.ShaderMaterial({
     uniforms, transparent:true, depthWrite:false,
     vertexShader: /* glsl */`
-      uniform float time,storm,scale,density;
+      uniform float time,storm,scale,density,pixelRatio;
+      uniform vec2 shift;
       varying float phase,alpha,petal,blur,large;
       void main(){
         float seed=fract(position.x*531.7);
@@ -129,7 +133,28 @@ function snowfall(uniforms) {
         alpha=(.35+.55*speed)*smoothstep(.4,2.,z)*(1.-.69*blur)*smoothstep(-.1,.25,world.y);
         alpha*=1.-smoothstep(19.,32.,z);
         alpha*=1.-smoothstep(density+.52*storm,density+.52*storm+.05,fract(speed*98.));
-        gl_PointSize=clamp(scale*(.018+.044*speed+large*.062+petal*.085+blur*.14)/max(.1,z),1.4,150.);
+        // Fine powder in world space, then a closer stratum of soft flakes.
+        float mid=step(.72,seed);
+        large=0.;
+        float diameter=mix(.011+.023*speed,.049+.039*speed,mid)+petal*.102;
+        gl_PointSize=clamp(scale*(diameter+blur*.12)/max(.1,z),1.3,72.*pixelRatio);
+        // Near crystals occupy their own depth range so even a portrait view
+        // has readable branching flakes during zooms and sweeps.
+        if(position.z<.019){
+          float aspect=projectionMatrix[1][1]/projectionMatrix[0][0];
+          float depth=2.4+6.8*speed;
+          vec2 drift=vec2(.095*sin(time*.61+position.y*5.)+.03*cos(phase),-time*(.086+.078*speed));
+          drift.x+=.12*sin(.3*time+seed*4.);
+          vec2 screen=mod((position.xy-.5)*2.5+drift+shift*19./depth+1.25,2.5)-1.25;
+          mv=vec4(screen*depth/vec2(projectionMatrix[0][0],projectionMatrix[1][1]),-depth,1.);
+          large=1.;
+          petal=0.;
+          blur=.78*(1.-smoothstep(2.6,4.4,depth));
+          float count=clamp(density*min(1.45,aspect+.22)+.18*storm,.15,.88);
+          alpha=(.48+.28*seed)*(1.-.75*blur)*(1.-smoothstep(count,count+.04,fract(speed*98.)));
+          alpha*=.67+.33*smoothstep(.15,.53,abs(screen.x));
+          gl_PointSize=clamp(scale*.092/depth,14.*pixelRatio,48.*pixelRatio);
+        }
         gl_Position=projectionMatrix*mv;
       }
     `,
@@ -149,8 +174,9 @@ function snowfall(uniforms) {
         }else if(large>.5){
           float arm=abs(mod(atan(p.y,p.x)+.524,1.047)-.524);
           vec2 q=vec2(cos(arm),sin(arm))*r;
-          float d=min(q.y,abs(abs(q.x-.46)-q.y)*.65+max(q.y-.15,0.));
-          k=.32*k+(1.-smoothstep(.035,.105,d))*(1.-smoothstep(.57,.79,r));
+          float d=min(q.y,abs(q.x-.39-q.y)*.65+max(q.y-.17,0.));
+          d=min(d,abs(q.x-.64-q.y)*.65+max(q.y-.115,0.));
+          k=.16*k+(1.-smoothstep(.017,.085,d))*(1.-smoothstep(.76,.94,r));
         }
         gl_FragColor=vec4(color,alpha*mix(k,exp(-3.*r*r),blur));
       }
@@ -174,7 +200,7 @@ export function buildWinter(s) {
   field.needsUpdate=true;
   const horizon=skyline(s);
   const u={
-    theme:{value:0},field:{value:field},shift:{value:new T.Vector2()},time:{value:0},scale:{value:1},
+    city:{value:0},pixelRatio:{value:1},theme:{value:0},field:{value:field},shift:{value:new T.Vector2()},time:{value:0},scale:{value:1},
     gold:{value:0},storm:{value:0},density:{value:.45}
   };
   const sky=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
@@ -226,7 +252,7 @@ export function buildWinter(s) {
       ${noise}
       varying vec2 st;
 
-      uniform float time;
+      uniform float time,city;
       void main(){
         float height=.264-st.y;
         if(height<-.052 || height>.23)discard;
@@ -234,7 +260,7 @@ export function buildWinter(s) {
         float fog=clouds(st*vec2(6.,24.)+vec2(time*.036,0.));
         float edge=height+.052*(fog-.51);
         float mist=exp(-abs(edge)*45.)*(.17+.53*fog);
-        gl_FragColor=vec4(vec3(.24,.155,.33),mist);
+        gl_FragColor=vec4(vec3(.24,.155,.33),mist*(1.-.84*city));
       }`
   }));
   clouds.frustumCulled=false;clouds.renderOrder=-9;
@@ -245,9 +271,11 @@ export function buildWinter(s) {
     previous=time;
     horizon.update(s.city||0,time);
     u.theme.value=s.theme||0;
+    u.city.value+=((s.city?1:0)-u.city.value)*.1;
+    u.pixelRatio.value=s.dpr;
     u.storm.value=s._storm;
     u.gold.value+=((s._goldSnow||s.theme===1?1:0)-u.gold.value)*.08;
-    u.density.value=.43*s.quality.snow+.16*(1-p);
+    u.density.value=.53*s.quality.snow+.16*(1-p);
     u.scale.value=s.height*s.dpr*.5/Math.tan(T.MathUtils.degToRad(s.camera.fov)*.5);
     const {x,y}=s.camera.position;
     u.shift.value.set(-x*.009,(y-4.)*-.008);

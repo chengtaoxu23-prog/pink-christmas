@@ -10,10 +10,10 @@ export function silk(s) {
     const xyz=[],uv=[],indices=[];
     for(let i=0;i<=512;i++){
       const u=i/512, a=21.4*u+.1+k*.065;
-      const h=.045+.89*u+.016*Math.sin(2*a+.6)+.008*Math.sin(a*4)+k*.027;
+      const h=.025+.93*u+.016*Math.sin(2*a+.6)+.008*Math.sin(a*4)+k*.027;
       for(let j=0;j<=12;j++){
-        const v=j/12-.5, w=v*(.29-.16*u)*(k?.38:1), twist=Math.sin(a*1.7)*.94;
-        const r=1.95*Math.pow(1-h,.9)+.43-.23*u+.054*Math.sin(a*4)+w*Math.sin(twist)+.02*Math.sin(13*v+a);
+        const v=j/12-.5, w=v*(.31-.18*u)*(k?.38:1), twist=Math.sin(a*1.7)*.94;
+        const r=1.95*Math.pow(1-h,.9)+.58-.39*u+.054*Math.sin(a*4)+w*Math.sin(twist)+.02*Math.sin(13*v+a);
         xyz.push(r*Math.cos(a), .62+4.7*h+w*Math.cos(twist), r*Math.sin(a));
         uv.push(u,v+.5);
         const b=i*13+j;
@@ -32,9 +32,9 @@ export function silk(s) {
         float v=uv.y-.5;
         float phase=clock*1.7-a*1.37;
         vec3 pos=position;
-        float lift=wind*sin(uv.x*3.14159);
-        pos.xz+=vec2(cos(a),sin(a))*lift*(.08+.042*sin(phase)+.02*cos(phase*3.+v*4.));
-        pos.y+=lift*(.047*sin(phase+.7)+v*.048*cos(phase*3.));
+        float lift=wind*(.34+.66*sin(uv.x*3.14159));
+        pos.xz+=vec2(cos(a),sin(a))*lift*(.36+.16*sin(phase)+.04*cos(phase*3.+v*4.));
+        pos.y+=lift*(.16*sin(phase+.7)+v*.115*cos(phase*3.));
         gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
       }`,
       fragmentShader:`varying vec2 st; uniform float reveal,clock,theme;
@@ -48,7 +48,7 @@ export function silk(s) {
         float alpha=.075+.1*fold+.12*cos(v*89.)+.55*seam+.51*silk;
         c+=vec3(.77,.31,.27)*silk*(1.+spark*2.);
         if(theme>.5 && theme<1.5)c=mix(c,vec3(1.3,.89,.46),.78);
-        if(theme>2.5)c=vec3(1.,.57,.12);else if(theme>1.5)c=mix(c,vec3(.39,.75,1.6),.44+.36*sin(st.x*37.+clock));
+        if(theme>2.5)c=mix(vec3(.85,.055,.07),vec3(1.4,.96,.44),max(seam,silk));else if(theme>1.5)c=mix(c,vec3(.39,.75,1.6),.44+.36*sin(st.x*37.+clock));
         gl_FragColor=vec4(c*(1.+spark*.9+.14*fold),alpha*smoothstep(st.x,st.x+.08,reveal));
       }`});
     fabric.add(new T.Mesh(g,mat));
