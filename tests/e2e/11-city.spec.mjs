@@ -51,3 +51,25 @@ test('six postcards decode in order and each gesture releases a wish',async({pag
   }
   expectCleanDiagnostics(diag,origin);
 });
+
+test('landmark orbit accepts drag, switches subjects and returns to the tree',async({page})=>{
+  const {diag,origin}=await openGift(page);
+  await page.selectOption('#city','1');
+  await page.click('#tour');
+  const focus=()=>page.evaluate(()=>[__giftTest.scene.world.visible,__giftTest.scene.cityFocus]);
+  expect(await focus()).toEqual([false,1]);
+  const before=await page.evaluate(()=>__giftTest.view.theta);
+  const {width,height}=page.viewportSize();
+  await page.mouse.move(width*.75,height*.52);
+  await page.mouse.down();
+  await page.mouse.move(width*.25,height*.52,{steps:14});
+  await page.mouse.up();
+  expect(await page.evaluate(()=>__giftTest.view.theta)-before).toBeGreaterThan(2);
+  await page.locator('#sights button').nth(1).click();
+  expect(await focus()).toEqual([false,2]);
+  await page.keyboard.press('Escape');
+  expect(await focus()).toEqual([true,0]);
+  await page.selectOption('#city','3');
+  await expect(page.locator('.verse p')).toContainText('南京');
+  expectCleanDiagnostics(diag,origin);
+});

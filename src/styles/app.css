@@ -3865,3 +3865,11 @@ body[data-theme="3"] .worlds button[aria-pressed=true]{background:#bde7c3;color:
 @media(min-aspect-ratio:6/5){
   body:has(#city option:checked:not([value="0"])) .verse{top:33%;max-height:37vh}
 }
+#tour{position:absolute;top:calc(100% + 7px);left:96px;height:29px;font-size:12px;white-space:nowrap}
+#tour[hidden],#sights[hidden],.touring :is(.hotspots,.wish-star-layer,.worlds,.verse,.stage-note,#wind){display:none}
+#sights{position:fixed;bottom:calc(84px + var(--safe-bottom));left:50%;transform:translateX(-50%);padding:4px;border-radius:25px;background:#110b21cf;display:flex;z-index:25;white-space:nowrap;border:1px solid #ffcfac44}
+#sights button{font:inherit;color:#ffe8db;font-size:clamp(11px,2.8vw,14px);background:none;border:0;padding:9px clamp(6px,2vw,16px);cursor:pointer}
+#sights button[aria-pressed=true]{background:#ffdec4;color:#371f38;border-radius:22px}
+.touring #city-note{bottom:145px}
+@media(max-aspect-ratio:6/5){#tour{left:81px;top:34px}.touring #sights{bottom:calc(90px + var(--safe-bottom))}}
+@media(min-aspect-ratio:6/5){.touring #sights{bottom:14px}.touring #city-note{bottom:65px}}

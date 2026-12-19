@@ -1,8 +1,8 @@
-import { cities,atlas,photo } from './scene/Atlas.js';
+import { cities,atlas,photo,hiddenLetters } from './scene/Atlas.js';
 import { showNote } from './Prelude.js';
 import './styles/app.css';
 import { installSameOriginFetchGuard } from './privacy.js';
-import { parseGiftParams } from './config.js';
+import { DEFAULTS, parseGiftParams } from './config.js';
 import { GiftStore } from './store.js';
 import { ChristmasScene, FRAME } from './scene/ChristmasScene.js';
 import { ViewController } from './view/ViewController.js';
@@ -436,7 +436,7 @@ canvas.addEventListener('pointermove', (event) => {
 
   // Hover only makes sense for a mouse / pen, not for a finger in mid-air.
   if (event.pointerType === 'touch') return;
-  const hit = scene.pickAt(event.clientX, event.clientY, window.innerWidth, window.innerHeight);
+  const hit = !scene.cityFocus && scene.pickAt(event.clientX, event.clientY, window.innerWidth, window.innerHeight);
   pointerHoverId = hit || null;
   refreshSceneHover();
   canvas.style.cursor = hit ? 'pointer' : 'grab';
@@ -464,14 +464,12 @@ function finishPointer(event, cancelled = false) {
     view.endDrag();
     canvas.style.cursor = 'grab';
     if (wasTap && tapPointer === event.pointerId) {
-      const hit = scene.pickAt(tapX, tapY, window.innerWidth, window.innerHeight);
+      const hit = !scene.cityFocus && scene.pickAt(tapX, tapY, window.innerWidth, window.innerHeight);
       if (hit) activatePick(hit);
       else if (scene.city) {
         const x=2*tapX/innerWidth-1, y=1-2*tapY/innerHeight;
-        const axis=scene.camera.aspect;
-        const center=.62+.15*(1-clamp((axis-.65)/.6,0,1));
-        if (Math.abs(Math.abs(x)-center)<Math.min(.36,.44/axis+.05) && y>-.58 && y<.22)
-          shine(x,y);
+        const landmark=scene.cityAt?.(x,y);
+        if(landmark)shine(x,y,landmark);
       }
     }
   }
@@ -793,6 +791,38 @@ const city=$('city'), wind=$('wind');
 const postcards=document.createElement('button');
 postcards.id='postcards';
 wind.after(postcards);
+const tour=document.createElement('button');
+tour.id='tour';
+postcards.after(tour);
+const sights=document.createElement('nav');
+sights.id='sights';
+sights.setAttribute('aria-label','选择环看的地标');
+document.body.append(sights);
+function focusOn(n){
+  if(!n)scene.cityYaw=view.theta;
+  scene.cityFocus=n;
+  scene.world.visible=!n;
+  document.body.classList.toggle('touring',!!n);
+  tour.textContent=n?'返回树下':'环看地标';
+  sights.hidden=!n;
+  sights.replaceChildren();
+  if(!n)return;
+  atlas[scene.city][2].split('|').forEach((label,i)=>{
+    const b=document.createElement('button');
+    b.textContent=label;b.setAttribute('aria-pressed',String(i+1===n));
+    b.onclick=()=>{focusOn(i+1);shine(0,0,i+1)};
+    sights.append(b)
+  });
+}
+tour.onclick=()=>focusOn(scene.cityFocus?0:scene.frame);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modalOpen&&scene.cityFocus)focusOn(0)});
+const salutations=['',
+  '贺兰山把晚霞留在了城头。愿你在银川的每个冬夜，都有人等你回家。',
+  '浦江两岸的灯一盏盏亮了。愿你在上海追着梦想跑，也有人陪你慢慢走。',
+  '梧桐叶落，秦淮灯暖。愿你在南京认识的那群人，多年后还能约在老地方。',
+  '等雷峰塔亮灯，湖面就有了另一片星空。愿你在杭州的日子，有书读，也有闲看晚霞。',
+  '二七塔下，列车向四面八方开去。愿你从郑州出发的每一程，都有相逢。',
+  '珠江的风吹过广州塔，冬天的花还在开。愿你在广州，四季都能遇见喜欢的事。'];
 const album=document.createElement('dialog');
 album.id='city-album';
 album.setAttribute('aria-label','城市来信');
@@ -802,11 +832,11 @@ const say=document.createElement('output');
 say.id='city-note';
 document.body.append(say);
 let noteTimer;
-function shine(x,y){
-  scene.cityWish={id:scene.city,x,y,start:scene.time};
-  const [,accent,,symbol,words]=atlas[scene.city];
+function shine(x,y,n=scene.frame){
+  scene.cityWish={id:scene.city,n,x,y,start:scene.time};
+  const [,accent]=atlas[scene.city];
   say.style.color=accent;
-  say.textContent=symbol+' · '+words;
+  say.textContent=atlas[scene.city][2].split('|')[n-1]+' · '+hiddenLetters[scene.city][n-1];
   say.hidden=false;
   clearTimeout(noteTimer);
   noteTimer=setTimeout(()=>say.hidden=true,5200);
@@ -857,6 +887,7 @@ function browse(n){
     const changed=scene.frame!==n;
     scene.cityWish=null;
     scene.frame=n;
+    if(scene.cityFocus)focusOn(n);
     syncWorld();
     album.close();
     clearTimeout(wishTimer);
@@ -881,10 +912,13 @@ function syncWorld(){
     clearTimeout(wishTimer);
     say.hidden=true;
   }
-  postcards.hidden=!city.selectedIndex;
+  if(scene.city!==city.selectedIndex)focusOn(0);
+  tour.hidden=postcards.hidden=!city.selectedIndex;
+  verse.querySelector('p').textContent=data.msg===DEFAULTS.msg&&city.selectedIndex?salutations[city.selectedIndex]:data.msg;
   postcards.textContent='城市来信';
   postcards.style.color=atlas[city.selectedIndex]?.[1]||'';
   scene.city=city.selectedIndex;
+  tour.textContent=scene.cityFocus?"返回树下":"环看地标";
   $('location-name').textContent=scene.city?cities[scene.city]:'星野';
   city.title=places[scene.city]||'无城市';
   wind.setAttribute('aria-label',scene.fly?'飘带环绕，点击固定':'飘带固定，点击环绕');
@@ -1003,7 +1037,7 @@ function updatePointerDwell(metrics, now, frameDt) {
       'button, a, input, textarea, select, label, nav, aside, header, dialog, .hud, .dock, .gesture-panel, .whisper, .toast, .wish-star, .sensitivity',
     ),
   );
-  const hit = !blocked && targetEl ? scene.pickAt(x, y, rect.width, rect.height) : null;
+  const hit = !scene.cityFocus && !blocked && targetEl ? scene.pickAt(x, y, rect.width, rect.height) : null;
 
   if (gestureHoverId !== (hit || null)) {
     gestureHoverId = hit || null;
@@ -1498,7 +1532,9 @@ function frame(now) {
   updateKeyboardOrbit(dt);
   const focus = FRAME.targetY + framingBias * Math.max(0, 1 - view.zoomFactor) * 5.1;
   view.target.y += (focus - view.target.y) * (reducedMotion ? 1 : 1-Math.exp(-dt*7));
+  const priorYaw=view.theta;
   view.update(dt, now / 1000);
+  if(view.autoRotating && !scene.cityFocus)scene.cityYaw=(scene.cityYaw||0)+view.theta-priorYaw;
   const p = scene.progress = reducedMotion ? 1 : clamp((now - revealStart) / 6000, 0, 1);
   if (p < 1) {
     const arc = (1-p)**2;

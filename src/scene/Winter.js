@@ -100,9 +100,9 @@ const ice = /* glsl */`
     snow*=.74+.22*powder+.15*crystals;
     snow+=vec3(.95,.77,.67)*smoothstep(.88,.995,crystals)*smoothstep(.57,.82,powder);
     vec3 c=snow*(.45+.5*smoothstep(1.1,3.,r))+min(reflection,vec3(3.))*(.63-.44*frost);
-    c=mix(c,vec3(.15,.082,.218),smoothstep(3.,10.,r));
+    c=mix(c,vec3(.15,.082,.218),smoothstep(6.5,13.,r));
     c+=vec3(.19,.13,.26)*smoothstep(2.,6.,r)*smoothstep(.32,.85,drift);
-    gl_FragColor=vec4(c*.51,1.-smoothstep(3.1,7.4,r+drift*1.6));
+    gl_FragColor=vec4(c*.51,1.-smoothstep(6.3,11.4,r+drift*1.6));
   }
 `;
 

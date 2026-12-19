@@ -1,3 +1,4 @@
+import {yuletide} from './Yuletide.js';
 import {charms} from './Charms.js';
 import {festival} from './Festival.js';
 import * as THREE from 'three';
@@ -286,6 +287,7 @@ export class ChristmasScene {
     this._createFillerBaubles();
     this._createHeroObjects();
     this.charms=charms(this);
+    this.yuletide=yuletide(this);
     // Ribbed velvet planter below the flowers, with rolled brass edges.
     const stand = this.stand = new THREE.Group();
     this.world.add(stand);
@@ -1444,6 +1446,7 @@ export class ChristmasScene {
     this.orbit=(this.orbit||0)+dt*this.wind*.91;
     this.silk(t,p);
     this.charms(t,p);
+    this.yuletide(t,p,dt);
     this.fairyLights.visible = p > .53;
     this.fillerMesh.visible = this.goldMesh.visible = p > .74;
 
