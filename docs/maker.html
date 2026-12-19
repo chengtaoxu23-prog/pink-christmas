@@ -22,102 +22,153 @@
     <a class="skip-link" href="#main">跳到主要内容</a>
 
     <div class="stage" aria-hidden="true">
-      <div class="bokeh bokeh--1"></div>
-      <div class="bokeh bokeh--2"></div>
-      <div class="bokeh bokeh--3"></div>
+      <div class="stage__aurora stage__aurora--rose"></div>
+      <div class="stage__aurora stage__aurora--gold"></div>
+      <svg class="stage__ribbons" viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid slice" fill="none">
+                  <defs>
+            <linearGradient id="stage-ribbon-rose" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ff8db9" stop-opacity="0"/>
+              <stop offset="0.34" stop-color="#ffb1cc" stop-opacity="0.6"/>
+              <stop offset="0.62" stop-color="#ffd3e3" stop-opacity="0.42"/>
+              <stop offset="1" stop-color="#e8bc76" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="stage-ribbon-gold" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e8bc76" stop-opacity="0"/>
+              <stop offset="0.42" stop-color="#f6d9a8" stop-opacity="0.5"/>
+              <stop offset="0.7" stop-color="#ffd3e3" stop-opacity="0.34"/>
+              <stop offset="1" stop-color="#ff8db9" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="stage-soft" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="16"/>
+            </filter>
+            <filter id="stage-soft-2" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="5"/>
+            </filter>
+          </defs>
+          <g opacity="0.55" filter="url(#stage-soft)">
+            <path d="M1530 40 C 1210 100, 1180 300, 900 320 C 640 338, 470 240, 250 420 C 90 556, -40 560, -120 700" fill="none" stroke="url(#stage-ribbon-rose)" stroke-width="74" stroke-linecap="round"/>
+            <path d="M1500 620 C 1320 520, 1230 610, 1090 720 C 940 840, 760 900, 560 860 C 400 828, 290 740, 130 830 C 50 876, -10 930, -80 980" fill="none" stroke="url(#stage-ribbon-gold)" stroke-width="58" stroke-linecap="round"/>
+            <path d="M1420 900 C 1200 840, 1140 690, 960 610 C 790 534, 620 570, 500 640" fill="none" stroke="url(#stage-ribbon-rose)" stroke-width="46" stroke-linecap="round"/>
+          </g>
+          <g opacity="0.42" filter="url(#stage-soft-2)">
+            <path d="M1530 40 C 1210 100, 1180 300, 900 320 C 640 338, 470 240, 250 420 C 90 556, -40 560, -120 700" fill="none" stroke="#ffe4ee" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M1500 620 C 1320 520, 1230 610, 1090 720 C 940 840, 760 900, 560 860 C 400 828, 290 740, 130 830 C 50 876, -10 930, -80 980" fill="none" stroke="#fff1e6" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M1420 900 C 1200 840, 1140 690, 960 610 C 790 534, 620 570, 500 640" fill="none" stroke="#ffd3e3" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+      </svg>
       <svg class="stage__sky" viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid slice" fill="none">
-        
-          <!-- generated decorative star field -->
-          <circle cx="751.1" cy="636" r="1" fill="#ff8db9" fill-opacity="0.34" class="twinkle" style="--lo:0.07;--hi:0.64;--tw:7.2s;--dl:-5.1s"/>
-          <circle cx="431.4" cy="421.8" r="1.1" fill="#fff1e6" fill-opacity="0.72" class="twinkle" style="--lo:0.14;--hi:1.00;--tw:8.1s;--dl:-1.9s"/>
-          <circle cx="940" cy="249.1" r="1.2" fill="#ff8db9" fill-opacity="0.46" class="twinkle" style="--lo:0.09;--hi:0.76;--tw:4.7s;--dl:-6.2s"/>
-          <circle cx="930.2" cy="122.2" r="0.9" fill="#ffd3e3" fill-opacity="0.72" class="twinkle" style="--lo:0.14;--hi:1.00;--tw:5.9s;--dl:-3.3s"/>
-          <circle cx="129.5" cy="299.4" r="1.8" fill="#e8bc76" fill-opacity="0.73" class="twinkle" style="--lo:0.15;--hi:1.00;--tw:7.1s;--dl:-4.6s"/>
-          <circle cx="1213.3" cy="392.2" r="0.9" fill="#ff8db9" fill-opacity="0.39" class="twinkle" style="--lo:0.08;--hi:0.69;--tw:4.4s;--dl:-1.4s"/>
-          <circle cx="1273.9" cy="325.9" r="2.4" fill="#ffd3e3" fill-opacity="0.56" class="twinkle" style="--lo:0.11;--hi:0.86;--tw:4.6s;--dl:-4.5s"/>
-          <circle cx="1308.8" cy="454" r="1.3" fill="#fff1e6" fill-opacity="0.58" class="twinkle" style="--lo:0.12;--hi:0.88;--tw:3.9s;--dl:-3.0s"/>
-          <circle cx="1242.7" cy="827.1" r="1.7" fill="#ff8db9" fill-opacity="0.32" class="twinkle" style="--lo:0.06;--hi:0.62;--tw:8.2s;--dl:-1.1s"/>
-          <circle cx="786.3" cy="517.6" r="1.7" fill="#ff8db9" fill-opacity="0.47" class="twinkle" style="--lo:0.09;--hi:0.77;--tw:7.5s;--dl:-5.5s"/>
-          <circle cx="719.1" cy="610.6" r="2.1" fill="#ff8db9" fill-opacity="0.50" class="twinkle" style="--lo:0.10;--hi:0.80;--tw:7.8s;--dl:-3.5s"/>
-          <circle cx="533.3" cy="32.3" r="1" fill="#ffe9f2" fill-opacity="0.69" class="twinkle" style="--lo:0.14;--hi:0.99;--tw:5.4s;--dl:-3.2s"/>
-          <circle cx="562.1" cy="458.6" r="2.3" fill="#ff8db9" fill-opacity="0.41" class="twinkle" style="--lo:0.08;--hi:0.71;--tw:4.3s;--dl:-0.9s"/>
-          <circle cx="470.7" cy="450.8" r="2.2" fill="#fff1e6" fill-opacity="0.48" class="twinkle" style="--lo:0.10;--hi:0.78;--tw:6.7s;--dl:-2.0s"/>
-          <circle cx="876" cy="477.6" r="2.5" fill="#e8bc76" fill-opacity="0.28" class="twinkle" style="--lo:0.06;--hi:0.58;--tw:4.7s;--dl:-1.3s"/>
-          <circle cx="1330.1" cy="773.1" r="1.5" fill="#ffd3e3" fill-opacity="0.38" class="twinkle" style="--lo:0.08;--hi:0.68;--tw:8.3s;--dl:-1.6s"/>
-          <circle cx="79.4" cy="154.5" r="1.9" fill="#fff1e6" fill-opacity="0.46" class="twinkle" style="--lo:0.09;--hi:0.76;--tw:6.4s;--dl:-6.0s"/>
-          <circle cx="1015.4" cy="310.1" r="2.2" fill="#ffd3e3" fill-opacity="0.33" class="twinkle" style="--lo:0.07;--hi:0.63;--tw:5.7s;--dl:-2.3s"/>
-          <circle cx="743.3" cy="217.8" r="2.4" fill="#ffd3e3" fill-opacity="0.57" class="twinkle" style="--lo:0.11;--hi:0.87;--tw:8.2s;--dl:-7.9s"/>
-          <circle cx="440.4" cy="545.5" r="1.9" fill="#fff1e6" fill-opacity="0.39" class="twinkle" style="--lo:0.08;--hi:0.69;--tw:3.9s;--dl:-3.3s"/>
-          <circle cx="538.3" cy="889.5" r="0.8" fill="#e8bc76" fill-opacity="0.61" class="twinkle" style="--lo:0.12;--hi:0.91;--tw:5.7s;--dl:-6.2s"/>
-          <circle cx="1244.7" cy="679.1" r="1" fill="#fff1e6" fill-opacity="0.34" class="twinkle" style="--lo:0.07;--hi:0.64;--tw:7.0s;--dl:-1.5s"/>
-          <circle cx="779.4" cy="136.3" r="1.1" fill="#ffd3e3" fill-opacity="0.70" class="twinkle" style="--lo:0.14;--hi:1.00;--tw:6.6s;--dl:-4.8s"/>
-          <circle cx="802.1" cy="391.3" r="2.5" fill="#ff8db9" fill-opacity="0.38" class="twinkle" style="--lo:0.08;--hi:0.68;--tw:8.4s;--dl:-5.4s"/>
-          <circle cx="81" cy="43.1" r="1.6" fill="#e8bc76" fill-opacity="0.66" class="twinkle" style="--lo:0.13;--hi:0.96;--tw:5.5s;--dl:-2.8s"/>
-          <circle cx="765.5" cy="801.6" r="0.8" fill="#ffe9f2" fill-opacity="0.26" class="twinkle" style="--lo:0.05;--hi:0.56;--tw:6.6s;--dl:-2.3s"/>
-          <circle cx="194.4" cy="552.2" r="1.8" fill="#ffd3e3" fill-opacity="0.70" class="twinkle" style="--lo:0.14;--hi:1.00;--tw:5.0s;--dl:-1.0s"/>
-          <circle cx="721.6" cy="915.2" r="1.3" fill="#ff8db9" fill-opacity="0.43" class="twinkle" style="--lo:0.09;--hi:0.73;--tw:5.6s;--dl:-4.3s"/>
-          <circle cx="1016.3" cy="422.8" r="1.9" fill="#e8bc76" fill-opacity="0.56" class="twinkle" style="--lo:0.11;--hi:0.86;--tw:5.2s;--dl:-0.5s"/>
-          <circle cx="1321" cy="387" r="1.7" fill="#ffd3e3" fill-opacity="0.74" class="twinkle" style="--lo:0.15;--hi:1.00;--tw:4.6s;--dl:-7.0s"/>
-          <circle cx="1011.7" cy="896.3" r="0.8" fill="#ff8db9" fill-opacity="0.71" class="twinkle" style="--lo:0.14;--hi:1.00;--tw:4.7s;--dl:-1.3s"/>
-          <circle cx="641" cy="479.9" r="1.2" fill="#fff1e6" fill-opacity="0.53" class="twinkle" style="--lo:0.11;--hi:0.83;--tw:3.9s;--dl:-4.1s"/>
-          <circle cx="344.4" cy="338.7" r="1.3" fill="#ffe9f2" fill-opacity="0.44" class="twinkle" style="--lo:0.09;--hi:0.74;--tw:5.5s;--dl:-0.1s"/>
-          <circle cx="1376" cy="512.2" r="1.4" fill="#ff8db9" fill-opacity="0.35" class="twinkle" style="--lo:0.07;--hi:0.65;--tw:5.0s;--dl:-1.6s"/>
-          <circle cx="1299.6" cy="613.6" r="2.2" fill="#ffe9f2" fill-opacity="0.57" class="twinkle" style="--lo:0.11;--hi:0.87;--tw:8.6s;--dl:-6.0s"/>
-          <circle cx="431.8" cy="620.7" r="0.9" fill="#fff1e6" fill-opacity="0.58" class="twinkle" style="--lo:0.12;--hi:0.88;--tw:5.6s;--dl:-0.6s"/>
-          <circle cx="585.7" cy="821.8" r="1.9" fill="#ff8db9" fill-opacity="0.58" class="twinkle" style="--lo:0.12;--hi:0.88;--tw:3.4s;--dl:-5.7s"/>
-          <circle cx="177.7" cy="914.9" r="2.3" fill="#ff8db9" fill-opacity="0.59" class="twinkle" style="--lo:0.12;--hi:0.89;--tw:5.4s;--dl:-3.6s"/>
-          <circle cx="585.7" cy="65.3" r="1.3" fill="#fff1e6" fill-opacity="0.28" class="twinkle" style="--lo:0.06;--hi:0.58;--tw:5.1s;--dl:-3.1s"/>
-          <circle cx="747.6" cy="630.9" r="2.4" fill="#ffe9f2" fill-opacity="0.40" class="twinkle" style="--lo:0.08;--hi:0.70;--tw:6.3s;--dl:-5.2s"/>
-          <circle cx="305.3" cy="210.3" r="2.1" fill="#ffe9f2" fill-opacity="0.44" class="twinkle" style="--lo:0.09;--hi:0.74;--tw:7.5s;--dl:-1.0s"/>
-          <circle cx="463.3" cy="895.3" r="1.1" fill="#fff1e6" fill-opacity="0.34" class="twinkle" style="--lo:0.07;--hi:0.64;--tw:7.4s;--dl:-6.3s"/>
-          <circle cx="1210.4" cy="529.6" r="0.8" fill="#ff8db9" fill-opacity="0.48" class="twinkle" style="--lo:0.10;--hi:0.78;--tw:4.9s;--dl:-0.2s"/>
-          <circle cx="317.8" cy="269.1" r="1.3" fill="#ffe9f2" fill-opacity="0.72" class="twinkle" style="--lo:0.14;--hi:1.00;--tw:5.6s;--dl:-5.0s"/>
-          <circle cx="881.6" cy="466" r="1" fill="#e8bc76" fill-opacity="0.63" class="twinkle" style="--lo:0.13;--hi:0.93;--tw:7.2s;--dl:-5.5s"/>
-          <circle cx="338.1" cy="219.1" r="1" fill="#ffd3e3" fill-opacity="0.43" class="twinkle" style="--lo:0.09;--hi:0.73;--tw:6.1s;--dl:-2.5s"/>
-          <path d="M214 155 C 215.82 164.1, 218.16 166.44, 227 168 C 218.16 169.56, 215.82 171.9, 214 181 C 212.18 171.9, 209.84 169.56, 201 168 C 209.84 166.44, 212.18 164.1, 214 155 Z" fill="#ffe9f2" fill-opacity="0.82" class="twinkle" style="--lo:0.14;--hi:0.82;--tw:9.5s;--dl:-1.2s"/>
-          <path d="M1216 122 C 1218.24 133.2, 1221.12 136.08, 1232 138 C 1221.12 139.92, 1218.24 142.8, 1216 154 C 1213.76 142.8, 1210.88 139.92, 1200 138 C 1210.88 136.08, 1213.76 133.2, 1216 122 Z" fill="#fff1e6" fill-opacity="0.85" class="twinkle" style="--lo:0.14;--hi:0.85;--tw:11.2s;--dl:-3.4s"/>
-          <path d="M1128 719 C 1129.54 726.7, 1131.52 728.68, 1139 730 C 1131.52 731.32, 1129.54 733.3, 1128 741 C 1126.46 733.3, 1124.48 731.32, 1117 730 C 1124.48 728.68, 1126.46 726.7, 1128 719 Z" fill="#e8bc76" fill-opacity="0.7" class="twinkle" style="--lo:0.14;--hi:0.7;--tw:8.4s;--dl:-2.1s"/>
-          <path d="M166 772 C 167.4 779, 169.2 780.8, 176 782 C 169.2 783.2, 167.4 785, 166 792 C 164.6 785, 162.8 783.2, 156 782 C 162.8 780.8, 164.6 779, 166 772 Z" fill="#ffd3e3" fill-opacity="0.72" class="twinkle" style="--lo:0.14;--hi:0.72;--tw:7.8s;--dl:-4.3s"/>
-          <path d="M704 84 C 705.12 89.6, 706.56 91.04, 712 92 C 706.56 92.96, 705.12 94.4, 704 100 C 702.88 94.4, 701.44 92.96, 696 92 C 701.44 91.04, 702.88 89.6, 704 84 Z" fill="#ffd3e3" fill-opacity="0.62" class="twinkle" style="--lo:0.14;--hi:0.62;--tw:6.6s;--dl:-0.6s"/>
-          <path d="M890 893 C 891.26 899.3, 892.88 900.92, 899 902 C 892.88 903.08, 891.26 904.7, 890 911 C 888.74 904.7, 887.12 903.08, 881 902 C 887.12 900.92, 888.74 899.3, 890 893 Z" fill="#fff1e6" fill-opacity="0.6" class="twinkle" style="--lo:0.14;--hi:0.6;--tw:9s;--dl:-5.2s"/>
-          <path d="M1376 512 C 1377.12 517.6, 1378.56 519.04, 1384 520 C 1378.56 520.96, 1377.12 522.4, 1376 528 C 1374.88 522.4, 1373.44 520.96, 1368 520 C 1373.44 519.04, 1374.88 517.6, 1376 512 Z" fill="#ff8db9" fill-opacity="0.55" class="twinkle" style="--lo:0.14;--hi:0.55;--tw:7.4s;--dl:-1.9s"/>
-        
+        <circle cx="3.2" cy="403.5" r="1.94" fill="#ffe9f2" fill-opacity="0.84" class="twinkle" style="--lo:0.27;--hi:1.00;--tw:8.9s;--dl:-2.1s"/>
+          <circle cx="1354.5" cy="56.0" r="2.89" fill="#fff1e6" fill-opacity="0.74" class="twinkle" style="--lo:0.24;--hi:1.00;--tw:7.8s;--dl:-0.8s"/>
+          <circle cx="203.3" cy="780.1" r="2.09" fill="#fff1e6" fill-opacity="0.5" class="twinkle" style="--lo:0.16;--hi:0.84;--tw:4.9s;--dl:-3.2s"/>
+          <circle cx="220.6" cy="812.2" r="1.09" fill="#ffd3e3" fill-opacity="0.82" class="twinkle" style="--lo:0.26;--hi:1.00;--tw:8.9s;--dl:-7s"/>
+          <circle cx="372.8" cy="337.5" r="2.8" fill="#ff8db9" fill-opacity="0.45" class="twinkle" style="--lo:0.14;--hi:0.79;--tw:5.8s;--dl:-6.7s"/>
+          <circle cx="956.2" cy="762.5" r="2.72" fill="#ffe9f2" fill-opacity="0.48" class="twinkle" style="--lo:0.15;--hi:0.82;--tw:6.5s;--dl:-1.7s"/>
+          <circle cx="693.2" cy="596.7" r="1.43" fill="#ff8db9" fill-opacity="0.69" class="twinkle" style="--lo:0.22;--hi:1.00;--tw:6s;--dl:-1s"/>
+          <circle cx="1236.6" cy="83.4" r="1.16" fill="#ffd3e3" fill-opacity="0.32" class="twinkle" style="--lo:0.10;--hi:0.66;--tw:8.3s;--dl:-3.4s"/>
+          <circle cx="1237.3" cy="478.7" r="2.75" fill="#ffd3e3" fill-opacity="0.59" class="twinkle" style="--lo:0.19;--hi:0.93;--tw:7s;--dl:-4.8s"/>
+          <circle cx="374.6" cy="723.6" r="0.92" fill="#ffd3e3" fill-opacity="0.48" class="twinkle" style="--lo:0.15;--hi:0.82;--tw:6.6s;--dl:-2.2s"/>
+          <circle cx="1010.5" cy="779.4" r="2.29" fill="#fff1e6" fill-opacity="0.54" class="twinkle" style="--lo:0.17;--hi:0.88;--tw:4.5s;--dl:-3.7s"/>
+          <circle cx="933.8" cy="41.1" r="1.21" fill="#fff1e6" fill-opacity="0.53" class="twinkle" style="--lo:0.17;--hi:0.87;--tw:7.7s;--dl:-1s"/>
+          <circle cx="199.4" cy="297.8" r="2.64" fill="#ffd3e3" fill-opacity="0.32" class="twinkle" style="--lo:0.10;--hi:0.66;--tw:5.5s;--dl:-0.5s"/>
+          <circle cx="988.2" cy="234.8" r="1.84" fill="#fff1e6" fill-opacity="0.65" class="twinkle" style="--lo:0.21;--hi:0.99;--tw:6.1s;--dl:-4.9s"/>
+          <circle cx="375.1" cy="508.6" r="1.15" fill="#ffe9f2" fill-opacity="0.71" class="twinkle" style="--lo:0.23;--hi:1.00;--tw:8s;--dl:-5.9s"/>
+          <circle cx="1173.0" cy="503.1" r="2.18" fill="#fff1e6" fill-opacity="0.36" class="twinkle" style="--lo:0.12;--hi:0.70;--tw:8s;--dl:-2.1s"/>
+          <circle cx="228.1" cy="928.0" r="1.65" fill="#fff1e6" fill-opacity="0.77" class="twinkle" style="--lo:0.25;--hi:1.00;--tw:4.5s;--dl:-0.8s"/>
+          <circle cx="580.9" cy="362.5" r="2.82" fill="#e8bc76" fill-opacity="0.45" class="twinkle" style="--lo:0.14;--hi:0.79;--tw:6.7s;--dl:-1.3s"/>
+          <circle cx="100.1" cy="725.3" r="1.09" fill="#ffd3e3" fill-opacity="0.55" class="twinkle" style="--lo:0.18;--hi:0.89;--tw:8.8s;--dl:-1.8s"/>
+          <circle cx="754.3" cy="53.8" r="2.5" fill="#fff1e6" fill-opacity="0.63" class="twinkle" style="--lo:0.20;--hi:0.97;--tw:8.7s;--dl:-2.6s"/>
+          <circle cx="326.1" cy="55.8" r="1.38" fill="#ff8db9" fill-opacity="0.45" class="twinkle" style="--lo:0.14;--hi:0.79;--tw:8.1s;--dl:-4.4s"/>
+          <circle cx="489.6" cy="671.6" r="1.69" fill="#ffd3e3" fill-opacity="0.66" class="twinkle" style="--lo:0.21;--hi:1.00;--tw:9s;--dl:-3.7s"/>
+          <circle cx="407.9" cy="658.9" r="1.34" fill="#ffd3e3" fill-opacity="0.39" class="twinkle" style="--lo:0.12;--hi:0.73;--tw:4.4s;--dl:-0.3s"/>
+          <circle cx="1290.9" cy="647.8" r="2.11" fill="#fff1e6" fill-opacity="0.3" class="twinkle" style="--lo:0.10;--hi:0.64;--tw:8.7s;--dl:-0.6s"/>
+          <circle cx="1120.7" cy="269.9" r="2.07" fill="#e8bc76" fill-opacity="0.37" class="twinkle" style="--lo:0.12;--hi:0.71;--tw:5.1s;--dl:-4.2s"/>
+          <circle cx="951.0" cy="750.0" r="2.84" fill="#ffe9f2" fill-opacity="0.57" class="twinkle" style="--lo:0.18;--hi:0.91;--tw:8.7s;--dl:-6.2s"/>
+          <circle cx="1256.8" cy="180.1" r="1.32" fill="#ffd3e3" fill-opacity="0.51" class="twinkle" style="--lo:0.16;--hi:0.85;--tw:7.5s;--dl:-1.7s"/>
+          <circle cx="1225.3" cy="561.4" r="1.03" fill="#ffd3e3" fill-opacity="0.29" class="twinkle" style="--lo:0.09;--hi:0.63;--tw:4.5s;--dl:-7.3s"/>
+          <circle cx="1262.8" cy="841.8" r="1.23" fill="#ff8db9" fill-opacity="0.61" class="twinkle" style="--lo:0.20;--hi:0.95;--tw:5.9s;--dl:-7.5s"/>
+          <circle cx="247.5" cy="685.6" r="2.67" fill="#ff8db9" fill-opacity="0.75" class="twinkle" style="--lo:0.24;--hi:1.00;--tw:8.6s;--dl:-7.3s"/>
+          <circle cx="66.0" cy="228.1" r="1.49" fill="#fff1e6" fill-opacity="0.83" class="twinkle" style="--lo:0.27;--hi:1.00;--tw:7.7s;--dl:-4.7s"/>
+          <circle cx="698.6" cy="197.2" r="2.43" fill="#ffd3e3" fill-opacity="0.7" class="twinkle" style="--lo:0.22;--hi:1.00;--tw:8.2s;--dl:-4.2s"/>
+          <circle cx="1083.5" cy="852.9" r="1.75" fill="#fff1e6" fill-opacity="0.82" class="twinkle" style="--lo:0.26;--hi:1.00;--tw:6.9s;--dl:-1.9s"/>
+          <circle cx="129.0" cy="696.3" r="1.4" fill="#ffd3e3" fill-opacity="0.32" class="twinkle" style="--lo:0.10;--hi:0.66;--tw:7.6s;--dl:-1.4s"/>
+          <circle cx="1049.5" cy="306.8" r="2.71" fill="#fff1e6" fill-opacity="0.31" class="twinkle" style="--lo:0.10;--hi:0.65;--tw:7.5s;--dl:-3s"/>
+          <circle cx="1302.9" cy="767.7" r="2.44" fill="#fff1e6" fill-opacity="0.61" class="twinkle" style="--lo:0.20;--hi:0.95;--tw:8.7s;--dl:-5.4s"/>
+          <circle cx="1255.8" cy="646.9" r="1.99" fill="#ffd3e3" fill-opacity="0.81" class="twinkle" style="--lo:0.26;--hi:1.00;--tw:7.5s;--dl:-7s"/>
+          <circle cx="1353.7" cy="91.3" r="1.8" fill="#fff1e6" fill-opacity="0.36" class="twinkle" style="--lo:0.12;--hi:0.70;--tw:5.3s;--dl:-4.1s"/>
+          <circle cx="1322.1" cy="773.7" r="2.75" fill="#ffe9f2" fill-opacity="0.31" class="twinkle" style="--lo:0.10;--hi:0.65;--tw:8.2s;--dl:-1.8s"/>
+          <circle cx="1129.4" cy="690.1" r="1.98" fill="#e8bc76" fill-opacity="0.61" class="twinkle" style="--lo:0.20;--hi:0.95;--tw:6.5s;--dl:-4s"/>
+          <circle cx="1164.6" cy="459.3" r="2.84" fill="#ff8db9" fill-opacity="0.45" class="twinkle" style="--lo:0.14;--hi:0.79;--tw:8.7s;--dl:-6.1s"/>
+          <circle cx="567.8" cy="402.9" r="0.89" fill="#ffd3e3" fill-opacity="0.5" class="twinkle" style="--lo:0.16;--hi:0.84;--tw:4.4s;--dl:-1.2s"/>
+          <circle cx="1393.7" cy="49.2" r="1.65" fill="#fff1e6" fill-opacity="0.49" class="twinkle" style="--lo:0.16;--hi:0.83;--tw:4.7s;--dl:-3.8s"/>
+          <circle cx="108.5" cy="93.6" r="1.62" fill="#fff1e6" fill-opacity="0.35" class="twinkle" style="--lo:0.11;--hi:0.69;--tw:8s;--dl:-0.2s"/>
+          <circle cx="286.1" cy="716.8" r="2.85" fill="#ffd3e3" fill-opacity="0.3" class="twinkle" style="--lo:0.10;--hi:0.64;--tw:8.6s;--dl:-6s"/>
+          <circle cx="1198.6" cy="944.8" r="1.01" fill="#fff1e6" fill-opacity="0.82" class="twinkle" style="--lo:0.26;--hi:1.00;--tw:8.8s;--dl:-1.5s"/>
+          <circle cx="114.8" cy="316.7" r="1.17" fill="#ffd3e3" fill-opacity="0.71" class="twinkle" style="--lo:0.23;--hi:1.00;--tw:7.5s;--dl:-1s"/>
+          <circle cx="452.9" cy="198.1" r="1.44" fill="#fff1e6" fill-opacity="0.74" class="twinkle" style="--lo:0.24;--hi:1.00;--tw:5s;--dl:-3.2s"/>
+          <circle cx="1246.8" cy="119.1" r="2.41" fill="#ffd3e3" fill-opacity="0.34" class="twinkle" style="--lo:0.11;--hi:0.68;--tw:9.1s;--dl:-2.8s"/>
+          <circle cx="525.1" cy="16.2" r="1.84" fill="#fff1e6" fill-opacity="0.32" class="twinkle" style="--lo:0.10;--hi:0.66;--tw:6.5s;--dl:-0.8s"/>
+          <circle cx="105.4" cy="535.8" r="1.16" fill="#ffd3e3" fill-opacity="0.5" class="twinkle" style="--lo:0.16;--hi:0.84;--tw:5.4s;--dl:-3.7s"/>
+          <circle cx="1236.6" cy="737.3" r="2.18" fill="#ffd3e3" fill-opacity="0.8" class="twinkle" style="--lo:0.26;--hi:1.00;--tw:5.1s;--dl:-5.5s"/>
+          <circle cx="373.7" cy="146.1" r="2.69" fill="#fff1e6" fill-opacity="0.5" class="twinkle" style="--lo:0.16;--hi:0.84;--tw:8.6s;--dl:-1.4s"/>
+          <circle cx="868.1" cy="193.3" r="2.85" fill="#ffe9f2" fill-opacity="0.83" class="twinkle" style="--lo:0.27;--hi:1.00;--tw:5.5s;--dl:-2.7s"/>
+          <circle cx="1017.4" cy="831.6" r="2.87" fill="#ff8db9" fill-opacity="0.44" class="twinkle" style="--lo:0.14;--hi:0.78;--tw:5.6s;--dl:-1.6s"/>
+          <circle cx="1101.4" cy="467.3" r="1.15" fill="#ffd3e3" fill-opacity="0.62" class="twinkle" style="--lo:0.20;--hi:0.96;--tw:6.9s;--dl:-0.8s"/>
+          <circle cx="32.9" cy="75.2" r="1.91" fill="#ffd3e3" fill-opacity="0.57" class="twinkle" style="--lo:0.18;--hi:0.91;--tw:8.8s;--dl:-1.7s"/>
+          <circle cx="313.6" cy="405.2" r="1.18" fill="#e8bc76" fill-opacity="0.77" class="twinkle" style="--lo:0.25;--hi:1.00;--tw:5.2s;--dl:-0.7s"/>
+          <circle cx="340.7" cy="857.0" r="1.85" fill="#fff1e6" fill-opacity="0.49" class="twinkle" style="--lo:0.16;--hi:0.83;--tw:4.5s;--dl:-7s"/>
+          <circle cx="1219.4" cy="339.8" r="2.36" fill="#fff1e6" fill-opacity="0.39" class="twinkle" style="--lo:0.12;--hi:0.73;--tw:4.5s;--dl:-0.2s"/>
+          <circle cx="1204.1" cy="273.7" r="1.31" fill="#fff1e6" fill-opacity="0.44" class="twinkle" style="--lo:0.14;--hi:0.78;--tw:6.2s;--dl:-7s"/>
+          <circle cx="12.9" cy="721.6" r="1.95" fill="#ff8db9" fill-opacity="0.59" class="twinkle" style="--lo:0.19;--hi:0.93;--tw:5.5s;--dl:-6.5s"/>
+          <circle cx="127.1" cy="478.8" r="2.17" fill="#e8bc76" fill-opacity="0.75" class="twinkle" style="--lo:0.24;--hi:1.00;--tw:8.4s;--dl:-2.2s"/>
+          <circle cx="1216.7" cy="673.8" r="2.8" fill="#e8bc76" fill-opacity="0.44" class="twinkle" style="--lo:0.14;--hi:0.78;--tw:7.5s;--dl:-7s"/>
+          <circle cx="108.1" cy="161.6" r="2.11" fill="#ffd3e3" fill-opacity="0.56" class="twinkle" style="--lo:0.18;--hi:0.90;--tw:8.1s;--dl:-0.4s"/>
+          <circle cx="1017.3" cy="900.8" r="2.92" fill="#ffd3e3" fill-opacity="0.78" class="twinkle" style="--lo:0.25;--hi:1.00;--tw:4.7s;--dl:-0.5s"/>
+          <circle cx="1218.7" cy="7.0" r="0.88" fill="#ffd3e3" fill-opacity="0.41" class="twinkle" style="--lo:0.13;--hi:0.75;--tw:8.6s;--dl:-3.6s"/>
+          <circle cx="1030.8" cy="814.2" r="1.73" fill="#fff1e6" fill-opacity="0.3" class="twinkle" style="--lo:0.10;--hi:0.64;--tw:6.5s;--dl:-1s"/>
+          <path d="M214 154 C 216 163.8, 218.2 166, 228 168 C 218.2 170, 216 172.2, 214 182 C 212 172.2, 209.8 170, 200 168 C 209.8 166, 212 163.8, 214 154 Z" fill="#ffe9f2" fill-opacity="0.86" class="twinkle" style="--lo:0.36;--hi:1.00;--tw:9.5s;--dl:-1.2s"/>
+          <path d="M1216 120 C 1218.5 132.6, 1221.4 135.5, 1234 138 C 1221.4 140.5, 1218.5 143.4, 1216 156 C 1213.5 143.4, 1210.6 140.5, 1198 138 C 1210.6 135.5, 1213.5 132.6, 1216 120 Z" fill="#fff1e6" fill-opacity="0.9" class="twinkle" style="--lo:0.38;--hi:1.00;--tw:11.2s;--dl:-3.4s"/>
+          <path d="M1128 720 C 1129.4 727, 1131 728.6, 1138 730 C 1131 731.4, 1129.4 733, 1128 740 C 1126.6 733, 1125 731.4, 1118 730 C 1125 728.6, 1126.6 727, 1128 720 Z" fill="#e8bc76" fill-opacity="0.76" class="twinkle" style="--lo:0.32;--hi:0.90;--tw:8.4s;--dl:-2.1s"/>
+          <path d="M166 773 C 167.3 779.3, 168.7 780.7, 175 782 C 168.7 783.3, 167.3 784.7, 166 791 C 164.7 784.7, 163.3 783.3, 157 782 C 163.3 780.7, 164.7 779.3, 166 773 Z" fill="#ffd3e3" fill-opacity="0.78" class="twinkle" style="--lo:0.33;--hi:0.92;--tw:7.8s;--dl:-4.3s"/>
+          <path d="M704 85 C 705 89.9, 706.1 91, 711 92 C 706.1 93, 705 94.1, 704 99 C 703 94.1, 701.9 93, 697 92 C 701.9 91, 703 89.9, 704 85 Z" fill="#ffd3e3" fill-opacity="0.66" class="twinkle" style="--lo:0.28;--hi:0.80;--tw:6.6s;--dl:-0.6s"/>
+          <path d="M890 894 C 891.1 899.6, 892.4 900.9, 898 902 C 892.4 903.1, 891.1 904.4, 890 910 C 888.9 904.4, 887.6 903.1, 882 902 C 887.6 900.9, 888.9 899.6, 890 894 Z" fill="#fff1e6" fill-opacity="0.64" class="twinkle" style="--lo:0.27;--hi:0.78;--tw:9s;--dl:-5.2s"/>
+          <path d="M1376 511 C 1377.3 517.3, 1378.7 518.7, 1385 520 C 1378.7 521.3, 1377.3 522.7, 1376 529 C 1374.7 522.7, 1373.3 521.3, 1367 520 C 1373.3 518.7, 1374.7 517.3, 1376 511 Z" fill="#ff8db9" fill-opacity="0.62" class="twinkle" style="--lo:0.26;--hi:0.76;--tw:7.4s;--dl:-1.9s"/>
+          <path d="M96 513 C 97 517.9, 98.1 519, 103 520 C 98.1 521, 97 522.1, 96 527 C 95 522.1, 93.9 521, 89 520 C 93.9 519, 95 517.9, 96 513 Z" fill="#ffe9f2" fill-opacity="0.62" class="twinkle" style="--lo:0.26;--hi:0.76;--tw:8.1s;--dl:-2.6s"/>
+          <path d="M1320 312 C 1321.1 317.6, 1322.4 318.9, 1328 320 C 1322.4 321.1, 1321.1 322.4, 1320 328 C 1318.9 322.4, 1317.6 321.1, 1312 320 C 1317.6 318.9, 1318.9 317.6, 1320 312 Z" fill="#ffd3e3" fill-opacity="0.72" class="twinkle" style="--lo:0.30;--hi:0.86;--tw:9.8s;--dl:-6.1s"/>
+          <path d="M58 312 C 58.8 316.2, 59.8 317.2, 64 318 C 59.8 318.8, 58.8 319.8, 58 324 C 57.2 319.8, 56.2 318.8, 52 318 C 56.2 317.2, 57.2 316.2, 58 312 Z" fill="#f6d9a8" fill-opacity="0.6" class="twinkle" style="--lo:0.25;--hi:0.74;--tw:8.8s;--dl:-4.6s"/>
+          <path d="M1368 829 C 1369 833.9, 1370.1 835, 1375 836 C 1370.1 837, 1369 838.1, 1368 843 C 1367 838.1, 1365.9 837, 1361 836 C 1365.9 835, 1367 833.9, 1368 829 Z" fill="#ffe9f2" fill-opacity="0.62" class="twinkle" style="--lo:0.26;--hi:0.76;--tw:9.2s;--dl:-3.2s"/>
+          <path d="M296 60 C 296.8 64.2, 297.8 65.2, 302 66 C 297.8 66.8, 296.8 67.8, 296 72 C 295.2 67.8, 294.2 66.8, 290 66 C 294.2 65.2, 295.2 64.2, 296 60 Z" fill="#f6d9a8" fill-opacity="0.62" class="twinkle" style="--lo:0.26;--hi:0.76;--tw:10.2s;--dl:-5.6s"/>
       </svg>
+      <div class="petals">
+        <span class="petal petal--1"></span>
+        <span class="petal petal--2"></span>
+        <span class="petal petal--3"></span>
+        <span class="petal petal--4"></span>
+        <span class="petal petal--5"></span>
+        <span class="petal petal--6"></span>
+      </div>
       <svg class="stage__sprig" viewBox="0 0 360 250" fill="none">
-        
-          <path d="M18 232 C104 204 212 148 346 26" stroke="#e8bc76" stroke-width="1.6" stroke-linecap="round"/>
-          <path d="M36.4 225.7 Q43.1 205.1 51.0 195.0" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M36.4 225.7 Q56.2 238.0 70.0 241.3" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M55.4 218.5 Q66.1 195.9 77.5 184.2" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M55.4 218.5 Q72.3 231.9 83.5 236.1" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <circle cx="57.6" cy="224.1" r="2.1" fill="#ff8db9" fill-opacity="0.75"/>
-          <path d="M75.1 210.3 Q80.4 187.1 87.7 174.9" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M75.1 210.3 Q90.2 218.6 99.6 218.7" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M95.5 201.1 Q97.0 181.7 101.3 172.5" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M95.5 201.1 Q109.7 207.1 118.2 205.4" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M116.6 190.7 Q120.6 173.0 127.3 165.0" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M116.6 190.7 Q132.6 200.0 142.4 201.1" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <circle cx="119.3" cy="196.0" r="2.1" fill="#ff8db9" fill-opacity="0.75"/>
-          <path d="M138.3 179.1 Q144.2 157.7 152.5 146.6" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M138.3 179.1 Q157.9 190.1 170.5 192.8" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M160.7 166.2 Q161.9 140.4 166.5 125.6" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M160.7 166.2 Q182.8 172.3 197.1 171.0" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M183.9 151.9 Q184.2 128.8 188.4 116.0" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M183.9 151.9 Q203.0 157.3 214.8 155.5" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <circle cx="187.1" cy="157.0" r="2.1" fill="#ff8db9" fill-opacity="0.75"/>
-          <path d="M207.7 136.2 Q210.5 118.3 216.9 109.6" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M207.7 136.2 Q222.7 143.8 230.8 143.9" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M232.3 119.0 Q233.5 100.4 238.8 91.1" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M232.3 119.0 Q247.4 125.1 255.5 124.1" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M257.6 100.2 Q254.8 76.7 257.0 63.2" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M257.6 100.2 Q276.6 102.9 287.6 99.3" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <circle cx="261.3" cy="104.9" r="2.1" fill="#ff8db9" fill-opacity="0.75"/>
-          <path d="M283.7 79.6 Q283.1 54.1 287.2 38.9" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M283.7 79.6 Q306.1 84.3 319.8 82.4" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M310.4 57.4 Q312.5 35.8 318.8 23.6" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-          <path d="M310.4 57.4 Q332.1 64.9 345.1 65.6" stroke="#e8bc76" stroke-width="1.15" stroke-linecap="round"/>
-        
+        <path d="M18 234 C 108 206 214 148 346 28" stroke="#e8bc76" stroke-width="1.5" stroke-linecap="round" />
+        <path d="M58 219 C 66 198 78 184 93 173" stroke="#e8bc76" stroke-width="1.1" stroke-linecap="round" />
+        <path d="M58 219 C 74 233 92 239 111 240" stroke="#e8bc76" stroke-width="1.1" stroke-linecap="round" />
+        <path d="M108 193 C 118 169 132 154 149 143" stroke="#e8bc76" stroke-width="1.1" stroke-linecap="round" />
+        <path d="M108 193 C 129 205 148 210 167 210" stroke="#e8bc76" stroke-width="1.1" stroke-linecap="round" />
+        <path d="M161 164 C 170 137 183 120 200 105" stroke="#e8bc76" stroke-width="1.1" stroke-linecap="round" />
+        <path d="M161 164 C 184 176 205 180 226 178" stroke="#e8bc76" stroke-width="1.1" stroke-linecap="round" />
+        <path d="M220 131 C 227 106 240 89 255 76" stroke="#e8bc76" stroke-width="1.1" stroke-linecap="round" />
+        <path d="M220 131 C 243 142 264 144 285 139" stroke="#e8bc76" stroke-width="1.1" stroke-linecap="round" />
+        <path d="M277 95 C 284 68 296 49 311 36" stroke="#e8bc76" stroke-width="1.1" stroke-linecap="round" />
+        <path d="M277 95 C 300 106 323 110 346 106" stroke="#e8bc76" stroke-width="1.1" stroke-linecap="round" />
+        <circle cx="68" cy="215" r="2.4" fill="#ff8db9" fill-opacity="0.8" />
+        <circle cx="127" cy="186" r="2.2" fill="#ffd3e3" fill-opacity="0.82" />
+        <circle cx="186" cy="152" r="2.4" fill="#ff8db9" fill-opacity="0.78" />
+        <circle cx="250" cy="118" r="2.1" fill="#ffd3e3" fill-opacity="0.84" />
+        <circle cx="308" cy="79" r="2.3" fill="#ff8db9" fill-opacity="0.76" />
+        <circle cx="330" cy="40" r="1.9" fill="#ffe9f2" fill-opacity="0.8" />
+        <circle cx="142" cy="226" r="1.7" fill="#ffd3e3" fill-opacity="0.62" />
+        <circle cx="236" cy="166" r="1.6" fill="#ff8db9" fill-opacity="0.6" />
+        <circle cx="290" cy="128" r="1.5" fill="#ffe9f2" fill-opacity="0.66" />
       </svg>
+      <div class="stage__vignette"></div>
     </div>
 
     <div class="page">
@@ -141,7 +192,7 @@
 
       <main class="shell" id="main" tabindex="-1">
         <section class="hero" aria-labelledby="hero-title">
-          <div class="hero__copy">
+          <div class="hero__lead">
             <p class="eyebrow">
               <svg class="eyebrow__star" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -149,86 +200,18 @@
                   fill="currentColor"
                 />
               </svg>
-              <span class="eyebrow__zh">手作一份圣诞心意</span>
+              <span class="eyebrow__en">A LITTLE PINK CHRISTMAS</span>
               <span class="eyebrow__rule" aria-hidden="true"></span>
-              <span class="eyebrow__en">A gift, made by hand</span>
+              <span class="eyebrow__zh">手作一份圣诞心意</span>
             </p>
             <h1 class="hero__title" id="hero-title">
-              把一棵树，<br />
-              <span class="hero__accent"
-                >送给一个人。<svg class="hero__spark" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    d="M12 2c.9 6.4 3.6 9.1 10 10-6.4.9-9.1 3.6-10 10-.9-6.4-3.6-9.1-10-10 6.4-.9 9.1-3.6 10-10Z"
-                    fill="currentColor"
-                  /></svg
-              ></span>
+              <span class="hero__line">把一棵树，</span><span class="hero__line hero__accent">送给一个人。<svg class="hero__spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.9 6.4 3.6 9.1 10 10-6.4.9-9.1 3.6-10 10-.9-6.4-3.6-9.1-10-10 6.4-.9 9.1-3.6 10-10Z" fill="currentColor" /></svg></span>
             </h1>
-            <svg class="hero__flourish" viewBox="0 0 200 16" fill="none" aria-hidden="true">
-              <path
-                d="M2 10C34 4.5 58 12.5 92 8.2 122 4.4 150 5.6 174 8.6"
-                stroke="#e8bc76"
-                stroke-width="1.3"
-                stroke-linecap="round"
-              />
-              <path
-                d="M186 2.2c.7 3.9 2.3 5.5 6.2 6.2-3.9.7-5.5 2.3-6.2 6.2-.7-3.9-2.3-5.5-6.2-6.2 3.9-.7 5.5-2.3 6.2-6.2Z"
-                fill="#e8bc76"
-              />
-            </svg>
-            <p class="hero__lede">
-              写下一个称呼、一句想说的话，我们会把它藏进一棵会发光、会下雪的粉色圣诞树里。生成一条只属于你们的链接，发给那个人，等 TA 慢慢拆开。
-            </p>
           </div>
-
-          <div class="hero__art" aria-hidden="true">
-            <svg class="hero__ornament" viewBox="0 0 240 320" fill="none">
-              <defs>
-                <linearGradient id="hero-star-gold" x1="86" y1="88" x2="158" y2="232" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#ffe9c6" />
-                  <stop offset="0.52" stop-color="#e8bc76" />
-                  <stop offset="1" stop-color="#ff9dc2" />
-                </linearGradient>
-                <radialGradient id="hero-star-glow" cx="0.5" cy="0.5" r="0.5">
-                  <stop stop-color="#ff8db9" stop-opacity="0.5" />
-                  <stop offset="1" stop-color="#ff8db9" stop-opacity="0" />
-                </radialGradient>
-                <linearGradient id="hero-thread" x1="120" y1="0" x2="120" y2="96" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#e8bc76" stop-opacity="0" />
-                  <stop offset="0.5" stop-color="#e8bc76" stop-opacity="0.34" />
-                  <stop offset="1" stop-color="#e8bc76" stop-opacity="0.72" />
-                </linearGradient>
-              </defs>
-              <circle cx="120" cy="160" r="112" fill="url(#hero-star-glow)" />
-              <path d="M120 -12V96" stroke="url(#hero-thread)" stroke-width="1.2" />
-              <circle cx="120" cy="98" r="3.4" fill="#f3d7a5" />
-              <circle cx="120" cy="86" r="1.6" fill="#e8bc76" fill-opacity="0.8" />
-              <path
-                d="M120 86C125 126 143 141 184 156 143 171 125 186 120 226 115 186 97 171 56 156 97 141 115 126 120 86Z"
-                fill="url(#hero-star-gold)"
-              />
-              <path
-                d="M120 86C125 126 143 141 184 156 143 171 125 186 120 226 115 186 97 171 56 156 97 141 115 126 120 86Z"
-                stroke="#fff6ee"
-                stroke-opacity="0.8"
-                stroke-width="1"
-              />
-              <path d="M120 112V200" stroke="#fff6ee" stroke-opacity="0.32" stroke-width="0.8" />
-              <path d="M78 156H162" stroke="#fff6ee" stroke-opacity="0.24" stroke-width="0.8" />
-              <path
-                d="M196 104c2.5 9 5.5 12 14.5 14.5-9 2.5-12 5.5-14.5 14.5-2.5-9-5.5-12-14.5-14.5 9-2.5 12-5.5 14.5-14.5Z"
-                fill="#ffd3e3"
-                fill-opacity="0.92"
-              />
-              <path
-                d="M54 214c2 7.3 4.4 9.7 11.7 11.7-7.3 2-9.7 4.4-11.7 11.7-2-7.3-4.4-9.7-11.7-11.7 7.3-2 9.7-4.4 11.7-11.7Z"
-                fill="#e8bc76"
-                fill-opacity="0.85"
-              />
-              <circle cx="180" cy="238" r="2" fill="#ffd3e3" />
-              <circle cx="64" cy="114" r="1.6" fill="#e8bc76" />
-              <circle cx="201" cy="180" r="1.4" fill="#fff1e6" fill-opacity="0.8" />
-              <circle cx="44" cy="182" r="1.2" fill="#ff8db9" fill-opacity="0.8" />
-            </svg>
+          <div class="hero__aside">
+            <p class="hero__lede">
+              写下一个称呼、一句想说的话，把它藏进一棵会发光、会下雪的粉色圣诞树里。生成一条只属于你们的链接，等 TA 慢慢拆开。
+            </p>
           </div>
         </section>
 
@@ -249,84 +232,86 @@
               </p>
               <h2 class="card__title" id="form-title">这棵树，为谁而亮？</h2>
               <p class="card__sub">
-                三项都可以留空，留空的部分会由默认的温柔文案替你补上。写下的字只会进入链接，不会被保存到任何地方；拿到链接的人都能看到。
+                三项都可以留空，默认的温柔文案会替你补上。写下的字只进入链接，不会被保存；拿到链接的人都能看到。
               </p>
             </header>
 
             <form class="form" id="gift-form" novalidate>
-              <div class="field">
-                <div class="field__top">
-                  <div class="field__label-wrap">
-                    <label class="field__label" for="to">送给谁</label>
-                    <span class="field__en" aria-hidden="true">To</span>
+              <div class="field-row">
+                <div class="field">
+                  <div class="field__top">
+                    <div class="field__label-wrap">
+                      <label class="field__label" for="to">送给谁</label>
+                      <span class="field__en" aria-hidden="true">To</span>
+                    </div>
+                    <span class="field__count" id="to-count"
+                      ><span data-counter-now>0</span><span class="field__slash">/</span
+                      ><span data-counter-max>20</span></span
+                    >
                   </div>
-                  <span class="field__count" id="to-count"
-                    ><span data-counter-now>0</span><span class="field__slash">/</span
-                    ><span data-counter-max>20</span></span
-                  >
-                </div>
-                <div class="field__control">
-                  <input
-                    class="input"
-                    id="to"
-                    name="to"
-                    type="text"
-                    inputmode="text"
-                    autocomplete="off"
-                    autocapitalize="off"
-                    spellcheck="false"
-                    placeholder="最特别的你"
-                    aria-describedby="to-help to-count"
-                  />
-                  <svg class="field__glyph" viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      d="M12 2c.9 6.4 3.6 9.1 10 10-6.4.9-9.1 3.6-10 10-.9-6.4-3.6-9.1-10-10 6.4-.9 9.1-3.6 10-10Z"
-                      fill="currentColor"
+                  <div class="field__control">
+                    <input
+                      class="input"
+                      id="to"
+                      name="to"
+                      type="text"
+                      inputmode="text"
+                      autocomplete="off"
+                      autocapitalize="off"
+                      spellcheck="false"
+                      placeholder="最特别的你"
+                      aria-describedby="to-help to-count"
                     />
-                  </svg>
+                    <svg class="field__glyph" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M12 2c.9 6.4 3.6 9.1 10 10-6.4.9-9.1 3.6-10 10-.9-6.4-3.6-9.1-10-10 6.4-.9 9.1-3.6 10-10Z"
+                        fill="currentColor"
+                      />
+                    </svg>
+                  </div>
+                  <p class="field__help" id="to-help">
+                    名字会出现在礼物页封面上，最多 20 个字。
+                  </p>
                 </div>
-                <p class="field__help" id="to-help">
-                  TA 的名字或昵称，会出现在礼物页的称呼里。最多 20 个字。
-                </p>
+
+                <div class="field">
+                  <div class="field__top">
+                    <div class="field__label-wrap">
+                      <label class="field__label" for="from">署名</label>
+                      <span class="field__en" aria-hidden="true">From</span>
+                    </div>
+                    <span class="field__count" id="from-count"
+                      ><span data-counter-now>0</span><span class="field__slash">/</span
+                      ><span data-counter-max>20</span></span
+                    >
+                  </div>
+                  <div class="field__control">
+                    <input
+                      class="input"
+                      id="from"
+                      name="from"
+                      type="text"
+                      inputmode="text"
+                      autocomplete="off"
+                      autocapitalize="off"
+                      spellcheck="false"
+                      placeholder="一个想给你惊喜的人"
+                      aria-describedby="from-help from-count"
+                    />
+                    <svg class="field__glyph" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M12 2c.9 6.4 3.6 9.1 10 10-6.4.9-9.1 3.6-10 10-.9-6.4-3.6-9.1-10-10 6.4-.9 9.1-3.6 10-10Z"
+                        fill="currentColor"
+                      />
+                    </svg>
+                  </div>
+                  <p class="field__help" id="from-help">
+                    名字会写在便笺与信的落款处，最多 20 个字。
+                  </p>
+                </div>
               </div>
 
-              <div class="field">
-                <div class="field__top">
-                  <div class="field__label-wrap">
-                    <label class="field__label" for="from">署名</label>
-                    <span class="field__en" aria-hidden="true">From</span>
-                  </div>
-                  <span class="field__count" id="from-count"
-                    ><span data-counter-now>0</span><span class="field__slash">/</span
-                    ><span data-counter-max>20</span></span
-                  >
-                </div>
-                <div class="field__control">
-                  <input
-                    class="input"
-                    id="from"
-                    name="from"
-                    type="text"
-                    inputmode="text"
-                    autocomplete="off"
-                    autocapitalize="off"
-                    spellcheck="false"
-                    placeholder="一个想给你惊喜的人"
-                    aria-describedby="from-help from-count"
-                  />
-                  <svg class="field__glyph" viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      d="M12 2c.9 6.4 3.6 9.1 10 10-6.4.9-9.1 3.6-10 10-.9-6.4-3.6-9.1-10-10 6.4-.9 9.1-3.6 10-10Z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                </div>
-                <p class="field__help" id="from-help">
-                  你的名字，会写在信的落款处。最多 20 个字。
-                </p>
-              </div>
-
-              <div class="field">
+              <div class="field field--msg">
                 <div class="field__top">
                   <div class="field__label-wrap">
                     <label class="field__label" for="msg">想说的话</label>
@@ -342,7 +327,7 @@
                     class="input input--area"
                     id="msg"
                     name="msg"
-                    rows="5"
+                    rows="4"
                     placeholder="圣诞快乐。愿这个冬天，所有温柔都朝你而来。"
                     aria-describedby="msg-help msg-count"
                   ></textarea>
@@ -354,7 +339,7 @@
                   </svg>
                 </div>
                 <p class="field__help" id="msg-help">
-                  可以换行，也可以分段；最多 200 个字。留空会使用默认的圣诞祝福。
+                  可换行分段，最多 200 个字。拆开礼物后，这段话会先以一张便笺出现；集齐七颗许愿球，还会解锁一封更长的信。
                 </p>
               </div>
 
@@ -394,7 +379,7 @@
                     <span class="kicker__zh">分享礼物</span>
                     <span class="kicker__en">Send it with love</span>
                   </p>
-                  <h3 class="result__title" id="result-title">链接已经准备好了</h3>
+                  <h3 class="result__title" id="result-title">链接已经准备好了<span class="result__fresh" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2c.9 6.4 3.6 9.1 10 10-6.4.9-9.1 3.6-10 10-.9-6.4-3.6-9.1-10-10 6.4-.9 9.1-3.6 10-10Z" fill="currentColor" /></svg>刚刚生成</span></h3>
                   <p class="result__sub">
                     TA 打开链接，就会看到一棵只属于你们的树。可以先打开预览确认效果。
                   </p>
@@ -472,69 +457,415 @@
                 <span class="preview__zh">实时预览</span>
                 <span class="preview__en">Live preview</span>
               </p>
+              <span class="preview__meta">封面 · 第一张便笺</span>
               <h2 class="sr-only" id="preview-title">礼物预览</h2>
             </div>
 
-            <article class="paper" id="preview-card">
-              <div class="paper__seal" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M12 2.6c.8 6 3.4 8.6 9.4 9.4-6 .8-8.6 3.4-9.4 9.4-.8-6-3.4-8.6-9.4-9.4 6-.8 8.6-3.4 9.4-9.4Z"
-                    fill="currentColor"
-                  />
+            <div class="preview__stack">
+              <article class="cover-card" id="preview-cover" aria-labelledby="preview-cover-title">
+                <svg class="cover-card__tree" viewBox="0 0 540 320" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true">
+                  <defs>
+              <filter id="cover-blur-xl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="26"/></filter>
+              <filter id="cover-blur-lg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+              <filter id="cover-blur-md" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+              <filter id="cover-blur-sm" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.5"/></filter>
+            </defs>
+              <ellipse cx="270" cy="178" rx="188" ry="138" fill="#a83c60" fill-opacity="0.11" filter="url(#cover-blur-xl)"/>
+              <ellipse cx="270" cy="300" rx="172" ry="40" fill="#4a122c" fill-opacity="0.55" filter="url(#cover-blur-lg)"/>
+              <ellipse cx="270" cy="294" rx="128" ry="22" fill="#e8bc76" fill-opacity="0.12" filter="url(#cover-blur-lg)"/>
+              <ellipse cx="270" cy="300" rx="108" ry="12" fill="#fff4ec" fill-opacity="0.15" filter="url(#cover-blur-md)"/>
+              <g stroke="#371426" fill="none" stroke-linecap="round" opacity="0.42">
+              <path d="M270 300 C 266 262, 272 238, 268 208 C 265 184, 270 162, 270 132" stroke-width="6.5"/>
+              <path d="M268 258 C 238 250, 214 240, 190 224" stroke-width="2.9"/>
+              <path d="M270 244 C 300 238, 324 226, 346 210" stroke-width="2.7"/>
+              <path d="M268 218 C 236 208, 214 192, 198 176" stroke-width="2.3"/>
+              <path d="M270 204 C 300 196, 324 184, 342 166" stroke-width="2.1"/>
+              <path d="M269 178 C 242 168, 226 152, 216 136" stroke-width="1.8"/>
+              <path d="M270 166 C 294 158, 312 146, 324 132" stroke-width="1.6"/>
+              <path d="M270 142 C 258 132, 252 122, 250 108" stroke-width="1.3"/>
+              <path d="M270 138 C 282 130, 288 120, 290 108" stroke-width="1.3"/>
+              </g>
+              <g filter="url(#cover-blur-md)" opacity="0.42">
+              <circle cx="243.7" cy="133.9" r="7.6" fill="#ff8db9" fill-opacity="0.37"/>
+              <circle cx="172.7" cy="285.6" r="11.4" fill="#ff9dc2" fill-opacity="0.19"/>
+              <circle cx="335.3" cy="260.1" r="2.9" fill="#fff1e6" fill-opacity="0.40"/>
+              <circle cx="349.4" cy="213.7" r="7.0" fill="#fff1e6" fill-opacity="0.40"/>
+              <circle cx="315.5" cy="262.8" r="8.1" fill="#ffd3e3" fill-opacity="0.43"/>
+              <circle cx="318.5" cy="231.9" r="6.3" fill="#ffe9f2" fill-opacity="0.23"/>
+              <circle cx="290.9" cy="145.1" r="5.5" fill="#f3c98d" fill-opacity="0.42"/>
+              <circle cx="262.2" cy="125.6" r="2.7" fill="#ffb7d1" fill-opacity="0.27"/>
+              <circle cx="274.9" cy="191.0" r="2.8" fill="#ffb7d1" fill-opacity="0.34"/>
+              <circle cx="308.2" cy="194.9" r="8.6" fill="#ffd3e3" fill-opacity="0.17"/>
+              <circle cx="190.9" cy="268.7" r="2.7" fill="#ffb7d1" fill-opacity="0.40"/>
+              <circle cx="161.2" cy="212.8" r="7.1" fill="#fff1e6" fill-opacity="0.23"/>
+              <circle cx="222.2" cy="240.9" r="3.3" fill="#ffb7d1" fill-opacity="0.36"/>
+              <circle cx="262.2" cy="125.6" r="2.7" fill="#ffb7d1" fill-opacity="0.27"/>
+              <circle cx="266.8" cy="246.5" r="4.3" fill="#ffb7d1" fill-opacity="0.38"/>
+              <circle cx="256.8" cy="222.3" r="2.9" fill="#ffd3e3" fill-opacity="0.19"/>
+              <circle cx="253.1" cy="166.9" r="6.3" fill="#ff8db9" fill-opacity="0.35"/>
+              <circle cx="278.2" cy="212.6" r="6.4" fill="#ffb7d1" fill-opacity="0.26"/>
+              <circle cx="213.4" cy="213.1" r="3.0" fill="#ffb7d1" fill-opacity="0.30"/>
+              <circle cx="225.4" cy="261.2" r="4.8" fill="#ff8db9" fill-opacity="0.29"/>
+              <circle cx="254.9" cy="230.4" r="5.6" fill="#ff8db9" fill-opacity="0.37"/>
+              <circle cx="262.2" cy="125.6" r="2.7" fill="#ffb7d1" fill-opacity="0.27"/>
+              </g>
+              <g>
+              <circle cx="270.5" cy="78.1" r="1.19" fill="#ffb7d1" fill-opacity="0.65"/>
+              <circle cx="268.1" cy="77.3" r="2.07" fill="#fff1e6" fill-opacity="0.68"/>
+              <circle cx="273.2" cy="81.1" r="1.43" fill="#ffd3e3" fill-opacity="0.61"/>
+              <circle cx="265.5" cy="79.6" r="1.84" fill="#fff1e6" fill-opacity="0.46"/>
+              <circle cx="273.7" cy="86.2" r="1.77" fill="#ffd3e3" fill-opacity="0.55"/>
+              <circle cx="272.3" cy="90.4" r="2.34" fill="#ffb7d1" fill-opacity="0.34"/>
+              <circle cx="269.6" cy="96.7" r="1.33" fill="#f3c98d" fill-opacity="0.49"/>
+              <circle cx="269.0" cy="99.1" r="1.68" fill="#ffd3e3" fill-opacity="0.45"/>
+              <circle cx="280.6" cy="102.5" r="2.71" fill="#ffb7d1" fill-opacity="0.56"/>
+              <circle cx="255.9" cy="109.0" r="1.30" fill="#ff8db9" fill-opacity="0.50"/>
+              <circle cx="252.8" cy="97.6" r="1.90" fill="#ffb7d1" fill-opacity="0.63"/>
+              <circle cx="266.2" cy="110.6" r="1.57" fill="#ff9dc2" fill-opacity="0.50"/>
+              <circle cx="259.3" cy="108.8" r="2.57" fill="#fff1e6" fill-opacity="0.60"/>
+              <circle cx="271.3" cy="110.5" r="2.43" fill="#ffe9f2" fill-opacity="0.51"/>
+              <circle cx="294.9" cy="128.9" r="2.70" fill="#ffb7d1" fill-opacity="0.74"/>
+              <circle cx="260.0" cy="126.3" r="2.00" fill="#ff9dc2" fill-opacity="0.54"/>
+              <circle cx="285.1" cy="131.1" r="1.23" fill="#ff8db9" fill-opacity="0.65"/>
+              <circle cx="262.2" cy="119.9" r="1.92" fill="#ff8db9" fill-opacity="0.34"/>
+              <circle cx="262.2" cy="125.6" r="1.03" fill="#ffb7d1" fill-opacity="0.50"/>
+              <circle cx="298.2" cy="120.7" r="2.63" fill="#ff9dc2" fill-opacity="0.31"/>
+              <circle cx="265.2" cy="127.8" r="1.36" fill="#ff8db9" fill-opacity="0.79"/>
+              <circle cx="261.6" cy="127.6" r="2.02" fill="#ffd3e3" fill-opacity="0.45"/>
+              <circle cx="247.0" cy="120.8" r="1.68" fill="#ffb7d1" fill-opacity="0.54"/>
+              <circle cx="270.5" cy="134.7" r="1.38" fill="#ff9dc2" fill-opacity="0.78"/>
+              <circle cx="258.7" cy="140.8" r="1.66" fill="#ffd3e3" fill-opacity="0.80"/>
+              <circle cx="228.9" cy="147.8" r="2.38" fill="#ff8db9" fill-opacity="0.33"/>
+              <circle cx="269.7" cy="143.0" r="1.25" fill="#fff1e6" fill-opacity="0.41"/>
+              <circle cx="243.7" cy="133.9" r="2.91" fill="#ff8db9" fill-opacity="0.68"/>
+              <circle cx="293.9" cy="150.8" r="2.68" fill="#fff1e6" fill-opacity="0.63"/>
+              <circle cx="242.3" cy="142.6" r="1.28" fill="#ff9dc2" fill-opacity="0.48"/>
+              <circle cx="290.9" cy="145.1" r="2.13" fill="#f3c98d" fill-opacity="0.76"/>
+              <circle cx="283.6" cy="149.7" r="1.50" fill="#ffd3e3" fill-opacity="0.78"/>
+              <circle cx="274.9" cy="146.6" r="2.13" fill="#ffd3e3" fill-opacity="0.41"/>
+              <circle cx="230.9" cy="135.8" r="1.51" fill="#ffe9f2" fill-opacity="0.56"/>
+              <circle cx="231.9" cy="157.3" r="1.64" fill="#ff8db9" fill-opacity="0.76"/>
+              <circle cx="259.4" cy="168.4" r="1.74" fill="#ffb7d1" fill-opacity="0.67"/>
+              <circle cx="307.6" cy="155.2" r="1.63" fill="#ffd3e3" fill-opacity="0.40"/>
+              <circle cx="256.8" cy="168.4" r="2.24" fill="#ffe9f2" fill-opacity="0.33"/>
+              <circle cx="253.1" cy="166.9" r="2.41" fill="#ff8db9" fill-opacity="0.64"/>
+              <circle cx="298.6" cy="170.9" r="1.03" fill="#ff9dc2" fill-opacity="0.61"/>
+              <circle cx="308.0" cy="171.8" r="1.83" fill="#ffd3e3" fill-opacity="0.80"/>
+              <circle cx="322.5" cy="165.9" r="2.61" fill="#ffb7d1" fill-opacity="0.36"/>
+              <circle cx="253.3" cy="153.7" r="2.42" fill="#ffe9f2" fill-opacity="0.31"/>
+              <circle cx="282.0" cy="156.1" r="3.37" fill="#fff1e6" fill-opacity="0.39"/>
+              <circle cx="271.9" cy="165.1" r="2.93" fill="#ffd3e3" fill-opacity="0.46"/>
+              <circle cx="243.6" cy="170.4" r="1.07" fill="#ffb7d1" fill-opacity="0.80"/>
+              <circle cx="272.9" cy="188.9" r="2.74" fill="#fff1e6" fill-opacity="0.59"/>
+              <circle cx="316.1" cy="173.7" r="1.86" fill="#ff9dc2" fill-opacity="0.42"/>
+              <circle cx="220.8" cy="175.0" r="1.25" fill="#ffd3e3" fill-opacity="0.75"/>
+              <circle cx="299.5" cy="188.7" r="3.45" fill="#ffd3e3" fill-opacity="0.43"/>
+              <circle cx="260.9" cy="184.7" r="2.80" fill="#ffb7d1" fill-opacity="0.73"/>
+              <circle cx="244.5" cy="177.5" r="1.47" fill="#ffb7d1" fill-opacity="0.75"/>
+              <circle cx="274.9" cy="191.0" r="1.08" fill="#ffb7d1" fill-opacity="0.62"/>
+              <circle cx="219.1" cy="180.4" r="2.62" fill="#f3c98d" fill-opacity="0.74"/>
+              <circle cx="297.5" cy="172.8" r="2.11" fill="#fff1e6" fill-opacity="0.62"/>
+              <circle cx="221.5" cy="192.2" r="3.41" fill="#ffb7d1" fill-opacity="0.37"/>
+              <circle cx="283.9" cy="175.9" r="3.18" fill="#ffd3e3" fill-opacity="0.59"/>
+              <circle cx="270.2" cy="178.5" r="2.07" fill="#ffb7d1" fill-opacity="0.65"/>
+              <circle cx="238.2" cy="172.5" r="3.41" fill="#ffe9f2" fill-opacity="0.32"/>
+              <circle cx="236.3" cy="176.5" r="2.36" fill="#ffd3e3" fill-opacity="0.64"/>
+              <circle cx="317.6" cy="197.2" r="2.24" fill="#ff8db9" fill-opacity="0.70"/>
+              <circle cx="227.8" cy="202.3" r="3.13" fill="#f3c98d" fill-opacity="0.56"/>
+              <circle cx="296.7" cy="204.9" r="1.95" fill="#ffd3e3" fill-opacity="0.61"/>
+              <circle cx="284.2" cy="201.5" r="1.06" fill="#ff8db9" fill-opacity="0.35"/>
+              <circle cx="314.1" cy="203.5" r="1.06" fill="#ff9dc2" fill-opacity="0.39"/>
+              <circle cx="273.0" cy="206.5" r="2.64" fill="#ff8db9" fill-opacity="0.75"/>
+              <circle cx="226.4" cy="202.7" r="2.72" fill="#ffd3e3" fill-opacity="0.61"/>
+              <circle cx="310.8" cy="212.0" r="2.68" fill="#ffd3e3" fill-opacity="0.80"/>
+              <circle cx="278.2" cy="212.6" r="2.45" fill="#ffb7d1" fill-opacity="0.47"/>
+              <circle cx="261.9" cy="197.2" r="3.42" fill="#ffb7d1" fill-opacity="0.61"/>
+              <circle cx="201.5" cy="197.6" r="1.35" fill="#ffb7d1" fill-opacity="0.52"/>
+              <circle cx="275.1" cy="210.0" r="1.08" fill="#f3c98d" fill-opacity="0.45"/>
+              <circle cx="252.6" cy="202.4" r="1.31" fill="#ffe9f2" fill-opacity="0.34"/>
+              <circle cx="293.2" cy="196.5" r="2.00" fill="#ff9dc2" fill-opacity="0.60"/>
+              <circle cx="308.2" cy="194.9" r="3.32" fill="#ffd3e3" fill-opacity="0.30"/>
+              <circle cx="296.8" cy="205.0" r="2.33" fill="#ffe9f2" fill-opacity="0.54"/>
+              <circle cx="228.3" cy="214.2" r="1.25" fill="#ff8db9" fill-opacity="0.39"/>
+              <circle cx="246.5" cy="212.4" r="1.10" fill="#ff9dc2" fill-opacity="0.35"/>
+              <circle cx="288.2" cy="225.7" r="3.16" fill="#ffd3e3" fill-opacity="0.53"/>
+              <circle cx="254.9" cy="230.4" r="2.17" fill="#ff8db9" fill-opacity="0.67"/>
+              <circle cx="274.1" cy="212.2" r="2.79" fill="#f3c98d" fill-opacity="0.44"/>
+              <circle cx="324.8" cy="216.4" r="2.19" fill="#ffe9f2" fill-opacity="0.47"/>
+              <circle cx="308.9" cy="223.2" r="1.98" fill="#ffd3e3" fill-opacity="0.44"/>
+              <circle cx="290.5" cy="224.3" r="3.74" fill="#ffd3e3" fill-opacity="0.45"/>
+              <circle cx="256.8" cy="222.3" r="1.10" fill="#ffd3e3" fill-opacity="0.34"/>
+              <circle cx="318.5" cy="231.9" r="2.43" fill="#ffe9f2" fill-opacity="0.42"/>
+              <circle cx="213.0" cy="217.3" r="1.54" fill="#ff9dc2" fill-opacity="0.65"/>
+              <circle cx="308.9" cy="218.2" r="3.61" fill="#ff9dc2" fill-opacity="0.54"/>
+              <circle cx="213.4" cy="213.1" r="1.16" fill="#ffb7d1" fill-opacity="0.54"/>
+              <circle cx="231.5" cy="215.1" r="2.18" fill="#ff8db9" fill-opacity="0.46"/>
+              <circle cx="275.2" cy="214.2" r="2.57" fill="#f3c98d" fill-opacity="0.31"/>
+              <circle cx="254.3" cy="222.1" r="1.13" fill="#ff9dc2" fill-opacity="0.51"/>
+              <circle cx="318.7" cy="222.8" r="2.66" fill="#ffe9f2" fill-opacity="0.42"/>
+              <circle cx="224.5" cy="235.6" r="2.34" fill="#ffe9f2" fill-opacity="0.56"/>
+              <circle cx="322.5" cy="235.1" r="1.52" fill="#ffd3e3" fill-opacity="0.43"/>
+              <circle cx="321.1" cy="228.4" r="2.04" fill="#ffd3e3" fill-opacity="0.63"/>
+              <circle cx="356.2" cy="242.7" r="3.52" fill="#ffb7d1" fill-opacity="0.44"/>
+              <circle cx="308.3" cy="233.9" r="1.17" fill="#f3c98d" fill-opacity="0.72"/>
+              <circle cx="265.2" cy="241.0" r="1.57" fill="#ff9dc2" fill-opacity="0.50"/>
+              <circle cx="321.9" cy="244.3" r="3.14" fill="#ffb7d1" fill-opacity="0.31"/>
+              <circle cx="305.0" cy="241.8" r="3.22" fill="#ffb7d1" fill-opacity="0.73"/>
+              <circle cx="285.5" cy="242.8" r="3.18" fill="#ffb7d1" fill-opacity="0.67"/>
+              <circle cx="223.1" cy="228.2" r="3.71" fill="#ffd3e3" fill-opacity="0.58"/>
+              <circle cx="272.9" cy="242.7" r="1.47" fill="#ffd3e3" fill-opacity="0.42"/>
+              <circle cx="240.5" cy="248.2" r="1.97" fill="#ff9dc2" fill-opacity="0.54"/>
+              <circle cx="239.2" cy="243.1" r="2.14" fill="#ffd3e3" fill-opacity="0.57"/>
+              <circle cx="266.8" cy="246.5" r="1.66" fill="#ffb7d1" fill-opacity="0.69"/>
+              <circle cx="269.0" cy="246.6" r="1.05" fill="#ff9dc2" fill-opacity="0.79"/>
+              <circle cx="331.0" cy="249.1" r="3.34" fill="#ffb7d1" fill-opacity="0.74"/>
+              <circle cx="307.1" cy="236.0" r="2.89" fill="#ff9dc2" fill-opacity="0.32"/>
+              <circle cx="222.2" cy="240.9" r="1.27" fill="#ffb7d1" fill-opacity="0.66"/>
+              <circle cx="204.3" cy="232.8" r="2.69" fill="#fff1e6" fill-opacity="0.61"/>
+              <circle cx="188.5" cy="251.1" r="2.57" fill="#ffd3e3" fill-opacity="0.45"/>
+              <circle cx="278.1" cy="269.0" r="2.83" fill="#ff9dc2" fill-opacity="0.65"/>
+              <circle cx="313.3" cy="252.7" r="1.11" fill="#ffe9f2" fill-opacity="0.42"/>
+              <circle cx="206.0" cy="265.5" r="1.79" fill="#ff8db9" fill-opacity="0.72"/>
+              <circle cx="335.3" cy="260.1" r="1.12" fill="#fff1e6" fill-opacity="0.73"/>
+              <circle cx="227.1" cy="250.3" r="3.23" fill="#f3c98d" fill-opacity="0.40"/>
+              <circle cx="225.4" cy="261.2" r="1.84" fill="#ff8db9" fill-opacity="0.53"/>
+              <circle cx="232.1" cy="269.7" r="3.60" fill="#ffd3e3" fill-opacity="0.51"/>
+              <circle cx="241.7" cy="268.0" r="1.93" fill="#ffe9f2" fill-opacity="0.40"/>
+              <circle cx="315.5" cy="262.8" r="3.10" fill="#ffd3e3" fill-opacity="0.79"/>
+              <circle cx="278.6" cy="250.3" r="1.47" fill="#ffd3e3" fill-opacity="0.77"/>
+              <circle cx="302.0" cy="261.5" r="4.01" fill="#ffe9f2" fill-opacity="0.71"/>
+              <circle cx="317.9" cy="256.2" r="3.31" fill="#ffe9f2" fill-opacity="0.48"/>
+              <circle cx="229.7" cy="254.8" r="2.62" fill="#ffd3e3" fill-opacity="0.42"/>
+              <circle cx="363.4" cy="258.7" r="2.23" fill="#ff9dc2" fill-opacity="0.47"/>
+              <circle cx="235.6" cy="266.6" r="1.78" fill="#ffe9f2" fill-opacity="0.75"/>
+              <circle cx="277.9" cy="258.0" r="3.54" fill="#ff8db9" fill-opacity="0.71"/>
+              <circle cx="233.5" cy="269.1" r="2.55" fill="#ffe9f2" fill-opacity="0.58"/>
+              <circle cx="190.9" cy="268.7" r="1.03" fill="#ffb7d1" fill-opacity="0.72"/>
+              <circle cx="259.7" cy="255.3" r="2.42" fill="#ffe9f2" fill-opacity="0.63"/>
+              <circle cx="214.5" cy="271.2" r="3.85" fill="#ff9dc2" fill-opacity="0.77"/>
+              <circle cx="246.7" cy="278.1" r="3.67" fill="#fff1e6" fill-opacity="0.62"/>
+              <circle cx="283.4" cy="273.4" r="3.34" fill="#f3c98d" fill-opacity="0.50"/>
+              <circle cx="209.0" cy="271.8" r="1.81" fill="#ffd3e3" fill-opacity="0.49"/>
+              <circle cx="342.0" cy="268.1" r="1.01" fill="#ffe9f2" fill-opacity="0.55"/>
+              <circle cx="218.3" cy="284.9" r="2.14" fill="#fff1e6" fill-opacity="0.51"/>
+              <circle cx="371.0" cy="268.6" r="1.81" fill="#ffe9f2" fill-opacity="0.52"/>
+              <circle cx="246.7" cy="271.6" r="2.57" fill="#ffd3e3" fill-opacity="0.78"/>
+              <circle cx="331.7" cy="291.6" r="1.90" fill="#ffe9f2" fill-opacity="0.42"/>
+              <circle cx="238.0" cy="286.5" r="1.06" fill="#ff9dc2" fill-opacity="0.59"/>
+              <circle cx="313.7" cy="286.8" r="2.72" fill="#fff1e6" fill-opacity="0.61"/>
+              <circle cx="201.8" cy="291.0" r="2.19" fill="#fff1e6" fill-opacity="0.39"/>
+              <circle cx="208.6" cy="293.3" r="2.42" fill="#f3c98d" fill-opacity="0.73"/>
+              <circle cx="229.8" cy="292.1" r="4.01" fill="#ffb7d1" fill-opacity="0.40"/>
+              <circle cx="317.7" cy="272.4" r="3.64" fill="#ff8db9" fill-opacity="0.31"/>
+              <circle cx="275.5" cy="293.5" r="3.14" fill="#f3c98d" fill-opacity="0.75"/>
+              <circle cx="253.0" cy="277.0" r="3.77" fill="#ffd3e3" fill-opacity="0.65"/>
+              <circle cx="172.7" cy="285.6" r="4.37" fill="#ff9dc2" fill-opacity="0.35"/>
+              <circle cx="287.4" cy="287.3" r="3.53" fill="#ffd3e3" fill-opacity="0.64"/>
+              <circle cx="289.5" cy="287.3" r="3.96" fill="#ff8db9" fill-opacity="0.54"/>
+              <circle cx="318.4" cy="292.4" r="2.39" fill="#ffe9f2" fill-opacity="0.34"/>
+              <circle cx="324.3" cy="270.8" r="3.33" fill="#ffd3e3" fill-opacity="0.59"/>
+              <circle cx="164.2" cy="265.2" r="2.28" fill="#fff1e6" fill-opacity="0.70"/>
+              <circle cx="128.7" cy="246.4" r="1.21" fill="#fff1e6" fill-opacity="0.59"/>
+              <circle cx="147.1" cy="249.2" r="1.57" fill="#ffd3e3" fill-opacity="0.64"/>
+              <circle cx="153.2" cy="244.2" r="1.92" fill="#ff9dc2" fill-opacity="0.37"/>
+              <circle cx="156.6" cy="259.1" r="1.28" fill="#ffb7d1" fill-opacity="0.60"/>
+              <circle cx="372.8" cy="278.4" r="2.98" fill="#ffe9f2" fill-opacity="0.47"/>
+              <circle cx="389.4" cy="273.6" r="1.95" fill="#ffd3e3" fill-opacity="0.40"/>
+              <circle cx="391.1" cy="278.3" r="2.06" fill="#ffb7d1" fill-opacity="0.73"/>
+              <circle cx="396.2" cy="276.5" r="2.46" fill="#ff9dc2" fill-opacity="0.81"/>
+              <circle cx="366.6" cy="269.3" r="1.34" fill="#ffb7d1" fill-opacity="0.38"/>
+              <circle cx="188.5" cy="214.3" r="1.77" fill="#fff1e6" fill-opacity="0.45"/>
+              <circle cx="182.3" cy="227.8" r="3.08" fill="#fff1e6" fill-opacity="0.52"/>
+              <circle cx="168.1" cy="228.3" r="2.32" fill="#ffb7d1" fill-opacity="0.49"/>
+              <circle cx="161.2" cy="212.8" r="2.74" fill="#fff1e6" fill-opacity="0.43"/>
+              <circle cx="354.7" cy="221.3" r="2.05" fill="#ff9dc2" fill-opacity="0.78"/>
+              <circle cx="370.1" cy="215.0" r="2.28" fill="#ffd3e3" fill-opacity="0.40"/>
+              <circle cx="349.4" cy="213.7" r="2.71" fill="#fff1e6" fill-opacity="0.73"/>
+              <circle cx="372.0" cy="224.4" r="2.37" fill="#fff1e6" fill-opacity="0.60"/>
+              <circle cx="207.7" cy="176.2" r="2.99" fill="#ffd3e3" fill-opacity="0.59"/>
+              <circle cx="199.2" cy="193.7" r="2.24" fill="#ffb7d1" fill-opacity="0.55"/>
+              <circle cx="188.2" cy="174.3" r="1.57" fill="#ffb7d1" fill-opacity="0.81"/>
+              <circle cx="340.0" cy="193.1" r="1.50" fill="#ffe9f2" fill-opacity="0.48"/>
+              <circle cx="351.5" cy="180.3" r="2.93" fill="#ff9dc2" fill-opacity="0.41"/>
+              <circle cx="342.3" cy="188.8" r="2.55" fill="#ffd3e3" fill-opacity="0.80"/>
+              </g>
+              <g>
+              <ellipse cx="202.9" cy="146.7" rx="2.3" ry="1.3" fill="#ffb7d1" fill-opacity="0.45" transform="rotate(153 202.9 146.7)"/>
+              <ellipse cx="443.4" cy="246.6" rx="3.0" ry="1.6" fill="#ffb7d1" fill-opacity="0.59" transform="rotate(128 443.4 246.6)"/>
+              <ellipse cx="282.6" cy="293.3" rx="2.5" ry="1.4" fill="#ffd3e3" fill-opacity="0.59" transform="rotate(166 282.6 293.3)"/>
+              <ellipse cx="208.7" cy="165.4" rx="2.1" ry="1.1" fill="#ffd3e3" fill-opacity="0.35" transform="rotate(87 208.7 165.4)"/>
+              <ellipse cx="392.9" cy="227.3" rx="1.7" ry="1.0" fill="#ffd3e3" fill-opacity="0.47" transform="rotate(4 392.9 227.3)"/>
+              <ellipse cx="105.9" cy="248.2" rx="2.5" ry="1.4" fill="#ffb7d1" fill-opacity="0.42" transform="rotate(49 105.9 248.2)"/>
+              <ellipse cx="131.4" cy="234.2" rx="3.0" ry="1.6" fill="#ffb7d1" fill-opacity="0.52" transform="rotate(114 131.4 234.2)"/>
+              <ellipse cx="205.1" cy="252.3" rx="1.6" ry="0.9" fill="#ffd3e3" fill-opacity="0.35" transform="rotate(162 205.1 252.3)"/>
+              <ellipse cx="429.3" cy="288.1" rx="3.2" ry="1.7" fill="#ffb7d1" fill-opacity="0.26" transform="rotate(59 429.3 288.1)"/>
+              <ellipse cx="173.1" cy="244.2" rx="1.6" ry="0.9" fill="#ffb7d1" fill-opacity="0.31" transform="rotate(176 173.1 244.2)"/>
+              <ellipse cx="403.9" cy="224.3" rx="3.1" ry="1.7" fill="#ffb7d1" fill-opacity="0.49" transform="rotate(11 403.9 224.3)"/>
+              <ellipse cx="440.1" cy="154.2" rx="2.0" ry="1.1" fill="#ffd3e3" fill-opacity="0.51" transform="rotate(119 440.1 154.2)"/>
+              </g>
+              <defs>
+              <linearGradient id="cover-ribbon" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffd3e3" stop-opacity="0"/>
+                <stop offset="0.32" stop-color="#ffc8d8" stop-opacity="0.66"/>
+                <stop offset="0.64" stop-color="#f6d39a" stop-opacity="0.5"/>
+                <stop offset="1" stop-color="#ef7fa2" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g fill="none" stroke-linecap="round">
+              <path d="M150 282 C 76 236, 122 168, 236 170 C 356 172, 442 208, 404 254 C 372 294, 246 302, 186 262 C 140 232, 158 184, 220 168" stroke="url(#cover-ribbon)" stroke-width="13" opacity="0.46" filter="url(#cover-blur-md)"/>
+              <path d="M150 282 C 76 236, 122 168, 236 170 C 356 172, 442 208, 404 254 C 372 294, 246 302, 186 262 C 140 232, 158 184, 220 168" stroke="#fff1f7" stroke-width="1" opacity="0.55"/>
+              <path d="M364 292 C 432 258, 414 202, 322 188 C 232 174, 132 198, 112 244 C 96 280, 166 306, 250 294" stroke="url(#cover-ribbon)" stroke-width="9" opacity="0.36" filter="url(#cover-blur-md)"/>
+              <path d="M364 292 C 432 258, 414 202, 322 188 C 232 174, 132 198, 112 244 C 96 280, 166 306, 250 294" stroke="#fff6ee" stroke-width="0.85" opacity="0.45"/>
+            </g>
+              <g opacity="0.86">
+              <circle cx="270" cy="42" r="20" fill="#ffd9a8" fill-opacity="0.18" filter="url(#cover-blur-md)"/>
+              <path d="M270 28 C 271.5 35.5, 276.3 40.3, 285 42 C 276.3 43.7, 271.5 48.5, 270 56 C 268.5 48.5, 263.7 43.7, 255 42 C 263.7 40.3, 268.5 35.5, 270 28 Z" fill="#f6d9a8" stroke="#fff6ee" stroke-width="0.55" stroke-opacity="0.75"/>
+              <circle cx="270" cy="42" r="2" fill="#fff6ee"/>
+            </g>
+              <g>
+              <circle cx="205" cy="257" r="7" fill="#ffd9a8" fill-opacity="0.22" filter="url(#cover-blur-sm)"/><circle cx="205" cy="257" r="1.35" fill="#ffe4b8" fill-opacity="0.88"/>
+              <circle cx="330" cy="251" r="7" fill="#ffd9a8" fill-opacity="0.22" filter="url(#cover-blur-sm)"/><circle cx="330" cy="251" r="1.35" fill="#ffe4b8" fill-opacity="0.88"/>
+              <circle cx="244" cy="210" r="7" fill="#ffd9a8" fill-opacity="0.22" filter="url(#cover-blur-sm)"/><circle cx="244" cy="210" r="1.35" fill="#ffe4b8" fill-opacity="0.88"/>
+              <circle cx="300" cy="192" r="7" fill="#ffd9a8" fill-opacity="0.22" filter="url(#cover-blur-sm)"/><circle cx="300" cy="192" r="1.35" fill="#ffe4b8" fill-opacity="0.88"/>
+              <circle cx="228" cy="158" r="7" fill="#ffd9a8" fill-opacity="0.22" filter="url(#cover-blur-sm)"/><circle cx="228" cy="158" r="1.35" fill="#ffe4b8" fill-opacity="0.88"/>
+              <circle cx="305" cy="156" r="7" fill="#ffd9a8" fill-opacity="0.22" filter="url(#cover-blur-sm)"/><circle cx="305" cy="156" r="1.35" fill="#ffe4b8" fill-opacity="0.88"/>
+              </g>
+              <g>
+              <circle cx="276.1" cy="138.6" r="0.96" fill="#fff6ee" fill-opacity="0.66"/>
+              <circle cx="332.3" cy="62.7" r="0.59" fill="#fff6ee" fill-opacity="0.71"/>
+              <circle cx="445.6" cy="124.0" r="0.68" fill="#ffd3e3" fill-opacity="0.65"/>
+              <circle cx="224.6" cy="132.1" r="0.59" fill="#ffd3e3" fill-opacity="0.44"/>
+              <circle cx="349.2" cy="257.6" r="0.75" fill="#fff6ee" fill-opacity="0.74"/>
+              <circle cx="119.0" cy="161.7" r="0.57" fill="#ffd3e3" fill-opacity="0.61"/>
+              <circle cx="446.1" cy="49.3" r="1.01" fill="#ffd3e3" fill-opacity="0.58"/>
+              <circle cx="216.1" cy="200.0" r="1.31" fill="#ffd3e3" fill-opacity="0.45"/>
+              <circle cx="378.9" cy="28.4" r="0.81" fill="#fff6ee" fill-opacity="0.69"/>
+              <circle cx="414.8" cy="191.9" r="0.76" fill="#fff6ee" fill-opacity="0.90"/>
+              <circle cx="56.3" cy="168.7" r="0.79" fill="#f6d39a" fill-opacity="0.43"/>
+              <circle cx="456.1" cy="136.6" r="0.52" fill="#fff6ee" fill-opacity="0.82"/>
+              <circle cx="140.4" cy="55.2" r="0.95" fill="#fff6ee" fill-opacity="0.82"/>
+              <circle cx="472.3" cy="75.4" r="0.67" fill="#f6d39a" fill-opacity="0.85"/>
+              <circle cx="297.6" cy="124.8" r="0.63" fill="#ffd3e3" fill-opacity="0.68"/>
+              <circle cx="420.8" cy="102.9" r="1.30" fill="#ffd3e3" fill-opacity="0.67"/>
+              <circle cx="367.5" cy="112.1" r="1.29" fill="#fff6ee" fill-opacity="0.64"/>
+              <circle cx="371.2" cy="43.0" r="0.83" fill="#fff6ee" fill-opacity="0.63"/>
+              <circle cx="394.2" cy="291.3" r="1.10" fill="#fff6ee" fill-opacity="0.77"/>
+              <circle cx="189.8" cy="91.1" r="0.85" fill="#ffd3e3" fill-opacity="0.79"/>
+              <circle cx="241.0" cy="87.0" r="1.32" fill="#fff6ee" fill-opacity="0.57"/>
+              <circle cx="306.1" cy="233.3" r="0.80" fill="#ffd3e3" fill-opacity="0.69"/>
+              <circle cx="281.6" cy="127.9" r="1.29" fill="#fff6ee" fill-opacity="0.45"/>
+              <circle cx="367.6" cy="262.6" r="0.58" fill="#ffd3e3" fill-opacity="0.91"/>
+              <circle cx="79.1" cy="164.7" r="1.14" fill="#ffd3e3" fill-opacity="0.80"/>
+              <circle cx="427.6" cy="284.0" r="1.20" fill="#fff6ee" fill-opacity="0.84"/>
+              </g>
+              <g>
+              <path d="M96 87 C 96.8 90.5, 97.5 91.2, 101 92 C 97.5 92.8, 96.8 93.5, 96 97 C 95.2 93.5, 94.5 92.8, 91 92 C 94.5 91.2, 95.2 90.5, 96 87 Z" fill="#fff6ee" fill-opacity="0.74"/>
+              <path d="M446 116 C 446.96 120.2, 447.8 121.04, 452 122 C 447.8 122.96, 446.96 123.8, 446 128 C 445.04 123.8, 444.2 122.96, 440 122 C 444.2 121.04, 445.04 120.2, 446 116 Z" fill="#f6d9a8" fill-opacity="0.76"/>
+              <path d="M476 270 C 476.64 272.8, 477.2 273.36, 480 274 C 477.2 274.64, 476.64 275.2, 476 278 C 475.36 275.2, 474.8 274.64, 472 274 C 474.8 273.36, 475.36 272.8, 476 270 Z" fill="#ffe9f2" fill-opacity="0.66"/>
+              <path d="M64 240 C 64.64 242.8, 65.2 243.36, 68 244 C 65.2 244.64, 64.64 245.2, 64 248 C 63.36 245.2, 62.8 244.64, 60 244 C 62.8 243.36, 63.36 242.8, 64 240 Z" fill="#ffd3e3" fill-opacity="0.62"/>
+              <path d="M112 58.6 C 112.544 60.98, 113.02 61.456, 115.4 62 C 113.02 62.544, 112.544 63.02, 112 65.4 C 111.456 63.02, 110.98 62.544, 108.6 62 C 110.98 61.456, 111.456 60.98, 112 58.6 Z" fill="#ffd3e3" fill-opacity="0.6"/>
+              <path d="M408 62.4 C 408.576 64.92, 409.08 65.424, 411.6 66 C 409.08 66.576, 408.576 67.08, 408 69.6 C 407.424 67.08, 406.92 66.576, 404.4 66 C 406.92 65.424, 407.424 64.92, 408 62.4 Z" fill="#fff6ee" fill-opacity="0.62"/>
+            </g>
                 </svg>
+                <div class="cover-card__veil" aria-hidden="true"></div>
+                <div class="cover-card__frame" aria-hidden="true"></div>
+                <div class="cover-card__inner">
+                  <p class="cover-card__kicker">
+                    <span aria-hidden="true"></span>A LITTLE PINK CHRISTMAS<span aria-hidden="true"></span>
+                  </p>
+                  <h3 class="cover-card__title" id="preview-cover-title">
+                    <span class="cover-card__title-line cover-card__title-line--one">Merry</span>
+                    <span class="cover-card__title-line cover-card__title-line--two">Christmas</span>
+                  </h3>
+                  <div class="cover-card__ornament" aria-hidden="true">
+                    <svg viewBox="0 0 220 32" fill="none">
+                      <path d="M2 16h74" />
+                      <path d="M144 16h74" />
+                      <path
+                        class="cover-card__star"
+                        d="M110 2.5c.8 7.2 4.6 11 11.8 11.8-7.2.8-11 4.6-11.8 11.8-.8-7.2-4.6-11-11.8-11.8 7.2-.8 11-4.6 11.8-11.8Z"
+                      />
+                    </svg>
+                  </div>
+                  <p class="cover-card__to">To <span id="preview-to">最特别的你</span></p>
+                  <p class="cover-card__note">有一棵只为你亮的树。<br />拆开看看？</p>
+                  <p class="cover-card__hint" aria-hidden="true">TAP TO UNWRAP <span>·</span> 轻触拆开</p>
+                </div>
+              </article>
+
+              <div class="preview__bridge" aria-hidden="true">
+                <span></span>
+                <svg viewBox="0 0 24 24"><path d="M12 2c.9 6.4 3.6 9.1 10 10-6.4.9-9.1 3.6-10 10-.9-6.4-3.6-9.1-10-10 6.4-.9 9.1-3.6 10-10Z" fill="currentColor" /></svg>
+                <span>拆开礼物 · 先读到这张便笺</span>
+                <svg viewBox="0 0 24 24"><path d="M12 2c.9 6.4 3.6 9.1 10 10-6.4.9-9.1 3.6-10 10-.9-6.4-3.6-9.1-10-10 6.4-.9 9.1-3.6 10-10Z" fill="currentColor" /></svg>
+                <span></span>
               </div>
-              <header class="paper__head">
-                <svg class="paper__spark" viewBox="0 0 24 24" aria-hidden="true">
+
+              <article class="paper" id="preview-note" aria-labelledby="preview-note-title">
+                <div class="paper__seal" aria-hidden="true">
+                  <svg viewBox="0 0 48 48">
+                    <circle cx="24" cy="24" r="22" />
+                    <path d="M24 12c.7 6.2 4 9.5 10.2 10.2-6.2.7-9.5 4-10.2 10.2-.7-6.2-4-9.5-10.2-10.2 6.2-.7 9.5-4 10.2-10.2Z" />
+                  </svg>
+                </div>
+                <header class="note-card__head">
+                  <p class="note-card__eyebrow">A FIRST WORD FOR YOU</p>
+                  <p class="paper__to">To <span id="preview-note-to">最特别的你</span></p>
+                  <h3 class="note-card__title" id="preview-note-title">拆开的第一句话</h3>
+                </header>
+                <p class="paper__msg" id="preview-msg">圣诞快乐。愿这个冬天，所有温柔都朝你而来。</p>
+                <p class="paper__from">
+                  <span class="paper__label">From</span>
+                  <span class="paper__sign" id="preview-from">一个想给你惊喜的人</span>
+                </p>
+                <footer class="paper__foot">
+                  <span class="paper__foot-line" aria-hidden="true"></span>
+                  <span class="paper__foot-text">打开链接，这棵树就亮了</span>
+                  <span class="paper__foot-line" aria-hidden="true"></span>
+                </footer>
+              </article>
+
+              <section class="timing" aria-labelledby="timing-title">
+                <header class="timing__head">
+                  <p class="timing__kicker">MESSAGE TIMING</p>
+                  <h3 class="timing__title" id="timing-title">留言什么时候出现？</h3>
+                </header>
+                <ol class="timing__steps">
+                  <li class="timing__step">
+                    <span class="timing__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M4.5 6.5h15v11h-15z" stroke="currentColor" stroke-width="1.2" />
+                        <path d="m5 7.5 7 5.6 7-5.6" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+                        <path d="M12 2.6c.5 3.2 1.9 4.6 5.1 5.1-3.2.5-4.6 1.9-5.1 5.1-.5-3.2-1.9-4.6-5.1-5.1 3.2-.5 4.6-1.9 5.1-5.1Z" fill="currentColor" />
+                      </svg>
+                    </span>
+                    <div class="timing__copy">
+                      <p class="timing__step-title"><span class="timing__num">01</span>拆开礼物，先读到这张便笺</p>
+                      <p class="timing__step-text">还没开始探索，你写的这句话和署名会先出现在 TA 眼前。</p>
+                    </div>
+                  </li>
+                  <li class="timing__step">
+                    <span class="timing__icon timing__icon--balls" aria-hidden="true">
+                      <span class="wish-balls"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                    </span>
+                    <div class="timing__copy">
+                      <p class="timing__step-title"><span class="timing__num">02</span>集齐七颗许愿球，解锁更长的信</p>
+                      <p class="timing__step-text">作为十个小秘密之一，树下会出现一封加长的信，把这句话续写下去。</p>
+                    </div>
+                  </li>
+                </ol>
+              </section>
+
+              <p class="aside-note">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path
                     d="M12 2c.9 6.4 3.6 9.1 10 10-6.4.9-9.1 3.6-10 10-.9-6.4-3.6-9.1-10-10 6.4-.9 9.1-3.6 10-10Z"
                     fill="currentColor"
                   />
                 </svg>
-                <p class="paper__brand">Pink Christmas</p>
-                <p class="paper__sub">A little Christmas, just for you</p>
-              </header>
-
-              <div class="paper__body">
-                <p class="paper__to">
-                  <span class="paper__label">To</span>
-                  <span class="paper__name" id="preview-to">最特别的你</span>
-                </p>
-                <div class="paper__rule" aria-hidden="true">
-                  <span></span>
-                  <svg viewBox="0 0 24 24">
-                    <path
-                      d="M12 2c.9 6.4 3.6 9.1 10 10-6.4.9-9.1 3.6-10 10-.9-6.4-3.6-9.1-10-10 6.4-.9 9.1-3.6 10-10Z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                  <span></span>
-                </div>
-                <p class="paper__msg" id="preview-msg">
-                  圣诞快乐。愿这个冬天，所有温柔都朝你而来。
-                </p>
-                <p class="paper__from">
-                  <span class="paper__label">From</span>
-                  <span class="paper__sign" id="preview-from">一个想给你惊喜的人</span>
-                </p>
-              </div>
-
-              <footer class="paper__foot">
-                <span class="paper__foot-line" aria-hidden="true"></span>
-                <span class="paper__foot-text">打开链接，这棵树就亮了</span>
-                <span class="paper__foot-line" aria-hidden="true"></span>
-              </footer>
-            </article>
-
-            <p class="aside-note">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M12 2c.9 6.4 3.6 9.1 10 10-6.4.9-9.1 3.6-10 10-.9-6.4-3.6-9.1-10-10 6.4-.9 9.1-3.6 10-10Z"
-                  fill="currentColor"
-                />
-              </svg>
-              <span>礼物页里还藏着十个小秘密，等 TA 慢慢发现。</span>
-            </p>
+                <span>礼物页里还藏着十个小秘密，等 TA 慢慢发现。</span>
+              </p>
+            </div>
           </aside>
         </div>
       </main>
