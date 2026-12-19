@@ -125,7 +125,7 @@ export function clamp(value, min, max) {
 /**
  * Fit the camera distance that frames the tree for a given viewport and FOV.
  *
- * `dist = max(radiusY / tan(fov/2), radiusX / (tan(fov/2) * aspect)) * 1.12`
+ * `dist = max(radiusY / tan(fov/2), radiusX * widthScale / (tan(fov/2) * aspect)) * 1.12`
  *
  * @param {number|{aspect?: number, width?: number, height?: number, fovDeg?: number}} aspectOrOptions
  *   Either the viewport aspect ratio (`width / height`), or an options object
@@ -158,7 +158,7 @@ export function computeBaseDistance(aspectOrOptions, fovDeg = DEFAULT_FOV) {
   const safeFov = clamp(Number.isFinite(fov) ? fov : DEFAULT_FOV, MIN_FOV, MAX_FOV);
   const tanHalfFov = Math.tan((safeFov * Math.PI) / 360);
   const distForHeight = FRAME.radiusY / tanHalfFov;
-  const distForWidth = FRAME.radiusX / (tanHalfFov * safeAspect);
+  const distForWidth = FRAME.radiusX * clamp(safeAspect * 1.39, .62, 1) / (tanHalfFov * safeAspect);
   return Math.max(distForHeight, distForWidth) * FRAMING_PADDING;
 }
 

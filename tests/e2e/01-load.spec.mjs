@@ -106,6 +106,7 @@ test.describe('load + diagnostics', () => {
       timeout: 6_000,
     });
     await page.waitForTimeout(500);
+    await expect(page.locator('#whisper')).toBeVisible({timeout:12000});
     const after = await page.evaluate(() => ({
       coverHidden: document.getElementById('cover').hidden,
       appInert: document.getElementById('app').inert,
@@ -151,7 +152,7 @@ test.describe('load + diagnostics', () => {
     await expect(page.locator('#dock')).toBeVisible();
     await expect(page.locator('#scene')).toBeVisible();
     await expect(page.locator('#hud')).toBeVisible();
-    await expect(page.locator('#whisper')).toBeVisible();
+    await expect(page.locator('#whisper')).toBeVisible({timeout:12000});
     await expect(page.locator('#whisper-text')).toContainText('树为你亮了');
 
     const state = await readGiftState(page);

@@ -3746,3 +3746,36 @@ html.no-js :is(.hud, .stage-note, .wish-star-layer, .whisper, .dock, .toast-regi
     border-color: Highlight;
   }
 }
+
+.atmosphere { display:none }
+.cover {
+  background:radial-gradient(ellipse at center, #1c092bc9, #28122c30 70%);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.make-link {font-size:13px; color:#ffe7d4;text-decoration:none;white-space:nowrap;text-shadow:0 1px 6px #280b28; padding:10px 5px}
+.unfolding #app :is(.hud,.stage-note,.dock) {opacity:0;pointer-events:none}
+.first-note {position:fixed;inset:0;z-index:45;background:radial-gradient(ellipse,#1a0a28eb,#22113370);overflow:auto;color:#fff5ea;display:flex;text-align:center;padding:7vh 6vw}
+.first-note article {margin:auto;width:min(100%,540px)}
+.first-note canvas {max-width:94%;max-height:22vh;filter:drop-shadow(0 0 15px #ff598a88)}
+.first-note p {white-space:pre-wrap;overflow-wrap:anywhere;font:500 clamp(17px,2.5vw,23px)/1.95 "Songti SC",serif;margin:24px auto 16px}
+.first-note small {letter-spacing:.15em;color:#ffdcbe;overflow-wrap:anywhere}
+.first-note button {display:block;margin:34px auto 0;padding:12px 25px;border-radius:40px;border:1px solid #ffdfc788;color:#ffebd1;background:#53283f80;cursor:pointer}
+
+.make-link {pointer-events:auto;min-height:44px;display:grid;place-items:center}
+.unfolding #app :is(.hud,.dock) * {pointer-events:none}
+@media(min-aspect-ratio: 6/5) and (min-width: 760px) {
+  .dock {left:calc(178px + var(--safe-left))}
+}
+@media(max-width: 360px) {
+  .brand__mark {display:none}
+  .brand__title {font-size:1.05rem}
+  .hud__actions {gap:3px}
+  .make-link {font-size:12px}
+}
+@media(max-height: 540px) {
+  .stage-note {display:none}
+  .dock {left:164px; bottom:8px;scale:.85; transform-origin:left bottom}
+  .hud {padding-top:5px}
+}
+.dialog .dialog__close {min-width:46px;min-height:46px}

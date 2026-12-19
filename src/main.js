@@ -1,8 +1,9 @@
+import { showNote } from './Prelude.js';
 import './styles/app.css';
 import { installSameOriginFetchGuard } from './privacy.js';
 import { parseGiftParams } from './config.js';
 import { GiftStore } from './store.js';
-import { ChristmasScene } from './scene/ChristmasScene.js';
+import { ChristmasScene, FRAME } from './scene/ChristmasScene.js';
 import { ViewController } from './view/ViewController.js';
 import { ParticleFX } from './fx/ParticleFX.js';
 import { Soundscape } from './audio.js';
@@ -103,10 +104,6 @@ const view = new ViewController(scene.camera, {
     if (entered && !modalOpen) eggDirector?.triggerAction('circle');
   },
 });
-
-// The first frame behind the cover is a gentle close-up. When the cover
-// lifts, the camera pulls back to the full view as part of the reveal.
-view.zoomBy(0.84);
 
 const fxDpr = () => Math.min(window.devicePixelRatio || 1, qualityName === 'low' ? 1 : 1.6);
 const fx = new ParticleFX($('fx'), { reducedMotion });
@@ -259,9 +256,11 @@ window.addEventListener('gift:modalchange', (event) => {
 /* cover → scene                                                      */
 /* ------------------------------------------------------------------ */
 
+let revealStart = Infinity;
 async function enterGift() {
   if (entered || entering) return;
   entering = true;
+  document.body.classList.add('unfolding');
   view.setAutoRotate(false);
   view.reset();
   // Start audio inside the click gesture. The scene transition does not wait for it.
@@ -272,23 +271,47 @@ async function enterGift() {
       return null;
     })
     .catch(() => {});
-  await ui.enterApp();
+  const opening = ui.enterApp();
+  if (data.isPersonalized) {
+    await opening;
+    $('app').inert = true;
+    await showNote(data, reducedMotion);
+    $('app').inert = false;
+  }
+  revealStart = performance.now();
+  await opening;
   entered = true;
   entering = false;
   $('app').dataset.entered = 'true';
-  syncAutoRotate();
-  const welcome = '树为你亮了。拖动看看背面，或抬起手试试隔空手势。';
-  if (typeof eggDirector.say === 'function') {
-    eggDirector.say(welcome, { duration: 5200, important: true });
-  } else {
-    ui.showWhisper(welcome, { duration: 5200 });
+  if (!reducedMotion) {
+    while (scene.progress < 1 && !loopStopped) await nextFrame();
   }
+  document.body.classList.remove('unfolding');
+  syncAutoRotate();
+  ui.showWhisper('树为你亮了。轻触挂饰，找找十个小秘密。', {duration: 2700});
+  setTimeout(() => ui.hideStageNote(), 5500);
   const starPoint = scene.getScreenPoint('star');
   if (starPoint?.visible) {
     fx.stardust({ x: starPoint.x, y: starPoint.y, count: 26, radius: 130 });
   }
 }
 
+document.body.classList.add('unfolding');
+if (!data.isPersonalized && !reducedMotion) {
+  function startWhenVisible() {
+    if (document.hidden) {
+      document.addEventListener('visibilitychange', startWhenVisible, {once:true});
+      return;
+    }
+    if (!entered && !entering) {
+      void enterGift();
+      window.addEventListener('pointerdown', () => {
+        if (!audio.muted) audio.unlock().then(()=>audio.startMusic()).catch(()=>{});
+      }, {once:true});
+    }
+  }
+  requestAnimationFrame(() => setTimeout(startWhenVisible, 3200));
+}
 enterButton?.addEventListener('click', () => {
   void enterGift();
 });
@@ -376,6 +399,11 @@ canvas.addEventListener('pointerdown', (event) => {
 });
 
 let pointerTap = null;
+let framingBias = 0;
+function zoomAt(factor,y){
+  if(factor < 1) framingBias = clamp(1 - 2*y/window.innerHeight, -1, 1);
+  view.zoomBy(factor);
+}
 
 canvas.addEventListener('pointermove', (event) => {
   if (!entered || modalOpen) return;
@@ -393,7 +421,7 @@ canvas.addEventListener('pointermove', (event) => {
         pointerPinch = { distance: Math.max(1, distanceBetween(points[0], points[1])) };
       } else {
         const nextDistance = Math.max(1, distanceBetween(points[0], points[1]));
-        view.zoomBy(pointerPinch.distance / nextDistance);
+        zoomAt(pointerPinch.distance / nextDistance, (points[0].y+points[1].y)/2);
         pointerPinch.distance = nextDistance;
       }
     } else if (pointerDragging) {
@@ -452,7 +480,7 @@ canvas.addEventListener('wheel', (event) => {
   event.preventDefault();
   hideStageOnInteraction();
   const factor = Math.exp(clamp(event.deltaY, -180, 180) * 0.0012);
-  view.zoomBy(factor);
+  zoomAt(factor,event.clientY);
 }, { passive: false });
 
 /* ------------------------------------------------------------------ */
@@ -1304,7 +1332,19 @@ function frame(now) {
   const elapsed = (now - startedAt) / 1000;
 
   updateKeyboardOrbit(dt);
+  const focus = FRAME.targetY + framingBias * Math.max(0, 1 - view.zoomFactor) * 5.1;
+  view.target.y += (focus - view.target.y) * (reducedMotion ? 1 : 1-Math.exp(-dt*7));
   view.update(dt, now / 1000);
+  const p = scene.progress = reducedMotion ? 1 : clamp((now - revealStart) / 6000, 0, 1);
+  if (p < 1) {
+    const arc = (1-p)**2;
+    const camera = scene.camera;
+    const distance = view.baseDistance * (1 + .32*arc);
+    const yaw = view.theta - .85*arc;
+    const phi = view.phi - .09*arc;
+    camera.position.set(Math.sin(yaw)*distance*Math.sin(phi), FRAME.targetY+distance*Math.cos(phi), Math.cos(yaw)*distance*Math.sin(phi));
+    camera.lookAt(0,FRAME.targetY-.45*Math.sin(p*Math.PI),0);
+  }
   scene.render(dt, elapsed);
   fx.update(dt);
   fx.render();

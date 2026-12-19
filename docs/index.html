@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#15070d">
+  <meta name="theme-color" content="#190a16">
   <meta name="robots" content="noindex, nofollow">
   <title>Merry Christmas · 一棵只为你亮的树</title>
   <meta name="description" content="一封可以转动的粉色圣诞礼物。拖动、放大，或者抬起手，让隔空手势带你看看这棵树。">
@@ -21,63 +21,15 @@
   <a class="skip-link" href="#enter-btn">跳到礼物</a>
 
   <div id="app" class="app" role="main" data-entered="false">
-    <canvas id="scene" class="scene-canvas" role="img" aria-label="一棵由玫瑰粉丝带和轻纱组成的粉色圣诞树，周围飘着雪，树下有三只礼物盒。" aria-describedby="scene-help"></canvas>
+    <canvas id="scene" class="scene-canvas" role="img" aria-label="一棵由樱花花瓣和金边轻纱组成的粉色圣诞树，周围飘着雪，树下有三只礼物盒。" aria-describedby="scene-help"></canvas>
     <div class="atmosphere" aria-hidden="true">
       <div class="atmosphere__moon"></div>
       <div class="atmosphere__bokeh atmosphere__bokeh--one"></div>
       <div class="atmosphere__bokeh atmosphere__bokeh--two"></div>
     </div>
-    <div class="cosmos" id="cosmos" aria-hidden="true">
-      <div class="cosmos__nebula cosmos__nebula--left"></div>
-      <div class="cosmos__nebula cosmos__nebula--right"></div>
-      <div class="cosmos__aurora cosmos__aurora--left"></div>
-      <div class="cosmos__aurora cosmos__aurora--right"></div>
-      <div class="cosmos__dust"></div>
-    </div>
     <div class="aurora" id="aurora" aria-hidden="true"></div>
     <div class="grain" aria-hidden="true"></div>
     <canvas id="fx" class="fx-canvas" aria-hidden="true"></canvas>
-    <canvas id="name-fx" class="name-fx" aria-hidden="true"></canvas>
-    <div class="boot-title" id="boot-title" aria-hidden="true">
-      <span class="boot-title__kicker">Merry Christmas</span>
-      <span class="boot-title__rule" aria-hidden="true"></span>
-      <span class="boot-title__main" id="boot-title-main">给特别的你</span>
-      <span class="boot-title__nameline">
-        <span class="boot-title__name" id="boot-title-name"></span>
-        <span class="boot-title__seal" aria-hidden="true"><span>星</span><span>河</span><span>为</span><span>证</span></span>
-      </span>
-      <span class="boot-title__sub">星河为证 · 赠你满树花开</span>
-    </div>
-    <div class="xianxia" id="intro-xianxia" aria-hidden="true">
-      <span class="xianxia__beam" id="intro-beam"></span>
-      <span class="xianxia__beam xianxia__beam--core"></span>
-      <span class="xianxia__wash"></span>
-      <span class="xianxia__sigil xianxia__sigil--outer" id="intro-sigil"></span>
-      <span class="xianxia__sigil xianxia__sigil--inner"></span>
-      <span class="xianxia__mist intro-cloud xianxia__mist--one"></span>
-      <span class="xianxia__mist intro-cloud xianxia__mist--two"></span>
-      <span class="xianxia__mist intro-cloud xianxia__mist--three"></span>
-      <span class="xianxia__motes">
-        <i class="xianxia__mote xianxia__mote--star xianxia__mote--1"></i>
-        <i class="xianxia__mote xianxia__mote--star xianxia__mote--2"></i>
-        <i class="xianxia__mote xianxia__mote--star xianxia__mote--3"></i>
-        <i class="xianxia__mote xianxia__mote--star xianxia__mote--4"></i>
-        <i class="xianxia__mote xianxia__mote--star xianxia__mote--5"></i>
-        <i class="xianxia__mote xianxia__mote--star xianxia__mote--6"></i>
-        <i class="xianxia__mote xianxia__mote--talisman xianxia__mote--7"></i>
-        <i class="xianxia__mote xianxia__mote--talisman xianxia__mote--8"></i>
-        <i class="xianxia__mote xianxia__mote--talisman xianxia__mote--9"></i>
-        <i class="xianxia__mote xianxia__mote--talisman xianxia__mote--10"></i>
-      </span>
-    </div>
-    <div class="lens" id="lens" aria-hidden="true">
-      <span class="lens__petal lens__petal--one"></span>
-      <span class="lens__petal lens__petal--two"></span>
-      <span class="lens__petal lens__petal--three"></span>
-      <span class="lens__snow lens__snow--one"></span>
-      <span class="lens__snow lens__snow--two"></span>
-    </div>
-    <div class="sky-scrim" aria-hidden="true"></div>
 
     <header class="hud" id="hud">
       <button class="brand" id="brand" type="button" aria-label="Merry Christmas，回到圣诞树标题">
@@ -91,6 +43,7 @@
       </button>
 
       <div class="hud__actions">
+        <a class="make-link" href="./maker.html">写贺卡</a>
         <button class="icon-button" id="sound-btn" type="button" aria-label="关闭声音" aria-pressed="true">
           <svg class="icon icon--sound-on" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 9.5v5h3.4l4.4 3.7V5.8L7.4 9.5H4Z" />
@@ -99,12 +52,6 @@
           <svg class="icon icon--sound-off" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 9.5v5h3.4l4.4 3.7V5.8L7.4 9.5H4Z" />
             <path class="icon__slash" d="m15.4 9.2 5.2 5.6M20.6 9.2l-5.2 5.6" />
-          </svg>
-        </button>
-        <button class="icon-button" id="weather-btn" type="button" aria-label="雪与风：小雪 · 微风" aria-haspopup="dialog" aria-expanded="false" aria-controls="weather-panel" title="雪与风：小雪 · 微风">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 3.4v17.2M4.64 7.75l14.72 8.5M19.36 7.75 4.64 16.25" />
-            <path d="M10.31 4.28 12 5.7l1.69-1.42M10.31 19.72 12 18.3l1.69 1.42M6.16 6.68l.38 2.17-2.07.75M17.84 6.68l-.38 2.17 2.07.75M6.16 17.32l.38-2.17-2.07-.75M17.84 17.32l-.38-2.17 2.07-.75" />
           </svg>
         </button>
         <button class="icon-button" id="reset-view-btn" type="button" aria-label="回到正面视角">
@@ -116,46 +63,11 @@
       </div>
     </header>
 
-    <div class="weather-panel" id="weather-panel" role="dialog" aria-modal="false" aria-labelledby="weather-title" hidden>
-      <div class="weather-panel__head">
-        <div class="weather-panel__heading">
-          <p class="eyebrow eyebrow--tiny">WEATHER</p>
-          <h2 class="weather-panel__title" id="weather-title">今夜的风雪</h2>
-        </div>
-        <button class="panel-icon weather-panel__close" id="weather-close-btn" type="button" aria-label="收起风雪面板">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
-        </button>
-      </div>
-      <div class="weather-group">
-        <div class="weather-group__head">
-          <span class="weather-group__label" id="weather-snow-label">雪</span>
-          <span class="weather-group__value" id="weather-snow-value">小雪</span>
-        </div>
-        <div class="segmented" role="group" aria-labelledby="weather-snow-label">
-          <button class="segmented__btn" type="button" data-snow-level="0" aria-pressed="false">无雪</button>
-          <button class="segmented__btn" type="button" data-snow-level="1" aria-pressed="true">小雪</button>
-          <button class="segmented__btn" type="button" data-snow-level="2" aria-pressed="false">大雪</button>
-        </div>
-      </div>
-      <div class="weather-group">
-        <div class="weather-group__head">
-          <span class="weather-group__label" id="weather-wind-label">风</span>
-          <span class="weather-group__value" id="weather-wind-value">微风</span>
-        </div>
-        <div class="segmented" role="group" aria-labelledby="weather-wind-label">
-          <button class="segmented__btn" type="button" data-wind-level="0" aria-pressed="false">静</button>
-          <button class="segmented__btn" type="button" data-wind-level="1" aria-pressed="true">微风</button>
-          <button class="segmented__btn" type="button" data-wind-level="2" aria-pressed="false">长风</button>
-        </div>
-      </div>
-      <p class="weather-panel__hint">雪落在树上，风会吹动花瓣和轻纱。</p>
+    <div class="stage-note" id="stage-note" aria-hidden="true">
+      <span>拖动旋转</span><i></i><span>滚轮 / 双指缩放</span><i></i><span>点击发亮的挂饰</span>
     </div>
 
     <div class="wish-star-layer" id="wish-star-layer" role="group" aria-label="我的愿望"></div>
-
-    <div class="stage-note" id="stage-note" aria-hidden="true">
-      <span>拖动旋转</span><i></i><span class="stage-note__wheel">滚轮 /</span><span>双指缩放</span><i></i><span>点击发亮的挂饰</span>
-    </div>
 
     <div class="whisper" id="whisper" role="status" aria-live="polite" hidden>
       <span class="whisper__spark" aria-hidden="true"></span>
@@ -300,31 +212,6 @@
       <p class="cover__hint">TAP TO UNWRAP <span>·</span> 轻触拆开</p>
     </div>
   </section>
-
-  <dialog class="dialog" id="note-dialog" aria-labelledby="note-title" aria-describedby="note-body">
-    <div class="dialog__paper dialog__paper--note">
-      <button class="dialog__close" type="button" data-close-dialog aria-label="先把这句话收好">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
-      </button>
-      <div class="note__ornament" aria-hidden="true">
-        <svg viewBox="0 0 220 32">
-          <path d="M2 16h74" /><path d="M144 16h74" />
-          <path class="note__star" d="M110 2.5c.8 7.2 4.6 11 11.8 11.8-7.2.8-11 4.6-11.8 11.8-.8-7.2-4.6-11-11.8-11.8 7.2-.8 11-4.6 11.8-11.8Z" />
-        </svg>
-      </div>
-      <p class="eyebrow">A FIRST WORD FOR YOU</p>
-      <p class="letter__to note__to">To <span id="note-to">最特别的你</span></p>
-      <h2 class="letter__title note__title" id="note-title">拆开的第一句话</h2>
-      <div class="letter__body note__body" id="note-body"></div>
-      <p class="letter__sign note__sign">From <span id="note-from">一个想给你惊喜的人</span></p>
-      <div class="dialog__actions dialog__actions--center">
-        <button class="button button--primary note__cta" id="note-cta" type="button" data-close-dialog>
-          <span>收下这句话，去看看树</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5L13 17.5" /></svg>
-        </button>
-      </div>
-    </div>
-  </dialog>
 
   <dialog class="dialog" id="wish-dialog" aria-labelledby="wish-title">
     <div class="dialog__paper dialog__paper--wish">

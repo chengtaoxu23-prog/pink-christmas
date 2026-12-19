@@ -74,7 +74,7 @@ function tanHalf(fovDeg) {
 function expectedBase(aspect, fovDeg = DEFAULT_FOV) {
   const a = clamp(aspect, 0.1, 10);
   const t = tanHalf(fovDeg);
-  return Math.max(FRAME.radiusY / t, FRAME.radiusX / (t * a)) * FRAMING_PADDING;
+  return Math.max(FRAME.radiusY / t, FRAME.radiusX * Math.min(1, Math.max(.62, a * 1.39)) / (t * a)) * FRAMING_PADDING;
 }
 
 function expectedPosition(theta, phi, radius) {
@@ -146,7 +146,7 @@ test('clamp constrains values into the given interval', () => {
 test('computeBaseDistance implements the framing formula', () => {
   const t34 = tanHalf(34);
   const vertical = (FRAME.radiusY / t34) * FRAMING_PADDING;
-  const horizontal = (FRAME.radiusX / (t34 * 0.5)) * FRAMING_PADDING;
+  const horizontal = (FRAME.radiusX * .695 / (t34 * 0.5)) * FRAMING_PADDING;
 
   // Vertical FOV is the limiting dimension for any aspect >= radiusX / radiusY (~0.78).
   assertClose(computeBaseDistance(16 / 9), vertical, '16:9', 1e-12);

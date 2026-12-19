@@ -74,6 +74,7 @@ async function tapEnter(page) {
   const rect = await box(page, '#enter-btn');
   expectInViewport(rect, 'enter button');
   await enter.tap();
+  await page.waitForFunction(()=>!document.body.classList.contains('unfolding'), null, {timeout:16000});
   await page.waitForFunction(() => document.getElementById('app')?.dataset.entered === 'true', null, {
     timeout: 6_000,
   });

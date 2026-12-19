@@ -113,7 +113,11 @@ export async function gotoGift(page, { params = {}, testMode = true, quality = '
 
 /** Click the cover CTA and wait until the scene has fully taken over input. */
 export async function enterGift(page) {
-  await page.locator('#enter-btn').click();
+  if (await page.locator('#enter-btn').isVisible()) await page.locator('#enter-btn').click();
+  if (await page.evaluate(()=>window.__giftTest?.data.isPersonalized)) {
+    await page.locator('.first-note button').click();
+  }
+  await page.waitForFunction(()=>!document.body.classList.contains('unfolding'), null, {timeout:18000});
   await page.waitForFunction(() => document.getElementById('app')?.dataset.entered === 'true', null, {
     timeout: 6_000,
   });
