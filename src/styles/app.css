@@ -3875,3 +3875,138 @@ body[data-theme="3"] .worlds button[aria-pressed=true]{background:#bde7c3;color:
 @media(min-aspect-ratio:6/5){.touring #sights{bottom:14px}.touring #city-note{bottom:65px}}
 .touring .worlds{display:flex}
 .touring .worlds button:not(#scatter){display:none}
+
+/* Snow level switcher — bottom-right glass capsule, synced with theme tones */
+.snow-control{
+  position:fixed;
+  right:calc(clamp(16px,3.2vw,40px) + var(--safe-right));
+  bottom:calc(clamp(16px,2.6vh,28px) + var(--safe-bottom));
+  z-index:6;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:8px;
+  color:#ffdfec;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity .7s ease,visibility .7s ease;
+}
+html.no-js .snow-control{display:none !important}
+body:not(.unfolding) .is-entered .snow-control{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+}
+.snow-trigger{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  height:42px;
+  padding:0 16px;
+  border-radius:999px;
+  border:1px solid #ffdace40;
+  background:#170f26a6;
+  color:inherit;
+  font-size:14px;
+  letter-spacing:.08em;
+  white-space:nowrap;
+  cursor:pointer;
+  box-shadow:0 14px 36px -20px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,240,232,.12);
+  transition:border-color .25s ease,background .25s ease,transform .25s var(--ease-out),box-shadow .25s ease;
+}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .snow-trigger,.snow-menu{
+    -webkit-backdrop-filter:blur(16px);
+    backdrop-filter:blur(16px);
+  }
+}
+.snow-trigger:hover{
+  border-color:#ffdace78;
+  background:#231433bf;
+}
+.snow-trigger:active{
+  transform:scale(.96);
+}
+.snow-trigger__icon{
+  display:inline-block;
+  font-size:15px;
+  line-height:1;
+  transition:opacity .3s ease,filter .3s ease;
+}
+.snow-control[data-snow="0"] .snow-trigger__icon{
+  opacity:.48;
+}
+.snow-control[data-snow="3"] .snow-trigger__icon{
+  filter:drop-shadow(0 0 6px currentColor);
+  animation:snowSpin 8s linear infinite;
+}
+@keyframes snowSpin{
+  to{transform:rotate(360deg)}
+}
+.snow-menu{
+  display:flex;
+  align-items:center;
+  gap:3px;
+  padding:4px;
+  border-radius:999px;
+  border:1px solid #ffdace40;
+  background:#170f26cc;
+  box-shadow:0 18px 42px -18px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,240,232,.12);
+  animation:snowMenuIn .2s var(--ease-out);
+}
+.snow-menu[hidden]{display:none}
+@keyframes snowMenuIn{
+  from{opacity:0;transform:translateY(6px) scale(.97)}
+  to{opacity:1;transform:none}
+}
+.snow-menu button{
+  padding:7px 12px;
+  border-radius:999px;
+  color:inherit;
+  font-size:13px;
+  letter-spacing:.06em;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:background .2s ease,color .2s ease;
+}
+.snow-menu button:hover{
+  background:rgba(255,240,234,.1);
+}
+.snow-menu button[aria-pressed="true"]{
+  background:#ffcee0;
+  color:#401528;
+}
+body[data-theme="1"] .snow-control{color:#ffe2aa}
+body[data-theme="1"] .snow-menu button[aria-pressed="true"]{background:#f3c487;color:#2f1608}
+body[data-theme="2"] .snow-control{color:#e0faff}
+body[data-theme="2"] .snow-menu button[aria-pressed="true"]{background:#9ee7f5;color:#0b2633}
+body[data-theme="3"] .snow-control{color:#d9f4de}
+body[data-theme="3"] .snow-menu button[aria-pressed="true"]{background:#bde7c3;color:#093729}
+@media(max-aspect-ratio:6/5){
+  .snow-control{
+    right:3vw;
+    bottom:calc(86px + var(--safe-bottom));
+  }
+  .snow-trigger{
+    height:32px;
+    padding:0 11px;
+    font-size:12px;
+    gap:5px;
+  }
+  .snow-trigger__icon{font-size:13px}
+  .snow-menu{padding:3px;gap:2px}
+  .snow-menu button{padding:5px 9px;font-size:12px}
+  .touring .snow-control{bottom:calc(146px + var(--safe-bottom))}
+}
+@media(max-height:540px){
+  .snow-control{
+    right:calc(14px + var(--safe-right));
+    bottom:calc(10px + var(--safe-bottom));
+  }
+  .snow-trigger{height:32px;padding:0 12px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .snow-control[data-snow="3"] .snow-trigger__icon,
+  .snow-menu{animation:none !important}
+}

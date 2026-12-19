@@ -925,10 +925,60 @@ function syncWorld(){
   wind.textContent=scene.fly?'环绕':'固定';
   wind.title='飘带 · 点击切换环绕或固定';
   wind.setAttribute('aria-pressed',String(scene.fly));
-  const selection=new URLSearchParams({sky:String(scene.theme),wind:scene.fly?'1':'0',city:cities[scene.city]});
+  const selection=new URLSearchParams({sky:String(scene.theme),wind:scene.fly?'1':'0',snow:String(scene.snowLevel??2),city:cities[scene.city]});
   if(scene.city)selection.set('frame',String(scene.frame));
   document.querySelector('.make-link').href='./maker.html?'+selection;
 }
+const SNOW_LABELS=['无雪','轻雪','盛雪','暴雪'];
+const snowControl=$('snow-control');
+const snowMenu=$('snow-menu');
+const snowButton=$('snow-btn');
+const snowLabel=$('snow-label');
+const snowOptions=snowMenu?[...snowMenu.querySelectorAll('button[data-snow-level]')]:[];
+function setSnowMenuOpen(open){
+  if(!snowMenu||!snowButton)return;
+  snowMenu.hidden=!open;
+  snowButton.setAttribute('aria-expanded',String(open));
+}
+function setSnow(level,{updateUrl=true,sync=true}={}){
+  const n=Number(level);
+  const next=Number.isInteger(n)&&n>=0&&n<=3?n:2;
+  scene.snowLevel=next;
+  if(snowControl)snowControl.dataset.snow=String(next);
+  if(snowLabel)snowLabel.textContent=SNOW_LABELS[next];
+  if(snowButton)snowButton.setAttribute('aria-label',`下雪档位：${SNOW_LABELS[next]}，点击展开切换`);
+  snowOptions.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.snowLevel)===next)));
+  if(updateUrl&&typeof history!=='undefined'&&history.replaceState){
+    const url=new URL(window.location.href);
+    url.searchParams.set('snow',String(next));
+    history.replaceState(null,'',url);
+  }
+  if(sync)syncWorld();
+}
+const rawSnowParam=params.get('snow');
+scene.snowLevel=['0','1','2','3'].includes(rawSnowParam)?Number(rawSnowParam):2;
+setSnow(scene.snowLevel,{updateUrl:false,sync:false});
+snowButton?.addEventListener('click',()=>{
+  setSnowMenuOpen(Boolean(snowMenu?.hidden));
+});
+snowOptions.forEach(b=>{
+  b.addEventListener('click',()=>{
+    setSnow(Number(b.dataset.snowLevel));
+    setSnowMenuOpen(false);
+    audio.unlock().then(()=>audio.uiClick()).catch(()=>{});
+  });
+});
+document.addEventListener('pointerdown',e=>{
+  if(snowMenu&&!snowMenu.hidden&&snowControl&&!snowControl.contains(e.target)){
+    setSnowMenuOpen(false);
+  }
+});
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&snowMenu&&!snowMenu.hidden){
+    setSnowMenuOpen(false);
+    snowButton?.focus({preventScroll:true});
+  }
+});
 city.onchange=()=>{scene.frame=1;syncWorld()};
 $('sky').onchange=()=>theme($('sky').selectedIndex);
 wind.onclick=()=>{scene.fly=!scene.fly;syncWorld()};

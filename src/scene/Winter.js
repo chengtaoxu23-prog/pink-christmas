@@ -106,6 +106,22 @@ const ice = /* glsl */`
   }
 `;
 
+const SNOW_PRESETS = [
+  // 0: 无雪 — 彻底隐藏雪花粒子
+  { density: 0,    speed: 0.7,  size: 0.8,  alpha: 0,    wind: 0, near: 0 },
+  // 1: 轻雪 — 稀疏温柔的细小雪花
+  { density: 0.35, speed: 0.72, size: 0.78, alpha: 0.78, wind: 0, near: 0.012 },
+  // 2: 盛雪 — 与原版一致的浪漫飘雪
+  { density: 1,    speed: 1,    size: 1,    alpha: 1,    wind: 0, near: 0.019 },
+  // 3: 暴雪 — 1.9x 密度 + 稍快斜飘 + 柔和近景雪晶
+  { density: 1.9,  speed: 1.65, size: 1.24, alpha: 1.15, wind: 1, near: 0.032 },
+];
+
+function resolveSnowLevel(value) {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 0 && n <= 3 ? n : 2;
+}
+
 function snowfall(uniforms) {
   const geometry = new T.BufferGeometry();
   const samples = new Float32Array(3*6400);
@@ -114,17 +130,18 @@ function snowfall(uniforms) {
   const snow = new T.Points(geometry,new T.ShaderMaterial({
     uniforms, transparent:true, depthWrite:false,
     vertexShader: /* glsl */`
-      uniform float time,storm,scale,density,pixelRatio;
+      uniform float snowTime,snowSize,snowAlpha,snowWindShift,snowNear,storm,scale,density,pixelRatio;
       uniform vec2 shift;
       varying float phase,alpha,petal,blur,large;
       void main(){
         float seed=fract(position.x*531.7);
         float speed=fract(position.z*341.7);
-        phase=seed*6.283+time*(speed-.46)*2.;
+        phase=seed*6.283+snowTime*(speed-.46)*2.;
         vec3 world=(position-.5)*vec3(32.,12.,32.);
-        world.y=mod(world.y-time*(.24+speed*.48),12.)-.2;
-        world.x+=1.2*sin(time*.46+.21*world.z)+.31*cos(phase)+.27*sin(world.y*2.+seed*5.);
-        world.z+=.35*cos(time*.7+world.x);
+        world.y=mod(world.y-snowTime*(.24+speed*.48),12.)-.2;
+        world.x=mod(world.x+16.+snowWindShift*(1.15+.65*speed),32.)-16.;
+        world.x+=1.2*sin(snowTime*.46+.21*world.z)+.31*cos(phase)+.27*sin(world.y*2.+seed*5.);
+        world.z+=.35*cos(snowTime*.7+world.x);
         vec4 mv=viewMatrix*vec4(world,1.);
         float z=-mv.z;
         petal=step(.96,seed);
@@ -133,27 +150,30 @@ function snowfall(uniforms) {
         alpha=(.35+.55*speed)*smoothstep(.4,2.,z)*(1.-.69*blur)*smoothstep(-.1,.25,world.y);
         alpha*=1.-smoothstep(19.,32.,z);
         alpha*=1.-smoothstep(density+.52*storm,density+.52*storm+.05,fract(speed*98.));
+        alpha*=snowAlpha;
         // Fine powder in world space, then a closer stratum of soft flakes.
         float mid=step(.72,seed);
         large=0.;
-        float diameter=mix(.011+.023*speed,.049+.039*speed,mid)+petal*.102;
-        gl_PointSize=clamp(scale*(diameter+blur*.12)/max(.1,z),1.3,72.*pixelRatio);
+        float diameter=(mix(.011+.023*speed,.049+.039*speed,mid)+petal*.102)*snowSize;
+        gl_PointSize=clamp(scale*(diameter+blur*.12*snowSize)/max(.1,z),1.3,72.*pixelRatio);
         // Near crystals occupy their own depth range so even a portrait view
         // has readable branching flakes during zooms and sweeps.
-        if(position.z<.019){
+        if(position.z<snowNear){
           float aspect=projectionMatrix[1][1]/projectionMatrix[0][0];
           float depth=2.4+6.8*speed;
-          vec2 drift=vec2(.095*sin(time*.61+position.y*5.)+.03*cos(phase),-time*(.086+.078*speed));
-          drift.x+=.12*sin(.3*time+seed*4.);
+          vec2 drift=vec2(.095*sin(snowTime*.61+position.y*5.)+.03*cos(phase)+snowWindShift*(.24+.12*speed),-snowTime*(.086+.078*speed));
+          drift.x+=.12*sin(.3*snowTime+seed*4.);
           vec2 screen=mod((position.xy-.5)*2.5+drift+shift*19./depth+1.25,2.5)-1.25;
           mv=vec4(screen*depth/vec2(projectionMatrix[0][0],projectionMatrix[1][1]),-depth,1.);
           large=1.;
           petal=0.;
           blur=.78*(1.-smoothstep(2.6,4.4,depth));
-          float count=clamp(density*min(1.45,aspect+.22)+.18*storm,.15,.88);
+          float minCount=min(.15,density*1.2);
+          float count=density<=.001?0.:clamp(density*min(1.45,aspect+.22)+.18*storm,minCount,.96);
           alpha=(.48+.28*seed)*(1.-.75*blur)*(1.-smoothstep(count,count+.04,fract(speed*98.)));
-          alpha*=.67+.33*smoothstep(.15,.53,abs(screen.x));
-          gl_PointSize=clamp(scale*.092/depth,14.*pixelRatio,48.*pixelRatio);
+          alpha*=(.67+.33*smoothstep(.15,.53,abs(screen.x)))*snowAlpha;
+          float nearScale=mix(1.,1.18,clamp(snowSize-1.,0.,.35));
+          gl_PointSize=clamp(scale*.092*nearScale/depth,14.*pixelRatio,54.*pixelRatio);
         }
         gl_Position=projectionMatrix*mv;
       }
@@ -178,7 +198,7 @@ function snowfall(uniforms) {
           d=min(d,abs(q.x-.64-q.y)*.65+max(q.y-.115,0.));
           k=.16*k+(1.-smoothstep(.017,.085,d))*(1.-smoothstep(.76,.94,r));
         }
-        gl_FragColor=vec4(color,alpha*mix(k,exp(-3.*r*r),blur));
+        gl_FragColor=vec4(color,clamp(alpha,0.,1.)*mix(k,exp(-3.*r*r),blur));
       }
     `
   }));
@@ -199,9 +219,12 @@ export function buildWinter(s) {
   field.minFilter=field.magFilter=T.LinearFilter;
   field.needsUpdate=true;
   const horizon=skyline(s);
+  const initialPreset=SNOW_PRESETS[resolveSnowLevel(s.snowLevel)];
   const u={
     city:{value:0},pixelRatio:{value:1},theme:{value:0},field:{value:field},shift:{value:new T.Vector2()},time:{value:0},scale:{value:1},
-    gold:{value:0},storm:{value:0},density:{value:.45}
+    gold:{value:0},storm:{value:0},density:{value:.45*initialPreset.density},
+    snowTime:{value:0},snowSize:{value:initialPreset.size},snowAlpha:{value:initialPreset.alpha},
+    snowWindShift:{value:0},snowNear:{value:initialPreset.near}
   };
   const sky=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     uniforms:u, depthWrite:false,depthTest:false,
@@ -264,18 +287,50 @@ export function buildWinter(s) {
       }`
   }));
   clouds.frustumCulled=false;clouds.renderOrder=-9;
-  s.scene.add(sky,lake,clouds,snowfall(u));
+  const snow=snowfall(u);
+  s.scene.add(sky,lake,clouds,snow);
   let previous=0;
+  let curDensity=initialPreset.density;
+  let curSpeed=initialPreset.speed;
+  let curSize=initialPreset.size;
+  let curAlpha=initialPreset.alpha;
+  let curWind=initialPreset.wind;
+  let curNear=initialPreset.near;
+  let initialized=false;
+  snow.visible=initialPreset.density>0.001;
   return (time,p)=>{
-    u.time.value+=(time-previous)*(s.reducedMotion ? .09 : 1)*(1+2.4*s._storm);
+    const dt=time-previous;
+    const motionScale=(s.reducedMotion ? .09 : 1)*(1+2.4*s._storm);
+    u.time.value+=dt*motionScale;
     previous=time;
+    const level=resolveSnowLevel(s.snowLevel);
+    const target=SNOW_PRESETS[level];
+    const blend=(!initialized || s.reducedMotion) ? 1 : 1-Math.exp(-Math.max(0,dt)*6.5);
+    initialized=true;
+    curDensity+=(target.density-curDensity)*blend;
+    curSpeed+=(target.speed-curSpeed)*blend;
+    curSize+=(target.size-curSize)*blend;
+    curAlpha+=(target.alpha-curAlpha)*blend;
+    curWind+=(target.wind-curWind)*blend;
+    curNear+=(target.near-curNear)*blend;
+    if(level===0 && curDensity<0.005){
+      curDensity=0;curAlpha=0;curNear=0;
+    }
+    const snowDt=dt*motionScale*curSpeed;
+    u.snowTime.value+=snowDt;
+    u.snowWindShift.value+=snowDt*curWind;
+    u.snowSize.value=curSize;
+    u.snowAlpha.value=curAlpha;
+    u.snowNear.value=curNear;
     horizon.update(s.city||0,time);
     u.theme.value=s.theme||0;
     u.city.value+=((s.city?1:0)-u.city.value)*.1;
     u.pixelRatio.value=s.dpr;
     u.storm.value=s._storm;
     u.gold.value+=((s._goldSnow||s.theme===1?1:0)-u.gold.value)*.08;
-    u.density.value=.53*s.quality.snow+.16*(1-p);
+    const baseDensity=.53*s.quality.snow+.16*(1-p);
+    u.density.value=baseDensity*curDensity;
+    snow.visible=u.density.value>0.001 && u.snowAlpha.value>0.001;
     u.scale.value=s.height*s.dpr*.5/Math.tan(T.MathUtils.degToRad(s.camera.fov)*.5);
     const {x,y}=s.camera.position;
     u.shift.value.set(-x*.009,(y-4.)*-.008);
