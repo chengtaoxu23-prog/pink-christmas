@@ -425,7 +425,7 @@ canvas.addEventListener('pointermove', (event) => {
         pointerPinch.distance = nextDistance;
       }
     } else if (pointerDragging) {
-      view.dragBy(dx, dy);
+      view.dragBy(dx*1.55, dy*1.32);
     }
     return;
   }
@@ -479,7 +479,7 @@ canvas.addEventListener('wheel', (event) => {
   if (!entered || modalOpen) return;
   event.preventDefault();
   hideStageOnInteraction();
-  const factor = Math.exp(clamp(event.deltaY, -180, 180) * 0.0012);
+  const factor = Math.exp(clamp(event.deltaY, -180, 180) * 0.0019);
   zoomAt(factor,event.clientY);
 }, { passive: false });
 
@@ -709,7 +709,7 @@ function resetGestureVisuals() {
 function updateGestureChipForPose(pose, hasMetrics) {
   switch (pose) {
     case 'open':
-      setGestureChip('✋ 正在转动');
+      setGestureChip(scene.dispersed?'✊ 握拳聚回':'✋ 移动旋转 · 停稳散开');
       break;
     case 'pinch':
       setGestureChip('🤏 抬高拉近 · 放低推远');
@@ -721,7 +721,7 @@ function updateGestureChipForPose(pose, hasMetrics) {
       setGestureChip('✊ 握紧，再等一小会儿');
       break;
     case 'victory':
-      setGestureChip('✌️ 换一种光');
+      setGestureChip('✌️ 保持 1.5 秒重播');
       break;
     case 'ily':
       setGestureChip('🤟 收到你的心意了');
@@ -772,7 +772,44 @@ function gestureDragActiveOrPointer() {
   return activePointers.size > 0 || keyboardDragging;
 }
 
+const buttons = [...document.querySelectorAll('.worlds button')];
+const verse=document.querySelector('.verse');
+verse.querySelector('strong').textContent='致 '+data.to;
+verse.querySelector('p').textContent=data.msg.replace(/([，。！？])/g,'$1\n').trim();
+verse.querySelector('small').textContent='— '+data.from;
+function theme(i){
+  scene.theme=i;
+  scene.setPalette(i);
+  document.body.dataset.theme=i;
+  buttons.slice(0,3).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+}
+buttons.slice(0,3).forEach((b,i)=>b.onclick=()=>theme(i));
+theme(0);
+function disperse(flag){
+  if(flag && scene.progress<1) {
+    scene.scatter=1-scene.progress;
+    revealStart=-Infinity;
+  }
+  scene.dispersed=flag;
+  buttons[3].textContent=flag?'✧ 聚回':'✧ 散开';
+}
+buttons[3].onclick=()=>disperse(!scene.dispersed);
+function replay(){
+  if(!entered || modalOpen)return;
+  disperse(false);
+  scene.scatter=0;
+  revealStart=performance.now();
+  scene.progress=0;
+  framingBias=0;
+  view.reset();
+  ui.hideStageNote();
+  audio.uiClick();
+}
+buttons[4].onclick=replay;
+let stillSince, replayed;
 function enterGesturePose(pose, metrics, now) {
+  stillSince=now;
+  replayed=false;
   switch (pose) {
     case 'open':
       if (!gestureDragActiveOrPointer()) {
@@ -907,6 +944,8 @@ function updateGestureOpen(metrics, now) {
   }
   const dxNorm = -(metrics.palm.x - palmPrev.x);
   const dyNorm = metrics.palm.y - palmPrev.y;
+  if(Math.hypot(dxNorm,dyNorm)>.012)stillSince=now;
+  if(now-stillSince>1050)disperse(true);
   palmPrev.x = metrics.palm.x;
   palmPrev.y = metrics.palm.y;
   const sensitivityFactor = 0.85 + gestureSensitivity * 0.075;
@@ -939,6 +978,7 @@ function updateGestureFist(now) {
   setGestureChip('✊ 握紧，再等一小会儿');
   if (!fistFired && now - fistStart >= gestureFistRequired()) {
     fistFired = true;
+    disperse(false);
     ui.hideStageNote();
     void eggDirector.triggerAction('snow');
   }
@@ -1019,6 +1059,7 @@ function handleGestureFrame(rawFrame) {
     if (metrics) updateGestureFist(now);
     else updateGestureChipForPose('fist', false);
   } else if (pose === 'victory' || pose === 'ily') {
+    if(pose==='victory' && now-stillSince>1450 && !replayed){replayed=true;replay();}
     updateGestureChipForPose(pose, Boolean(metrics));
   }
 }

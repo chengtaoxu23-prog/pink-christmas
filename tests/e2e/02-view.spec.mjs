@@ -82,7 +82,7 @@ test.describe('scene view controls', () => {
     await page.waitForTimeout(250);
     const rotated = await view(page);
 
-    // Dragging 200px right maps to theta -= 200 * 0.0052 = -1.04 rad (plus inertia).
+    // Dragging 200px right maps to theta -= 200 * 1.55 * 0.0052 = -1.612 rad (plus inertia).
     expect(rotated.theta, 'horizontal drag rotates theta').toBeLessThan(start.theta - 0.85);
     expect(Math.abs(rotated.phi - start.phi), 'horizontal drag leaves phi alone').toBeLessThan(0.02);
     expect(rotated.dragging, 'drag ended on pointerup').toBe(false);
@@ -124,7 +124,7 @@ test.describe('scene view controls', () => {
     await page.mouse.wheel(0, -300);
     await page.waitForTimeout(650);
     const zoomedIn = await view(page);
-    // exp(-180 * 0.0012) = 0.8057
+    // exp(-180 * 0.0019) ≈ 0.7103
     expect(zoomedIn.zoom, 'wheel up zooms in').toBeLessThan(0.9);
     expect(zoomedIn.zoom).toBeGreaterThan(0.7);
     expect(zoomedIn.radius, 'radius eases toward zoomFactor * baseDistance').toBeCloseTo(

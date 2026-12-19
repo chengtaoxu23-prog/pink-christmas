@@ -1,3 +1,4 @@
+import {festival} from './Festival.js';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -21,7 +22,7 @@ export const TREE = Object.freeze({
 export const FRAME = Object.freeze({
   targetY: 2.83,
   radiusX: 2.7,
-  radiusY: 3.72,
+  radiusY: 3.52,
 });
 
 export const QUALITY_PRESETS = Object.freeze({
@@ -260,7 +261,7 @@ export class ChristmasScene {
 
     this.composer = new EffectComposer(this.renderer);
     this.renderPass = new RenderPass(this.scene, this.camera);
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.155, 0.51, 1.05);
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), .045, .28, 1.65);
     this.outputPass = new OutputPass();
     this.composer.addPass(this.renderPass);
     this.composer.addPass(this.bloomPass);
@@ -274,6 +275,8 @@ export class ChristmasScene {
     this.world.add(this.treeGroup);
 
     this.progress = 0;
+    this.scatter = 0;
+    this.festival = festival(this);
     this.winter = buildWinter(this);
     this.petals = buildPetals(this);
     this.silk = silk(this);
@@ -316,7 +319,7 @@ export class ChristmasScene {
         const p = surfacePoint(t, angle, 0.16 + rng() * 0.1, 1.1);
         data.push({
           position: p.position,
-          size: 0.055 + rng() * 0.085,
+          size: 0.025 + rng() * 0.035,
           phase: rng(),
           seed: rng(),
           palette: Math.floor(rng() * 3),
@@ -382,7 +385,7 @@ export class ChristmasScene {
           float d = length(uv)*1.58;
           float a = 1.-smoothstep(.015,.5,d);
           a = pow(a, 1.15) + .31 * pow(vTwinkle, 4.) * exp(-80.*min(uv.x,uv.y)-5.*d);
-          gl_FragColor = vec4(vColor * (1.72 + vTwinkle * 1.93), a * 0.95);
+          gl_FragColor = vec4(vColor * (.65 + vTwinkle * .66), a * 0.95);
         }
       `,
       transparent: true,
@@ -921,11 +924,11 @@ export class ChristmasScene {
       roughness: 0.18,
       metalness: 0.1,
       emissive: sRGB('#ffc177'),
-      emissiveIntensity: 1.15,
+      emissiveIntensity: .035,
       envMapIntensity: 1.4,
     });
     this._thread(group);
-    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.145, 2), material);
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.117, 0), material);
     group.add(core);
     const ringMaterial = new THREE.MeshStandardMaterial({
       color: '#edc07a',
@@ -1265,6 +1268,7 @@ export class ChristmasScene {
   }
 
   pickAt(clientX, clientY, width = window.innerWidth, height = window.innerHeight) {
+    if(this.scatter>.1)return null;
     this.ndc.set((clientX / width) * 2 - 1, -((clientY / height) * 2 - 1));
     this.camera.updateMatrixWorld();
     this.raycaster.setFromCamera(this.ndc, this.camera);
@@ -1419,10 +1423,16 @@ export class ChristmasScene {
     const t = this.time;
     const quality = this.quality;
 
-    const p = this.progress;
+    const speed=this.reducedMotion?1:dt/(this.dispersed?1.95:3.7);
+    this.scatter=THREE.MathUtils.clamp(this.scatter+(this.dispersed?speed:-speed),0,1);
+    const phase=this.dispersed?0:Math.max(this.scatter,1-this.progress);
+    this.heart=THREE.MathUtils.smoothstep(phase,.51,.69)*(1-THREE.MathUtils.smoothstep(phase,.77,.97));
+    const p = this.progress*(1-this.scatter);
+    this.festival(t);
     this._storm += ((t < this._stormUntil ? 1 : 0) - this._storm) * (1 - Math.exp(-dt * 2));
     this.winter(t,p);
     this.petals(t,p);
+    this.stand.visible = false;
     this.stand.scale.setScalar(Math.max(.0001,THREE.MathUtils.smoothstep(p,.26,.54)));
     this.silk(t,p);
     this.fairyLights.visible = p > .53;
@@ -1455,6 +1465,7 @@ export class ChristmasScene {
 
     for (const item of this.heroItems.values()) {
       const active = item.visible;
+      if (item.kind !== 'envelope') item.group.visible=active && (item.kind==='star'||this._isFacingCamera(item));
       const targetHover = active && this.hoverId === item.id ? 1 : 0;
       item.hover += (targetHover - item.hover) * (1 - Math.exp(-dt * 10));
 
@@ -1497,7 +1508,7 @@ export class ChristmasScene {
 
       const pulse = 0.84 + 0.16 * Math.sin(t * 1.55 + item.phase);
       const foundBoost = item.found ? 1.12 : 1;
-      item.glow.material.opacity = item.baseGlowOpacity * pulse * foundBoost * appear * (0.72 + item.hover * 0.52);
+      item.glow.material.opacity = item.baseGlowOpacity * .28 * pulse * foundBoost * appear * (0.72 + item.hover * 0.52);
       if (item.kind === 'star') {
         // Turn the star toward the viewer while keeping it physically attached
         // to the tree, so its silhouette stays a star at every orbit angle.

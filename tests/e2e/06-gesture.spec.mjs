@@ -51,7 +51,7 @@ test.describe('gesture logic (synthetic frames)', () => {
     await feed(page, feeder.sequence(POSE.open, 4, { wrist: [0.45, 0.66] }));
     const settled = await readGestureState(page);
     expect(settled.state.pose, 'open palm pose is recognised').toBe('open');
-    expect(settled.state.chip).toBe('✋ 正在转动');
+    expect(settled.state.chip).toBe('✋ 移动旋转 · 停稳散开');
     expect(settled.cursor.hidden, 'open palm uses drag, never the star cursor').toBe(true);
     expect(await page.evaluate(() => window.__giftTest.view.dragging), 'open palm holds a drag').toBe(true);
 
@@ -321,7 +321,7 @@ test.describe('gesture logic (synthetic frames)', () => {
     });
     const victory = await readGestureState(page);
     expect(victory.state.pose).toBe('victory');
-    expect(victory.state.chip).toBe('✌️ 换一种光');
+    expect(victory.state.chip).toBe('✌️ 保持 1.5 秒重播');
     expect(victory.progress.found.lights).toBe(true);
     expect(await page.evaluate(() => document.documentElement.dataset.palette)).toBe('champagne');
     expect(await page.evaluate(() => window.__giftTest.director.paletteIndex)).toBe(1);
@@ -353,4 +353,19 @@ test.describe('gesture logic (synthetic frames)', () => {
 
     expectCleanDiagnostics(diag, origin);
   });
+});
+
+test('still palm scatters, fist gathers and held victory replays',async({page})=>{
+  await openForGesture(page);
+  const feeder=makeGestureFeeder({start:90000});
+  for(const pose of [POSE.open,POSE.fist,POSE.victory]){
+    await feed(page,feeder.sequence(pose,62,{wrist:[.5,.66]}));
+    if(pose===POSE.open){
+      await page.waitForFunction(()=>__giftTest.scene.scatter===1);
+      await page.waitForTimeout(500);
+      expect(await page.evaluate(()=>__giftTest.scene.scatter)).toBe(1);
+    }else if(pose===POSE.fist){
+      await page.waitForFunction(()=>__giftTest.scene.scatter===0);
+    }else expect(await page.evaluate(()=>__giftTest.scene.progress)).toBeLessThan(.5);
+  }
 });

@@ -4,15 +4,16 @@ import * as T from 'three';
 export function silk(s) {
   const fabric = new T.Group();
   s.treeGroup.add(fabric);
+  fabric.renderOrder=2;
   const uniforms = { reveal:{value:0}, clock:{value:0} };
   for (let k=0;k<2;k++) {
     const xyz=[],uv=[],indices=[];
     for(let i=0;i<=512;i++){
-      const u=i/512, a=16.8*u+.1+k*.065;
-      const h=.045+.89*u+.032*Math.sin(3*a+.6)+.013*Math.sin(a*5)+k*.027;
+      const u=i/512, a=21.4*u+.1+k*.065;
+      const h=.045+.89*u+.016*Math.sin(2*a+.6)+.008*Math.sin(a*4)+k*.027;
       for(let j=0;j<=12;j++){
         const v=j/12-.5, w=v*(.29-.16*u)*(k?.38:1), twist=Math.sin(a*1.7)*.94;
-        const r=1.95*Math.pow(1-h,.9)+.36-.17*u+.054*Math.sin(a*4)+w*Math.sin(twist)+.02*Math.sin(13*v+a);
+        const r=1.95*Math.pow(1-h,.9)+.43-.23*u+.054*Math.sin(a*4)+w*Math.sin(twist)+.02*Math.sin(13*v+a);
         xyz.push(r*Math.cos(a), .62+4.7*h+w*Math.cos(twist), r*Math.sin(a));
         uv.push(u,v+.5);
         const b=i*13+j;
@@ -32,7 +33,9 @@ export function silk(s) {
         float fold=sin(v*18.+st.x*93.);
         float spark=pow(max(0.,cos(st.x*116.-clock*1.6)),16.);
         vec3 c=mix(vec3(1.,.32,.42),vec3(1.8,1.05,.64),seam);
-        float alpha=.25+.11*fold+.07*cos(v*89.)+.54*seam;
+        float silk=exp(-abs(v-.5-.14*sin(st.x*56.+clock))*16.);
+        float alpha=.13+.1*fold+.12*cos(v*89.)+.55*seam+.51*silk;
+        c+=vec3(.77,.31,.27)*silk*(1.+spark*2.);
         gl_FragColor=vec4(c*(1.+spark*.9+.14*fold),alpha*smoothstep(st.x,st.x+.08,reveal));
       }`});
     fabric.add(new T.Mesh(g,mat));
@@ -41,7 +44,7 @@ export function silk(s) {
   s.scene.add(arcs);
   for(let i=0;i<22;i++){
     const geom=new T.PlaneGeometry(1,1,160,1);
-    const mat=new T.ShaderMaterial({uniforms:{phase:{value:i},p:{value:0}},transparent:true,
+    const mat=new T.ShaderMaterial({uniforms:{fade:{value:1},phase:{value:i},p:{value:0}},transparent:true,
       depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
       vertexShader:`uniform float phase,p; varying vec2 st;
         void main(){
@@ -53,16 +56,16 @@ export function silk(s) {
           pos.y+=(uv.y-.5)*(.049+.23*mod(phase,2.))*uv.x;
           gl_Position=projectionMatrix*pos;
         }`,
-      fragmentShader:`varying vec2 st; uniform float p;
+      fragmentShader:`varying vec2 st; uniform float p,fade;
         void main(){
           float f=pow(1.-abs(st.y*2.-1.),3.)*st.x*st.x;
-          gl_FragColor=vec4(4.4,2.21,1.09,f*smoothstep(.01,.25,p)*(1.-smoothstep(.74,1.,p)));
+          gl_FragColor=vec4(4.4,2.21,1.09,fade*f*smoothstep(.01,.25,p)*(1.-smoothstep(.74,1.,p)));
         }`});
     const arc=new T.Mesh(geom,mat);arc.frustumCulled=false;arcs.add(arc);
   }
   return (t,p)=>{
     uniforms.clock.value=t;uniforms.reveal.value=(p-.46)*2.2;
     arcs.visible=p>0&&p<1;
-    if(arcs.visible)for(const a of arcs.children)a.material.uniforms.p.value=p;
+    if(arcs.visible)for(const a of arcs.children){a.material.uniforms.p.value=p;a.material.uniforms.fade.value=.26*(1-s.heart)**3;}
   };
 }

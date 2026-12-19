@@ -1,142 +1,109 @@
-import * as THREE from 'three';
+import * as T from 'three';
 
-// A curved, cleft cherry petal. Its origin sits at the calyx so flowers
-// unfold from a shared point even though the petals fly independently.
-function petalGeometry() {
-  const geo = new THREE.InstancedBufferGeometry();
-  const points = [], uv = [], indices = [];
-  for (let j = 0; j <= 4; j++) {
-    const v = j / 4;
-    for (let i = 0; i <= 6; i++) {
-      const x = (i - 3) / 3;
-      const width = [0.045, 0.23, 0.345, 0.36, 0.235][j];
-      const y = v - Math.pow(v, 4) * (0.105 * x ** 4 + (i === 3 ? 0.09 : 0));
-      points.push(x * width, y, v * (0.19 * x * x + 0.06 * x) + 0.24 * Math.sin(y * 2.4) - 0.12 * y);
-      uv.push(x, v);
-      const a = 7 * j + i;
-      if (i && j) indices.push(a - 8, a - 7, a, a - 8, a, a - 1);
-    }
-  }
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setIndex(indices);
-  geo.computeVertexNormals();
-  return geo;
-}
-
+// A single continuous density field, plus a winding stream of brighter grains.
 export function buildPetals(s) {
-  const geo = petalGeometry();
-  const roots = [], axes = [], colors = [], seeds = [];
-  let state = 57688;
-  function random() {
-    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
-    return state / 4294967296;
-  }
-  const tau = Math.PI * 2;
-  const count = s.qualityName === 'low' ? 3100 : 4450;
-  for (let i = 0; i < count + 600; i++) {
-    const core = i >= count;
-    const a = random() * tau;
-    const h = 1 - Math.sqrt(1 - random());
-    const r = 1.95 * (1 - h) ** 0.9 + 0.025;
-    const x = Math.cos(a), z = Math.sin(a);
-    // Interference between oblique waves breaks the silhouette into sprays.
-    const tuft = 0.45 * Math.sin(a * 9 + h * 25 + Math.sin(a * 4 - h * 22) * 3)
-      + 0.32 * Math.sin(a * 15 - h * 51) + 0.23 * Math.cos(a * 22 + h * 68);
-    const depth = random() ** 2 * 0.51;
-    const edge = Math.min(1, (1 - h) * 6);
-    const radius = core ? r * Math.sqrt(random()) * .84 : r + edge * (0.115 + 0.185 * tuft - depth);
-    const y = 0.62 + 4.7 * h + edge * (depth * 0.31 - 0.095 * tuft - 0.055 * random());
-    const size = (0.115 + random() * 0.105) * (0.68 + 0.32 * edge);
-    const pitch = 0.46 + (random() - 0.5) * 1.7;
-    const yaw = a + (random() - 0.5) * 1.65;
-    const phase = random() * tau;
-    const tone = THREE.MathUtils.clamp(0.1 + 0.37 * h + 0.43 * random() + tuft * 0.32 - depth, 0, 1);
-    const color = new THREE.Color('#cf1659').lerp(new THREE.Color('#ff7eaf'), Math.min(tone * 2, 1))
-      .lerp(new THREE.Color('#ffebdc'), Math.max(0, tone * 2 - 1));
-    color.multiplyScalar((1.18 + tuft * 0.43) * Math.exp(-4.8 * depth) *
-      (0.79 + 0.21 * x + 0.15 * Math.sin(h * 16 + 4 * a)));
-    if (core) color.multiplyScalar(.35);
-    const petals = random() < 0.7 ? 5 : 3;
-    for (let j = 0; j < petals; j++) {
-      roots.push(radius * x, y, radius * z, size * (0.8 + 0.4 * random()));
-      axes.push(yaw, pitch, phase + tau * j / petals + 0.23 * random(), random() * 0.72);
-      colors.push(color.r, color.g, color.b);
-      seeds.push(random(), random(), random(), random());
+  let seed=1225;
+  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const g=new T.BufferGeometry(), xyz=[], seeds=[];
+  const count=s.qualityName==='low'?36000:54000;
+  for(let i=0;i<count;i++){
+    const ribbon=i<count*.18;
+    let h=1-Math.sqrt(1-rnd()), a=rnd()*6.283;
+    const jitter=rnd()+rnd()+rnd()-1.5;
+    let r=1.95*(1-h)**.9+.025;
+    if(ribbon){
+      a=21.4*h+.1+jitter*.08;
+      h=.045+.89*h+.016*Math.sin(2*a+.6)+.008*Math.sin(a*4)+.066*jitter;
+      r=1.95*Math.max(0,1-h)**.9+.43-.23*h+.054*Math.sin(a*4)+.12*(rnd()-.5);
+    }else{
+      const tuft=.12*Math.sin(9*a+18*h+2*Math.sin(4*a-20*h))+.068*Math.sin(19*a-51*h);
+      r=(r+(.15+tuft)*Math.min(1,6*(1-h)))*(rnd()<.38?Math.sqrt(rnd()):.95+.18*jitter);
+      h+=.024*jitter-.055*tuft;
     }
+    xyz.push(r*Math.cos(a),.62+4.7*h,r*Math.sin(a));
+    seeds.push(rnd(),rnd(),rnd(),+ribbon);
   }
-  for (const [name, data, n] of [['root', roots, 4], ['axis', axes, 4], ['tint', colors, 3], ['seed', seeds, 4]]) {
-    geo.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(data), n));
-  }
-  geo.instanceCount = roots.length / 4;
-  const uniforms = { start: { value: 0 }, time: {value: 0}, progress: {value: 0}, palette: {value: new THREE.Color()} };
-  const material = new THREE.ShaderMaterial({
-    uniforms, side: THREE.DoubleSide,
-    vertexShader: `
-      uniform float time, progress, start;
-      attribute vec4 root, axis, seed;
-      attribute vec3 tint;
-      varying vec2 coord;
-      varying vec3 shade, N, V;
-      mat2 turn(float a) { float c=cos(a), b=sin(a); return mat2(c,b,-b,c); }
+  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+  g.setAttribute('seed',new T.Float32BufferAttribute(seeds,4));
+  const uniforms={heart:{value:0},time:{value:0},p:{value:0},scale:{value:1},theme:{value:0},tint:{value:new T.Color()}};
+  // Deep coloured mist absorbs light from the far side. No opaque cone.
+  const mistGeo=new T.BufferGeometry();
+  mistGeo.setAttribute('position',new T.Float32BufferAttribute(xyz.slice(Math.floor(count*.2)*3,Math.floor(count*.28)*3),3));
+  const mist=new T.Points(mistGeo,new T.ShaderMaterial({
+    uniforms,transparent:true,depthWrite:false,
+    vertexShader:`uniform float scale;void main(){
+      vec4 mv=modelViewMatrix*vec4(position*vec3(.93,1.,.93),1.);
+      gl_Position=projectionMatrix*mv;
+      gl_PointSize=.42*scale/max(1.,-mv.z);
+    }`,
+    fragmentShader:`uniform float theme,p;void main(){
+      vec2 q=gl_PointCoord-.5;
+      vec3 c=theme<.5?vec3(.087,.004,.04):theme<1.5?vec3(.072,.021,.002):vec3(.009,.019,.075);
+      gl_FragColor=vec4(c,exp(-dot(q,q)*18.)*.15*smoothstep(.55,.96,p));
+    }`
+  }));
+  mist.renderOrder=-1;s.treeGroup.add(mist);
+  const points=new T.Points(g,new T.ShaderMaterial({
+    uniforms,transparent:true,depthWrite:false,blending:T.NormalBlending,
+    vertexShader:`
+    attribute vec4 seed;
+    uniform float time,p,scale,theme,heart;
+    uniform vec3 tint;
+    varying vec3 light;
+    varying float energy;
+    void main(){
+      vec3 pos=position;
+      float h=pos.y/5.5;
+      float delay=.25*seed.z+.32*h;
+      float flight=1.-smoothstep(delay*.49,.54+delay*.79,p);
+      float angle=atan(pos.z,pos.x)+flight*(8.+seed.y*5.+time*.21);
+      float radius=length(pos.xz)+flight*(1.3+seed.x*8.);
+      pos.xz=radius*vec2(cos(angle),sin(angle));
+      pos.y=mix(pos.y,3.+(fract(seed.y*63.)-.5)*10.+sin(time+seed.z*40.),flight);
+      pos+=.019*sin(time*1.6+pos.zxy*6.+seed.xyz*20.);
+      vec4 mv=modelViewMatrix*vec4(pos,1.);
+      float a=seed.x*6.283;
+      float b=seed.z*6.283;
+      float r=.11*(.65+.36*sqrt(seed.y))+.016*cos(b);
+      vec2 love=vec2(16.*pow(abs(sin(a)),3.)*sign(sin(a)),13.*cos(a)-5.*cos(2.*a)-2.*cos(3.*a)-cos(4.*a));
+      float fit=min(1.,1.36*projectionMatrix[1][1]/projectionMatrix[0][0]);
+      vec3 target=vec3(love*r*fit+vec2(.09*sin(b),.25),-11.+.4*sin(b));
+      mv.xyz=mix(mv.xyz,target,heart*(.96+.04*seed.z));
+      gl_Position=projectionMatrix*mv;
+      float tw=.5+.5*sin(time*(1.+seed.z*2.)+seed.x*100.);
+      float hot=pow(seed.y,12.);
+      float size=(.011+.013*seed.x+.009*hot)*(.9+.18*tw);
+      gl_PointSize=clamp(size*scale/max(1.,-mv.z),1.35,9.);
+      vec3 rose=mix(vec3(.84,.019,.17),vec3(1.,.29,.55),seed.z*seed.z);
+      vec3 gold=mix(vec3(.96,.18,.014),vec3(1.,.81,.27),seed.z);
+      vec3 gala=.5+.49*cos(vec3(0.,2.,4.)+seed.z*6.28+h*3.);
+      light=theme<.5?rose:theme<1.5?gold:gala*gala;
+      light=mix(light,vec3(1.,.66,.42),hot*.58+seed.w*.37)*tint;
+      light=mix(light,vec3(1.,.64,.78),.15*heart);
+      energy=(.12+.46*tw+hot*1.8)*(.55+.55*seed.w+.3*h);
+      energy*=mix(.64-.34*h+.28*seed.w,.85,flight)*(1.-.58*heart);
+      energy*=mix(.33,1.,smoothstep(.3,2.,-mv.z));
+    }`,
+    fragmentShader:`
+      varying vec3 light;
+      varying float energy;
       void main(){
-        coord = uv;
-        vec3 center = root.xyz;
-        float flight = 0.;
-        float breeze = sin(time*1.6+root.y*4.+axis.x*3.)*.055;
-        if(progress < 1.){
-          float delay = 0.23*seed.w + 0.36*(root.y-0.5)/5.;
-          flight = 1.-smoothstep(delay*.63, .53+delay*.78, progress);
-          float wide = smoothstep(.15, .96, flight);
-          float speed = .14+.18*seed.w;
-          float angle = atan(root.z,root.x) + flight*(7.+3.*seed.x)
-            + wide*(mod(start*speed+6.28*seed.y,6.2831853)+(time-start)*speed);
-          float radial = length(root.xz) + flight*(1.6+seed.y*2.1) + wide*seed.z*9.;
-          center.xz = radial*vec2(cos(angle),sin(angle));
-          center.y = mix(root.y, 3.+9.*(seed.x-.5)+sin(time+10.*seed.z), wide)
-            + flight*(1.-flight)*sin(seed.w*27.+time)*4.;
-        }
-        vec3 front = vec3(cos(axis.x)*cos(axis.y),sin(axis.y),sin(axis.x)*cos(axis.y));
-        vec3 right = vec3(sin(axis.x),0.,-cos(axis.x));
-        mat3 basis = mat3(right,cross(front,right),front);
-        vec3 pos = position, n = normal;
-        mat2 tilt = turn(axis.w+breeze+flight*(mod(start*1.9,6.2831853)+(time-start)*1.9+seed.x*9.));
-        mat2 spin = turn(axis.z+flight*(seed.y*7.+mod(start,6.2831853)+time-start));
-        pos.yz = tilt*pos.yz; n.yz = tilt*n.yz;
-        pos.xy = spin*pos.xy; n.xy = spin*n.xy;
-        float size = root.w * (1.-.42*flight*(1.-seed.y)) * (1.-smoothstep(.1,.94,flight)*(.96-.63*pow(seed.w,5.)));
-        vec4 view = modelViewMatrix*vec4(center+basis*pos*size,1.);
-        N = normalMatrix*basis*n;
-        V = -view.xyz;
-        shade = mix(tint, vec3(1.3,.26,.49)+vec3(.5)*seed.z, flight*.65);
-        gl_Position = projectionMatrix*view;
-      }`,
-    fragmentShader: `
-      uniform vec3 palette;
-      varying vec2 coord;
-      varying vec3 shade, N, V;
-      void main(){
-        vec3 n = normalize(N), v = normalize(V);
-        if(dot(n,v)<0.) n = -n;
-        vec3 l = normalize(vec3(.62,.74,.52));
-        float silk = pow(max(dot(n,normalize(l+v)),0.),14.);
-        float light = .57+.57*max(dot(n,l),0.)+.24*abs(dot(n,l));
-        float edge = smoothstep(.91,1.,max(abs(coord.x),coord.y));
-        float vein = cos(28.*coord.x+2.*sin(coord.y*5.+coord.x*3.));
-        vec3 c = shade * light * (.31+.89*coord.y+.04*vein);
-        c += sqrt(shade)*vec3(.36,.24,.19)*(silk+.53*edge+pow(1.-dot(n,v),3.));
-        gl_FragColor = vec4(c*palette,1.);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
+        vec2 q=abs(gl_PointCoord-.5)*2.;
+        float d=dot(q,q);
+        float a=exp(-d*6.)+.15*exp(-d*2.)+.32*exp(-min(q.x,q.y)*32.-d*4.);
+        gl_FragColor=vec4(light*(.5+.52*min(1.,energy)),(1.-smoothstep(.32,.87,d))*(.24+.69*min(1.,energy*2.)));
       }`
-  });
-  const flowers = new THREE.Mesh(geo, material);
-  flowers.frustumCulled = false;
-  s.treeGroup.add(flowers);
-  return (time, p) => {
-    uniforms.progress.value = p;
-    uniforms.time.value = s.reducedMotion ? 0 : time;
-    if (p === 0) uniforms.start.value = uniforms.time.value;
-    if (s._paletteTint) uniforms.palette.value.copy(s._paletteTint);
+  }));
+  points.frustumCulled=false;
+  points.renderOrder=3;
+  s.treeGroup.add(points);
+  return (time,p)=>{
+    mist.visible=p>.55;
+    uniforms.heart.value=s.heart||0;
+    uniforms.p.value=p;
+    uniforms.time.value=s.reducedMotion?0:time;
+    uniforms.theme.value=s.theme||0;
+    uniforms.tint.value.copy(s._paletteTint);
+    uniforms.scale.value=s.height*s.dpr*.5/Math.tan(T.MathUtils.degToRad(s.camera.fov)*.5);
   };
 }

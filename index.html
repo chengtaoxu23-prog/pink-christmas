@@ -21,7 +21,7 @@
   <a class="skip-link" href="#enter-btn">跳到礼物</a>
 
   <div id="app" class="app" role="main" data-entered="false">
-    <canvas id="scene" class="scene-canvas" role="img" aria-label="一棵由樱花花瓣和金边轻纱组成的粉色圣诞树，周围飘着雪，树下有三只礼物盒。" aria-describedby="scene-help"></canvas>
+    <canvas id="scene" class="scene-canvas" role="img" aria-label="一棵由星尘和金边轻纱组成的粉色圣诞树，周围飘着雪，树下有三只礼物盒。" aria-describedby="scene-help"></canvas>
     <div class="atmosphere" aria-hidden="true">
       <div class="atmosphere__moon"></div>
       <div class="atmosphere__bokeh atmosphere__bokeh--one"></div>
@@ -63,6 +63,8 @@
       </div>
     </header>
 
+    <div class="worlds" aria-label="切换场景"><button>樱雪</button><button>鎏金</button><button>焰火</button><button id="scatter">✧ 散开</button><button title="保持剪刀手 1.5 秒重播">↻ 重播</button></div>
+    <aside class="verse"><i>Merry Christmas</i><strong></strong><p></p><small></small></aside>
     <div class="stage-note" id="stage-note" aria-hidden="true">
       <span>拖动旋转</span><i></i><span>滚轮 / 双指缩放</span><i></i><span>点击发亮的挂饰</span>
     </div>
@@ -139,7 +141,7 @@
         <div class="gesture-guide" aria-label="手势说明">
           <div class="gesture-guide__row">
             <span class="gesture-guide__glyph">✋</span>
-            <span><b>张开手掌移动</b><em>抓住空气，转动这棵树</em></span>
+            <span><b>张开手掌移动</b><em>移动旋转 · 停稳散开 · 握拳聚回</em></span>
           </div>
           <div class="gesture-guide__row">
             <span class="gesture-guide__glyph">☝</span>
@@ -289,7 +291,7 @@
       <h2 class="dialog__title" id="camera-title">把手伸给这棵树</h2>
       <p class="dialog__lede">打开摄像头后，你可以在空气里转动它、缩放它，再点亮藏在树上的秘密。</p>
       <ul class="camera-points">
-        <li><span>✋</span><p><b>张开手掌</b>，像隔空抓住它一样转动。</p></li>
+        <li><span>✋</span><p><b>张开手掌</b>，移动旋转，停稳一秒散开，握拳聚回。保持剪刀手 1.5 秒重播。</p></li>
         <li><span>☝</span><p><b>指向一颗星</b>，停一下，再轻轻碰它。</p></li>
         <li><span>🤏</span><p><b>拇指和食指捏合</b>，再上下移动，拉近或推远。</p></li>
       </ul>

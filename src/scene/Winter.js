@@ -22,7 +22,7 @@ const noise = /* glsl */`
 const heavens = /* glsl */`
   ${noise}
   uniform float time;
-  uniform vec2 shift;
+  uniform vec2 shift; uniform float theme;
   varying vec2 screen;
   float stars(vec2 uv,float density,float threshold,float size){
     vec2 g=mat2(.8,.6,-.6,.8)*uv*density;
@@ -58,8 +58,11 @@ const heavens = /* glsl */`
     c+=vec3(.25,.108,.19)*exp(-abs(screen.y+.23)*8.);
     float s=stars(v,357.,.68,.18)*(.15+band*1.5)*detail+
             stars(v,133.,.82,.105)*(.6+band)+stars(v,39.,.83,.046)*2.8;
-    c*=.42;
-    c+=mix(vec3(.61,.76,1.),vec3(1.,.79,.65),dust)*s;
+    c*=.265;
+    c+=mix(vec3(.61,.76,1.),vec3(1.,.79,.65),dust)*s*.54;
+    c+=vec3(.035,.009,.06)*(.5+.5*sin(v.x*9.+time*.24+fog*4.));
+    if(theme>.5 && theme<1.5)c=vec3(c.b*.74,c.r*.62,c.g*.48);
+    if(theme>1.5)c=c.bgr*vec3(.22,.67,1.48);
     gl_FragColor=vec4(c,1.);
   }
 `;
@@ -161,7 +164,7 @@ export function buildWinter(s) {
   field.minFilter=field.magFilter=T.LinearFilter;
   field.needsUpdate=true;
   const u={
-    field:{value:field},shift:{value:new T.Vector2()},time:{value:0},scale:{value:1},
+    theme:{value:0},field:{value:field},shift:{value:new T.Vector2()},time:{value:0},scale:{value:1},
     gold:{value:0},storm:{value:0},density:{value:.45}
   };
   const sky=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
@@ -210,8 +213,9 @@ export function buildWinter(s) {
   return (time,p)=>{
     u.time.value+=(time-previous)*(s.reducedMotion ? .09 : 1)*(1+2.4*s._storm);
     previous=time;
+    u.theme.value=s.theme||0;
     u.storm.value=s._storm;
-    u.gold.value+=((s._goldSnow?1:0)-u.gold.value)*.08;
+    u.gold.value+=((s._goldSnow||s.theme===1?1:0)-u.gold.value)*.08;
     u.density.value=.43*s.quality.snow+.16*(1-p);
     u.scale.value=s.height*s.dpr*.5/Math.tan(T.MathUtils.degToRad(s.camera.fov)*.5);
     const {x,y}=s.camera.position;

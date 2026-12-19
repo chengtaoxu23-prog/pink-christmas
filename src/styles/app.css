@@ -3779,3 +3779,26 @@ html.no-js :is(.hud, .stage-note, .wish-star-layer, .whisper, .dock, .toast-regi
   .hud {padding-top:5px}
 }
 .dialog .dialog__close {min-width:46px;min-height:46px}
+.worlds,.verse {position:fixed;z-index:5;color:#ffdfec;transition:opacity .7s;opacity:0;visibility:hidden}
+body:not(.unfolding) .is-entered :is(.worlds,.verse){opacity:1;visibility:visible}
+.stage-note {display:none}
+.worlds {left:50%;top:calc(18px + var(--safe-top));transform:translateX(-50%);display:flex;background:#170f26a6;border:1px solid #ffdace40;border-radius:40px;padding:4px;backdrop-filter:blur(16px)}
+.worlds button{cursor:pointer;white-space:nowrap;border-radius:30px;font-size:14px;letter-spacing:.08em;padding:10px 18px;color:inherit}
+.worlds button[aria-pressed=true]{background:#ffcee0;color:#401528}
+#scatter{color:#ffda98}
+.verse{right:3vw;top:49%;transform:translateY(-50%);width:24vw;max-height:64vh;overflow:auto;overflow-wrap:anywhere;font:clamp(18px,1.65vw,32px)/1.85 "Songti SC",serif;text-shadow:0 2px 8px #16061a,0 0 20px #150c24}
+.verse i{display:block;font:italic 3.2vw "Snell Roundhand",cursive;margin-bottom:20px}
+.verse p{white-space:pre-line;margin:18px 0}
+.verse small{font-size:.72em}
+body[data-theme="1"] :is(.verse,.worlds){color:#ffe2aa}
+body[data-theme="2"] .verse{color:#e0faff}
+@media(max-aspect-ratio: 6/5){
+ .verse{writing-mode:vertical-rl;right:2vw;width:auto;max-width:2em;top:42%;font:17px/1.65 "Songti SC",serif;overflow:auto;max-height:45vh}
+ .verse p{white-space:normal;margin:0;letter-spacing:.13em}
+ .verse :is(strong,i,small){display:none}
+ .worlds{top:calc(66px + var(--safe-top))}
+ .worlds button{font-size:13px;padding:8px 13px}
+}
+@media(max-height:520px){.worlds{top:6px}.worlds button{padding:6px 9px}.verse{font-size:14px}}
+@media(min-aspect-ratio:6/5){.worlds{left:2vw;top:48%;transform:translateY(-50%);flex-direction:column;gap:5px;border-radius:25px}.worlds button{padding:12px 16px}}
+@media(max-aspect-ratio:6/5){.worlds{top:calc(61px + var(--safe-top));padding:2px}.worlds button{font-size:12px;padding:6px 9px}.verse{font-size:15px;right:1vw}}
