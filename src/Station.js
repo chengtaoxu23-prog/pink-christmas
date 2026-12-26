@@ -107,13 +107,13 @@ export function station(s,canvas,audio,fx,data,letter,photos,params){
   raise=s.reducedMotion?1:Math.min(1,raise+dt*1.24);
   lift=T.MathUtils.lerp(lift,s.ending?1:0,s.reducedMotion?1:1-Math.exp(-8*dt));
   const a=Math.atan2(s.camera.position.x,s.camera.position.z);
-  gift.position.set(2.48*Math.sin(a)*s.world.scale.x,.16+.032*Math.cos(s.time*2),2.48*Math.cos(a)*s.world.scale.z);
+  gift.position.set(2.48*Math.sin(a)*s.world.scale.x,.16+(s.reducedMotion?0:.032*Math.cos(s.time*2)),2.48*Math.cos(a)*s.world.scale.z);
   gift.rotation.y=a-.21;gift.scale.setScalar(smooth(raise,0,1));
   inner.intensity=1.25+lift*3;lid.position.y=.465+.56*lift;lid.rotation.z=-.32*lift;
   note.position.y=.245+.47*lift;note.visible=lift>.24;
-  gift.getWorldPosition(v).project(s.camera);
-  hint.style.left=Math.max(82,Math.min(innerWidth-82,(v.x+1)*innerWidth/2))+'px';
-  hint.style.top=Math.min(innerHeight-116,(1-v.y)*innerHeight/2-103)+'px'
+  // Keep the touch target anchored while the package moves and the camera settles.
+  hint.style.left='50%';
+  hint.style.bottom='max(110px, 23dvh)';
  }
  let last=0;
  function draw(e){
