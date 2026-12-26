@@ -277,12 +277,9 @@ async function enterGift() {
     })
     .catch(() => {});
   const opening = ui.enterApp();
-  if (data.isPersonalized) {
-    await opening;
-    $('app').inert = true;
-    await showNote(data, reducedMotion);
-    $('app').inert = false;
-  }
+
+  const spot=enterButton.getBoundingClientRect();
+  scene.startPoint.set((spot.left+spot.width/2)*2/innerWidth-1,1-(spot.top+spot.height/2)*2/innerHeight);
   revealStart = performance.now();
   await opening;
   entered = true;
@@ -323,13 +320,13 @@ $('sound-btn')?.addEventListener('keydown', (event) => event.stopPropagation());
 /* ------------------------------------------------------------------ */
 
 function activatePick(id) {
-  if (!entered || modalOpen) return;
+  if (!entered || modalOpen || scene.progress<1 || scene.cityFocus) return;
   ui.hideStageNote();
   pointerHoverId = null;
   gestureHoverId = null;
   refreshSceneHover();
   audio.unlock().catch(() => {});
-  void eggDirector.trigger(id);
+  post.touch(id);void eggDirector.trigger(id);
 }
 
 /* ------------------------------------------------------------------ */
@@ -358,7 +355,7 @@ function cancelKeyboardDrag() {
 }
 
 canvas.addEventListener('pointerdown', (event) => {
-  if (!entered || modalOpen) return;
+  if (!entered || modalOpen || scene.progress<1) return;
   if (event.pointerType === 'mouse' && event.button !== 0) return;
   hideStageOnInteraction();
   scene.cityCursor = null;
@@ -453,6 +450,7 @@ function finishPointer(event, cancelled = false) {
     view.endDrag();
     canvas.style.cursor = 'grab';
     if (wasTap && tapPointer === event.pointerId) {
+      if(post.pick(tapX,tapY))return;
       const hit = !scene.cityFocus && scene.pickAt(tapX, tapY, window.innerWidth, window.innerHeight);
       if (hit) activatePick(hit);
       else if (scene.city) {
@@ -522,7 +520,7 @@ let secretBufferAt = 0;
 let brandTaps = [];
 
 window.addEventListener('keydown', (event) => {
-  if (!entered || modalOpen) return;
+  if (!entered || modalOpen || document.querySelector('dialog[open]')) return;
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   if (isTypingTarget(event.target)) return;
 
@@ -799,11 +797,11 @@ function focusOn(n){
   atlas[scene.city][2].split('|').forEach((label,i)=>{
     const b=document.createElement('button');
     b.textContent=label;b.setAttribute('aria-pressed',String(i+1===n));
-    b.onclick=()=>{focusOn(i+1);shine(0,0,i+1)};
+    b.onclick=()=>{scene.frame=i+1;night.travel(i+1)};
     sights.append(b)
   });
 }
-tour.onclick=()=>focusOn(scene.cityFocus?0:scene.frame);
+tour.onclick=()=>night.travel(scene.cityFocus?0:scene.frame);
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modalOpen&&scene.cityFocus)focusOn(0)});
 const salutations=['',
   '贺兰山把晚霞留在了城头。愿你在银川的每个冬夜，都有人等你回家。',
@@ -883,13 +881,14 @@ function browse(n){
     wishTimer=setTimeout(()=>{if(scene.city===id && scene.frame===n)shine(-.65,-.38)},changed?1750:60);
   };
 }
-postcards.onclick=()=>{
+function openAlbum(){
   clearTimeout(wishTimer);
   browse(scene.frame);
   album.showModal();
   window.dispatchEvent(new CustomEvent('gift:modalchange',{detail:{open:true}}));
 };
-album.onclose=()=>window.dispatchEvent(new CustomEvent('gift:modalchange',{detail:{open:false}}));
+postcards.onclick=()=>night.travel(scene.frame,true);
+album.onclose=()=>{window.dispatchEvent(new CustomEvent('gift:modalchange',{detail:{open:false}}));if(scene.cityFocus)night.travel(0)};
 scene.frame=[1,2,3].includes(Number(params.get('frame')))?Number(params.get('frame')):1;
 const places=atlas.map(a=>a?.[2].replaceAll('|',' · ')||'');
 cities.forEach((name,i)=>city.add(new Option(i?name+' · '+places[i]:'无城市',i)));
@@ -1115,7 +1114,7 @@ function updatePointerDwell(metrics, now, frameDt) {
       progress = 0;
       ui.hideStageNote();
       audio.unlock().catch(() => {});
-      void eggDirector.trigger(hit);
+      activatePick(hit);
     }
   }
 
@@ -1576,17 +1575,25 @@ function frame(now) {
   const priorYaw=view.theta;
   view.update(dt, now / 1000);
   if(view.autoRotating && !scene.cityFocus)scene.cityYaw=(scene.cityYaw||0)+view.theta-priorYaw;
-  const p = scene.progress = reducedMotion ? 1 : clamp((now - revealStart) / 10800, 0, 1);
-  if(p===1 && entered && document.body.classList.contains('lit'))document.body.classList.remove('unfolding');
-  if (p < 1) {
-    const arc = (1-p)**2;
-    const camera = scene.camera;
-    const distance = view.baseDistance * (1 + .32*arc);
-    const yaw = view.theta - .85*arc;
-    const phi = view.phi - .09*arc;
-    camera.position.set(Math.sin(yaw)*distance*Math.sin(phi), FRAME.targetY+distance*Math.cos(phi), Math.cos(yaw)*distance*Math.sin(phi));
-    camera.lookAt(0,FRAME.targetY-.45*Math.sin(p*Math.PI),0);
+  if(night.skipped)revealStart=-Infinity;
+  const f=scene.film=reducedMotion?(entered||entering?1:0):clamp((now-revealStart)/12000,0,1);
+  const p=scene.progress=f<.125?0:f<.375?(f-.125)*.82:f<.75?.205+(f-.375)*1.72:.85+(f-.75)*.6;
+  const floor=scene.camera.aspect<1.12?.13:.30;
+  if(!scene.cityFocus)scene.camera.lookAt(0,view.target.y-floor,0);
+  if(f===1 && entered && document.body.classList.contains('lit'))document.body.classList.remove('unfolding');
+  if(f<1){
+    const ease=(x,a,b)=>{const v=clamp((x-a)/(b-a),0,1);return v*v*(3-2*v)};
+    const arc=1-ease(f,.16,.94),swoop=ease(f,.24,.45)*(1-ease(f,.49,.83));
+    const camera=scene.camera;
+    const distance=view.baseDistance*(1+.26*arc-.28*swoop-.075*Math.sin(f*3.14159));
+    const yaw=view.theta-1.33*arc;
+    const phi=view.phi-.24*arc+.54*swoop;
+    camera.position.set(Math.sin(yaw)*distance*Math.sin(phi),FRAME.targetY+distance*Math.cos(phi),Math.cos(yaw)*distance*Math.sin(phi));
+    camera.position.y=Math.max(.46,camera.position.y);
+    camera.lookAt(0,FRAME.targetY-floor-1.36*Math.sin(Math.PI*ease(f,.08,.54))+.68*swoop,0);
   }
+  night.frame(f,now,dt);
+  post.update(dt);
   scene.render(dt, elapsed);
   fx.update(dt);
   fx.render();
@@ -1668,17 +1675,23 @@ window.addEventListener('error', (event) => {
 });
 
 const toolsBtn=$('night-tools'),readBtn=$('night-read'),paper=$('night-letter');
-toolsBtn.onclick=()=>{
- const expanded=document.body.classList.toggle('explore');
- toolsBtn.textContent=expanded?'收起':'探索';
- toolsBtn.setAttribute('aria-expanded',expanded);
-};
-readBtn.onclick=()=>{
- paper.querySelector('h2').textContent='致 '+data.to;
- paper.querySelector('p').textContent=verse.querySelector('p').textContent;
- paper.querySelector('small').textContent=data.from?'— '+data.from:'';
- paper.showModal()
-};
-paper.onclick=e=>{if(e.target===paper)paper.close()};
 import {composer} from './compose.js';
-composer({params,data,selection:()=>new URLSearchParams(document.querySelector('.make-link').search)});
+import {station} from './Station.js';
+import {nightfall} from './Nightfall.js';
+const photos=$('keepsake').content.split('|').filter(x=>x.startsWith('data:image/jpeg;base64,')).slice(0,7);
+if(photos.length){
+ const snapshot=new Image();snapshot.src=photos[0];snapshot.alt='随信照片';paper.querySelector('p').before(snapshot);
+}
+function letter(final=false){
+ paper.querySelector('h2').textContent='致 '+data.to;
+ paper.querySelector('p').textContent=final?(params.get('last')||'我把最后一盏灯留给了你。\n\n希望明年的这个时候，我们还能坐在一起，说说这一年里发生的小事。') :verse.querySelector('p').textContent;
+ paper.querySelector('small').textContent=data.from?'— '+data.from:'';
+ paper.classList.toggle('finale',final);
+ paper.showModal();audio.letter();
+}
+paper.onclose=()=>scene.ending=false;
+readBtn.onclick=()=>letter();
+paper.onclick=e=>{if(e.target===paper)paper.close()};
+const post=station(scene,canvas,audio,fx,data,letter,photos,params);
+const night=nightfall({scene,params,photos,post,view,audio,toolsBtn,city,theme,wind,setSnow,setSoundEnabled,focusOn,openAlbum,shine,replay,disperse,data});
+composer({params,data,photos,night,scene,selection:()=>new URLSearchParams(document.querySelector('.make-link').search)});

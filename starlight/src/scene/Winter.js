@@ -37,7 +37,7 @@ const heavens = /* glsl */`
   }
   void main(){
     vec2 v=screen+shift;
-    vec2 q=vec2(v.x,v.y-.53*v.x-.09*sin(v.x*6.)-.043);
+    vec2 q=vec2(v.x,v.y-.34*v.x-.095*sin(v.x*6.)-.041);
     float fog=clouds(q*4.8+7.);
     float gas=clouds(q*11.+fog*2.+3.);
     float dust=clouds(q*43.+gas*3.);
@@ -74,7 +74,7 @@ const heavens = /* glsl */`
     c*=1.-.58*coast;
     c+=vec3(.18,.13,.27)*bank*mist*(1.-.82*coast);
     c+=vec3(.17,.093,.16)*exp(-abs(st.y-.262)*56.)*(.35+mist)*(1.-.87*coast);
-    gl_FragColor=vec4(c*vec3(.31,.49,.66)+vec3(.1,.085,.09)*s,1.);
+    gl_FragColor=vec4(c*vec3(.15,.31,.58)+vec3(.1,.085,.09)*s+vec3(.23,.12,.05)*exp(-abs(st.y-.413)*14.)*pow(mist,2.),1.);
   }
 `;
 
@@ -102,7 +102,8 @@ const ice = /* glsl */`
     vec3 c=snow*(.45+.5*smoothstep(1.1,3.,r))+min(reflection,vec3(2.))*(.63-.44*frost)*mix(1.,.34,smoothstep(2.9,5.,r));
     c=mix(c,vec3(.15,.082,.218),smoothstep(6.5,13.,r));
     c+=vec3(.19,.13,.26)*smoothstep(2.,6.,r)*smoothstep(.32,.85,drift);
-    gl_FragColor=vec4(c*.24,1.-smoothstep(6.3,11.4,r+drift*1.6));
+    vec3 farIce=mix(vec3(.008,.013,.037),vec3(.028,.023,.075),drift)+min(reflection,vec3(1.8))*.45;
+    gl_FragColor=vec4(mix(c*.19,farIce,smoothstep(5.,11.,r)),1.-smoothstep(16.,23.,r));
   }
 `;
 
@@ -130,7 +131,7 @@ function snowfall(uniforms) {
   const snow = new T.Points(geometry,new T.ShaderMaterial({
     uniforms, transparent:true, depthWrite:false,
     vertexShader: /* glsl */`
-      uniform float snowTime,snowSize,snowAlpha,snowWindShift,snowNear,storm,scale,density,pixelRatio;
+      uniform vec3 wand; uniform float snowTime,snowSize,snowAlpha,snowWindShift,snowNear,storm,scale,density,pixelRatio;
       uniform vec2 shift;
       varying float phase,alpha,petal,blur,large;
       void main(){
@@ -144,7 +145,7 @@ function snowfall(uniforms) {
         world.z+=.35*cos(snowTime*.7+world.x);
         vec4 mv=viewMatrix*vec4(world,1.);
         float z=-mv.z;
-        petal=step(.96,seed);
+        petal=step(.989,seed);
         large=step(.85,seed);
         blur=1.-smoothstep(1.,5.,z);
         alpha=(.35+.55*speed)*smoothstep(.4,2.,z)*(1.-.69*blur)*smoothstep(-.1,.25,world.y);
@@ -173,9 +174,11 @@ function snowfall(uniforms) {
           alpha=(.48+.28*seed)*(1.-.75*blur)*(1.-smoothstep(count,count+.04,fract(speed*98.)));
           alpha*=(.67+.33*smoothstep(.15,.53,abs(screen.x)))*snowAlpha;
           float nearScale=mix(1.,1.18,clamp(snowSize-1.,0.,.35));
-          gl_PointSize=clamp(scale*.092*nearScale/depth,14.*pixelRatio,54.*pixelRatio);
+          gl_PointSize=clamp(scale*.092*nearScale/depth,7.*pixelRatio,36.*pixelRatio);
         }
         gl_Position=projectionMatrix*mv;
+        vec2 diff=gl_Position.xy/gl_Position.w-wand.xy;
+        gl_Position.xy+=diff*gl_Position.w*1.8*exp(-dot(diff,diff)*32.)*wand.z;
       }
     `,
     fragmentShader: /* glsl */`
@@ -221,7 +224,7 @@ export function buildWinter(s) {
   const horizon=skyline(s);
   const initialPreset=SNOW_PRESETS[resolveSnowLevel(s.snowLevel)];
   const u={
-    city:{value:0},pixelRatio:{value:1},theme:{value:0},field:{value:field},shift:{value:new T.Vector2()},time:{value:0},scale:{value:1},
+    wand:{value:new T.Vector3()},city:{value:0},pixelRatio:{value:1},theme:{value:0},field:{value:field},shift:{value:new T.Vector2()},time:{value:0},scale:{value:1},
     gold:{value:0},storm:{value:0},density:{value:.45*initialPreset.density},
     snowTime:{value:0},snowSize:{value:initialPreset.size},snowAlpha:{value:initialPreset.alpha},
     snowWindShift:{value:0},snowNear:{value:initialPreset.near}
@@ -283,7 +286,7 @@ export function buildWinter(s) {
         float fog=clouds(st*vec2(6.,24.)+vec2(time*.036,0.));
         float edge=height+.052*(fog-.51);
         float mist=exp(-abs(edge)*45.)*(.17+.53*fog);
-        gl_FragColor=vec4(vec3(.066,.065,.132),mist*(1.-.84*city));
+        gl_FragColor=vec4(vec3(.03,.037,.081),mist*(1.-.84*city));
       }`
   }));
   clouds.frustumCulled=false;clouds.renderOrder=-9;
@@ -322,6 +325,7 @@ export function buildWinter(s) {
     u.snowSize.value=curSize;
     u.snowAlpha.value=curAlpha;
     u.snowNear.value=curNear;
+    u.wand.value=s.wand;
     horizon.update(s.city||0,time);
     u.theme.value=s.theme||0;
     u.city.value+=((s.city?1:0)-u.city.value)*.1;

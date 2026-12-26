@@ -1,3 +1,4 @@
+import {solstice} from './Solstice.js';
 import {yuletide} from './Yuletide.js';
 import {charms} from './Charms.js';
 import {festival} from './Festival.js';
@@ -281,6 +282,7 @@ export class ChristmasScene {
     this.festival = festival(this);
     this.wind=0;
     this.winter = buildWinter(this);
+    this.solstice=solstice(this);
     this.petals = buildPetals(this);
     this.silk = silk(this);
     this._createFairyLights();
@@ -654,7 +656,7 @@ export class ChristmasScene {
     const material = this.gilt.clone();
     material.vertexColors = true;
     material.color.set('#ffffff');
-    material.emissive.set('#9c500b');
+    material.emissive.set('#efa949');material.metalness=.45;material.roughness=.125;material.clearcoat=1;
     const starMesh = new THREE.Mesh(geometry, material);
     starGroup.add(starMesh);
     const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.042, 0.3, 12), this.gilt);
@@ -702,9 +704,10 @@ export class ChristmasScene {
       emissive: sRGB('#ff4a87'),
       emissiveIntensity: 0.22,
       iridescence: 0.45,
-      envMapIntensity: 1.45,
+      envMapIntensity: 1.8,
     });
     this._foil(material, ['#97133e','#ffb7c3','#a2194a','#543262','#972338','#ffadbe'][index % 6], true);
+    material.roughness=.095;material.metalness=.42;material.clearcoat=1;
     this._thread(group);
     const ball = new THREE.Mesh(geometry, material);
     group.add(ball);
@@ -745,7 +748,7 @@ export class ChristmasScene {
     group.add(orient);
 
     const material = new THREE.MeshPhysicalMaterial({
-      color: '#ff6f9f',
+      color: '#ff9abc',transparent:true,opacity:.84,ior:1.5,
       roughness: 0.12,
       metalness: 0.12,
       clearcoat: 1,
@@ -1243,9 +1246,9 @@ export class ChristmasScene {
     this.height = Math.max(1, height);
     this.camera.aspect = this.width / this.height;
     const widthScale = THREE.MathUtils.clamp(this.camera.aspect * 1.39, .62, 1);
-    const slender=widthScale*(this.camera.aspect<1.15?.858:.975);
+    const slender=widthScale*(this.camera.aspect<1.15?.878:1.025);
     this.world.scale.set(slender*.96,1,slender*.96);
-    this.treeGroup.scale.y=this.camera.aspect<1.2 ? 1.045 : 1.045;
+    this.treeGroup.scale.y=this.camera.aspect<1.2 ? 1.025 : 1.02;
     this.camera.fov=this.camera.aspect<1.15 ? (this.height<720?38.4:35.2) : 36.2;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(this.width, this.height, false);
@@ -1434,12 +1437,12 @@ export class ChristmasScene {
     const speed=this.reducedMotion?1:dt/(this.dispersed?1.95:3.7);
     this.scatter=THREE.MathUtils.clamp(this.scatter+(this.dispersed?speed:-speed),0,1);
     const phase=this.dispersed?0:Math.max(this.scatter,1-this.progress);
-    this.heart=THREE.MathUtils.smoothstep(phase,.51,.69)*(1-THREE.MathUtils.smoothstep(phase,.77,.97));
+    this.heart=this.progress<1?0:THREE.MathUtils.smoothstep(phase,.51,.69)*(1-THREE.MathUtils.smoothstep(phase,.77,.97));
     const p = this.progress*(1-this.scatter);
     this.festival(t);
     this._storm += ((t < this._stormUntil ? 1 : 0) - this._storm) * (1 - Math.exp(-dt * 2));
     this.winter(t,p);
-    this.petals(t,p);
+    this.solstice(t,p);this.petals(t,p);
     this.stand.visible = true;
     this.stand.scale.setScalar(Math.max(.0001,THREE.MathUtils.smoothstep(p,.26,.54)));
     this.wind+=((this.fly && !this.reducedMotion?1:0)-this.wind)*(1-Math.exp(-dt*3));
@@ -1466,7 +1469,7 @@ export class ChristmasScene {
 
     const fillPulse = 1 + Math.sin(t * 0.8) * 0.06;
     this.fillLight.intensity = 4.5 * fillPulse;
-    this.starLight.intensity = (3.2 + Math.sin(t * 1.6) * 0.45) * (1 + this._crownFlash * 2.4);
+    this.starLight.intensity = (1.6 + Math.sin(t * 1.6) * 0.45) * (1 + this._crownFlash * 2.4);
 
     if (this._crownFlash > 0.001) {
       this._crownFlash += (0 - this._crownFlash) * (1 - Math.exp(-dt * 1.35));
@@ -1501,7 +1504,7 @@ export class ChristmasScene {
       item.group.position.y = item.basePosition.y + bob + (item.kind === 'envelope' ? Math.sin(t * 0.8 + item.phase) * 0.028 : 0);
 
       const hoverScale = 1 + item.hover * 0.11;
-      item.group.scale.setScalar(Math.max(0.0001, (item.kind==="star"?.86:.79)*item.baseScale * appear * hoverScale * THREE.MathUtils.smoothstep(p, item.kind === "star" ? .74 : .54 + .05 * item.basePosition.y, item.kind === "star" ? .86 : .78 + .034 * item.basePosition.y)));
+      item.group.scale.setScalar(Math.max(0.0001, (item.kind==="star"?.89:.72)*item.baseScale * appear * hoverScale * THREE.MathUtils.smoothstep(p, item.kind === "star" ? .74 : .54 + .05 * item.basePosition.y, item.kind === "star" ? .86 : .78 + .034 * item.basePosition.y)));
       const correction = 1 / this.world.scale.x;
       item.group.scale.x *= correction;
       item.group.scale.z *= correction;
@@ -1533,7 +1536,7 @@ export class ChristmasScene {
         item.mesh.rotation.z = Math.sin(t * 0.55) * 0.025;
         item.halo.rotation.z = t * 0.16;
         item.halo2.rotation.z = -t * 0.11 + 0.4;
-        item.mesh.material.emissiveIntensity = 0.65 + Math.sin(t * 1.3) * 0.032 + this._crownFlash * 1.5;
+        item.mesh.material.emissiveIntensity = 1.12 + Math.sin(t * 1.3) * 0.032 + this._crownFlash * 1.5;
       }
       if (item.kind === 'light') {
         item.mesh.rotation.y = t * 0.35;
@@ -1548,6 +1551,10 @@ export class ChristmasScene {
 
   render(dt, time) {
     this.update(dt, time);
+    const film=this.film||0;
+    const peak=Math.exp(-(((film-.761)*45)**2));
+    this.renderer.toneMappingExposure=(.78+.255*peak-.46*Math.exp(-(((film-.715)*28)**2)))*(this.ending?.75:1);
+    this.bloomPass.strength=.255+.22*peak;
     this.composer.render(dt);
   }
 }
