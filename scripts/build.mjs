@@ -63,6 +63,7 @@ async function main() {
   await copyIfExists(path.join(root, 'third-party'), path.join(docs, 'third-party'));
 
   // Report what was produced so the deploy log is auditable.
+  await import('./star.mjs');
   const output = await readdir(assets);
   const total = async (dir) => {
     let sum = 0;
