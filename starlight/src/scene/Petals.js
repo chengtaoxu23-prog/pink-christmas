@@ -1,8 +1,9 @@
 import {starlight} from './Starlight.js';
 import * as T from 'three';
 
-// Continuous density field with multi-ring concentric galaxy intro (p4),
-// crystalline layered boughs, prismatic highlights, and responsive swirl interaction.
+// Continuous density field with razor-crisp concentric galaxy rings (p4),
+// spiral vortex condensation (zero flat-top cylinder wall), living scatter state,
+// crystalline layered Star Diamond canopy, and responsive swirl interaction.
 export function buildPetals(s) {
   let seed = 1225;
   const rnd = () => (((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0)) / 4294967296);
@@ -22,19 +23,19 @@ export function buildPetals(s) {
       h = 0.025 + 0.93 * h + 0.016 * Math.sin(2 * a + 0.6) + 0.008 * Math.sin(a * 4) + 0.066 * jitter;
       r = 1.98 * Math.pow(Math.max(0, 1 - h), 0.9) + 0.43 - 0.31 * h + 0.054 * Math.sin(a * 4) + 0.12 * (rnd() - 0.5);
     } else {
-      // Alternate whorls of boughs, aligning with the 10-tier scalloped ice skirts & fir boughs.
-      const tier = Math.floor(h * 10);
-      const limbs = 24 - tier;
+      // 12 staggered bough tiers aligning seamlessly with organic ice-lace skirts & fir canopy
+      const tier = Math.floor(h * 12);
+      const limbs = 24 - Math.floor(tier * 0.9);
       const limb = Math.floor(rnd() * limbs);
-      a = (limb * 6.28318) / limbs + tier * 2.4;
-      const tip = (tier + 0.34 + 0.20 * Math.sin(a * 7 + tier)) / 10;
-      const reach = Math.pow(rnd(), 0.42);
+      a = (limb * 6.28318) / limbs + tier * 2.18;
+      const tip = (tier + 0.36 + 0.18 * Math.sin(a * 7 + tier)) / 12;
+      const reach = Math.pow(rnd(), 0.44);
       const side = rnd() - 0.5;
-      const length = Math.pow(Math.max(0.001, 1 - tip), 0.87);
-      r = (2.42 + 0.28 * Math.sin(a * 5 + tier)) * length * reach + 0.03;
-      h = tip + (0.105 * (1 - reach) - 0.036 * Math.sin(reach * 3.14159) + 0.012 * jitter) * (0.6 + 0.4 * length);
-      a += side * (0.44 - 0.30 * reach) + 0.032 * jitter + 0.062 * Math.sin(4 * reach + tier);
-      h += Math.abs(side) * 0.044 * (1 - reach) + 0.009 * Math.sin(a * 13.0);
+      const length = Math.pow(Math.max(0.001, 1 - tip), 0.88);
+      r = (2.36 + 0.24 * Math.sin(a * 5 + tier)) * length * reach + 0.03;
+      h = tip + (0.095 * (1 - reach) - 0.032 * Math.sin(reach * 3.14159) + 0.012 * jitter) * (0.6 + 0.4 * length);
+      a += side * (0.42 - 0.28 * reach) + 0.030 * jitter + 0.056 * Math.sin(4 * reach + tier);
+      h += Math.abs(side) * 0.040 * (1 - reach) + 0.008 * Math.sin(a * 13.0);
     }
     xyz.push(r * Math.cos(a), 0.62 + 4.72 * h, r * Math.sin(a));
     seeds.push(rnd(), rnd(), rnd(), +ribbon);
@@ -49,6 +50,7 @@ export function buildPetals(s) {
     orbit: { value: 0 },
     time: { value: 0 },
     p: { value: 0 },
+    scatter: { value: 0 },
     scale: { value: 1 },
     theme: { value: 0 },
     tint: { value: new T.Color() },
@@ -91,58 +93,82 @@ export function buildPetals(s) {
       blending: T.NormalBlending,
       vertexShader: `
         attribute vec4 seed;
-        uniform float time, p, scale, theme, heart, orbit, wind;
+        uniform float time, p, scatter, scale, theme, heart, orbit, wind;
         uniform vec3 tint, wand;
         varying vec3 light;
         varying float energy;
         void main() {
-          vec3 pos = position;
-          float h = clamp(pos.y / 5.5, 0.0, 1.0);
-          float delay = 0.19 * seed.z + 0.41 * h;
-          float flight = 1.0 - smoothstep(0.09 + delay * 0.84, 0.38 + delay * 0.78, p);
-          float angle = atan(pos.z, pos.x) - orbit * seed.w + flight * (7.2 + seed.y * 4.4 + time * 0.36);
-          float radius = length(pos.xz) + flight * (1.2 + seed.x * 7.5);
+          vec3 treePos = position;
+          float h = clamp((treePos.y - 0.55) / 4.85, 0.0, 1.0);
+          float baseAngle = atan(treePos.z, treePos.x);
+          float treeR = length(treePos.xz);
+
+          // Gentle ribbon swirl on the assembled tree
           float wave = time * 1.7 - (h - 0.13) * 25.7;
           float lift = wind * seed.w * (0.34 + 0.66 * sin(h * 3.14159));
-          radius += lift * (0.36 + 0.16 * sin(wave));
-          pos.y += lift * 0.16 * sin(wave + 0.7);
-          pos.xz = radius * vec2(cos(angle), sin(angle));
-          pos.y = mix(pos.y, 2.8 + (fract(seed.y * 63.0) - 0.5) * 8.5 + sin(time + seed.z * 40.0), flight);
+          float finalTreeR = treeR + lift * (0.36 + 0.16 * sin(wave));
+          float finalTreeA = baseAngle - orbit * seed.w;
+          vec3 settledPos = vec3(
+            finalTreeR * cos(finalTreeA),
+            treePos.y + lift * 0.16 * sin(wave + 0.7),
+            finalTreeR * sin(finalTreeA)
+          );
 
-          // Crisp multi-concentric elliptical galaxy rings during intro (matches p4, replaces chunky donut!)
-          float gather = flight * (1.0 - smoothstep(0.20, 0.64, p));
-          float ringPick = fract(seed.x * 11.3 + seed.y * 5.7);
+          // Razor-crisp multi-concentric elliptical galaxy rings (exact p4 choreography & scatter state!)
+          float ringPick = fract(seed.x * 13.7 + seed.y * 7.3);
           float ringR;
           float ringY;
           float ringTint = 0.0;
-          if (ringPick < 0.46) {
-            // Primary razor-crisp luminous orbital ring
-            float spread = (seed.z - 0.5) * 0.16;
-            ringR = 2.48 + spread + 0.05 * sin(angle * 3.0 + time * 0.4);
-            ringY = 0.24 + (seed.y - 0.5) * 0.09 + 0.04 * sin(angle * 2.0);
+          if (ringPick < 0.44) {
+            // Primary tight luminous violet-white orbital ring (p4)
+            float gSpread = (seed.z + seed.y - 1.0) * 0.075;
+            ringR = 2.46 + gSpread + 0.035 * sin(baseAngle * 3.0 + time * 0.35);
+            ringY = 0.22 + (seed.y - 0.5) * 0.055 + 0.025 * sin(baseAngle * 2.0);
             ringTint = 1.0;
-          } else if (ringPick < 0.64) {
-            // Inner golden-white rim right inside the primary ring
-            ringR = 2.24 + (seed.z - 0.5) * 0.08;
-            ringY = 0.22 + (seed.y - 0.5) * 0.06;
+          } else if (ringPick < 0.58) {
+            // Fine golden inner rim kissing the main ring (p4)
+            ringR = 2.24 + (seed.z - 0.5) * 0.042;
+            ringY = 0.21 + (seed.y - 0.5) * 0.04;
             ringTint = 2.0;
-          } else if (ringPick < 0.84) {
-            // Second crisp concentric outer orbital ring
-            ringR = 3.55 + (seed.z - 0.5) * 0.22 + 0.08 * cos(angle * 2.0 - time * 0.3);
-            ringY = 0.20 + (seed.y - 0.5) * 0.12;
-            ringTint = 0.6;
+          } else if (ringPick < 0.78) {
+            // Crisp second outer concentric track
+            ringR = 3.52 + (seed.z + seed.x - 1.0) * 0.12 + 0.06 * cos(baseAngle * 2.0 - time * 0.28);
+            ringY = 0.19 + (seed.y - 0.5) * 0.085;
+            ringTint = 0.65;
           } else {
-            // Wide outer galactic spiral arms & drifting star dust
-            ringR = 4.65 + pow(seed.x, 1.3) * 3.8;
-            ringY = 0.18 + (seed.z - 0.5) * 0.42 + 0.14 * sin(angle * 3.0 + ringR);
-            ringTint = 0.35;
+            // Sweeping galactic outer spiral arms & faint cosmos dust
+            float arm = floor(seed.y * 3.0) * 2.09439;
+            ringR = 4.35 + pow(seed.x, 1.35) * 4.2;
+            ringY = 0.18 + (seed.z - 0.5) * 0.34 + 0.12 * sin(baseAngle * 2.0 + ringR * 0.9 + arm);
+            ringTint = 0.32;
           }
-          // Smooth orbital swirl speed: inner rings orbit faster (Keplerian feel)
-          float orbA = angle + gather * (time * (0.52 / max(0.8, sqrt(ringR))) + seed.w * 2.0);
-          pos.y = mix(pos.y, ringY + p * 0.95, gather * 0.96);
-          pos.xz = mix(pos.xz, vec2(cos(orbA), sin(orbA)) * ringR, gather * 0.97);
+          // Keplerian orbital motion: inner track rotates brisker than outer galaxy arms
+          float orbSpeed = 0.58 / max(0.75, sqrt(ringR));
+          float ringAngle = baseAngle + time * orbSpeed + seed.w * 2.2;
 
-          pos += 0.011 * sin(time * 1.55 + pos.zxy * 6.0 + seed.xyz * 20.0) * (1.0 - gather * 0.7);
+          // Organic staggered spiral-vortex ascent from galaxy ring into tree (ZERO flat-top cylinder wall!)
+          // Lower boughs lift first while upper boughs spiral gracefully up a tapering funnel
+          float tStart = 0.14 + 0.28 * pow(h, 0.85) + 0.16 * seed.z;
+          float tEnd   = tStart + 0.34 + 0.10 * seed.y;
+          float uRise  = smoothstep(tStart, tEnd, p);
+          float uEase  = uRise * uRise * (3.0 - 2.0 * uRise);
+          float inRing = 1.0 - uEase;
+
+          // Vortex spiral twist during transition
+          float vortexArc = sin(uRise * 3.14159265);
+          float transAngle = mix(ringAngle, finalTreeA, uEase) + vortexArc * (3.4 + 2.4 * seed.y);
+          // Graceful tapered funnel radius during rise (never compresses into a straight vertical cylinder!)
+          float funnelR = mix(ringR, finalTreeR, pow(uEase, 0.78)) + vortexArc * (0.45 + 0.85 * seed.x) * (1.0 - 0.55 * h);
+          float transY = mix(ringY, settledPos.y, pow(uEase, 1.18)) + vortexArc * (0.35 * (seed.z - 0.5));
+
+          vec3 pos = vec3(cos(transAngle) * funnelR, transY, sin(transAngle) * funnelR);
+          // Subtle living drift on tree & ring
+          pos += 0.010 * sin(time * 1.55 + pos.zxy * 6.0 + seed.xyz * 20.0) * (0.35 + 0.65 * uEase);
+
+          // When fully scattered (scatter -> 1), add gentle 3D cosmic buoyancy so the scattered galaxy feels alive & rich
+          float scatterFloat = scatter * (1.0 - smoothstep(0.05, 0.45, p));
+          pos.y += scatterFloat * (0.28 + 0.85 * pow(seed.x, 1.6) * sin(ringAngle * 1.5 + time * 0.4) + 0.25 * sin(time * 0.8 + seed.z * 20.0));
+
           vec4 mv = modelViewMatrix * vec4(pos, 1.0);
 
           // Heart morph for Easter egg scatter
@@ -164,34 +190,34 @@ export function buildPetals(s) {
 
           float tw = 0.5 + 0.5 * sin(time * (1.0 + seed.z * 2.1) + seed.x * 100.0);
           float hot = pow(seed.y, 11.0);
-          float size = (0.010 + 0.0125 * seed.x + 0.009 * hot) * (0.9 + 0.18 * tw);
-          // Finer, sharper pinpoints when condensed into concentric galaxy rings
-          size *= mix(1.0, ringTint > 0.8 ? 0.84 : 0.72, gather);
-          gl_PointSize = clamp(size * scale / max(1.0, -mv.z), 1.25, 8.8);
+          float size = (0.0095 + 0.0115 * seed.x + 0.0085 * hot) * (0.9 + 0.18 * tw);
+          // Ultra-crisp fine pinpoints in concentric galaxy rings (p4)
+          size *= mix(1.0, ringTint > 0.8 ? 0.72 : 0.62, inRing);
+          gl_PointSize = clamp(size * scale / max(1.0, -mv.z), 1.15, 8.2);
 
           vec3 rose = mix(vec3(0.11, 0.028, 0.088), vec3(0.92, 0.58, 0.72), seed.z);
           vec3 gold = mix(vec3(0.56, 0.26, 0.06), vec3(1.0, 0.86, 0.54), seed.z);
           float layer = length(position.xz) / max(0.16, 2.2 * (1.0 - h) + 0.16);
-          vec3 gala = mix(vec3(0.27, 0.34, 0.92), vec3(0.23, 0.85, 1.0), smoothstep(0.45, 0.96, layer));
-          gala = mix(gala, vec3(1.0, 0.38, 0.54), smoothstep(0.77, 0.95, seed.z));
-          if (theme > 1.5) gl_PointSize *= 0.72 + 0.58 * layer + 0.40 * hot;
+          vec3 gala = mix(vec3(0.24, 0.30, 0.88), vec3(0.20, 0.78, 0.98), smoothstep(0.45, 0.96, layer));
+          gala = mix(gala, vec3(0.96, 0.36, 0.54), smoothstep(0.77, 0.95, seed.z));
+          if (theme > 1.5) gl_PointSize *= 0.68 + 0.52 * layer + 0.36 * hot;
           light = theme < 0.5 ? rose : theme < 1.5 ? gold : gala * gala;
-          light = mix(light, vec3(1.0, 0.68, 0.44), hot * 0.56 + seed.w * 0.35) * tint;
+          light = mix(light, vec3(1.0, 0.68, 0.44), hot * 0.54 + seed.w * 0.32) * tint;
 
           if (theme > 2.5) {
             light = mix(vec3(0.003, 0.052, 0.046), vec3(0.036, 0.48, 0.24), seed.z);
             light = mix(light, vec3(0.72, 0.94, 0.84), smoothstep(0.93, 1.0, seed.z));
-            gl_PointSize *= 0.80;
+            gl_PointSize *= 0.78;
           }
           if (theme > 2.5 && (seed.w > 0.5 || hot > 0.82)) {
             light = mix(vec3(0.92, 0.12, 0.09), vec3(1.0, 0.78, 0.36), seed.z);
           }
-          light *= 0.34 + 0.68 * smoothstep(0.50, 1.0, layer) + hot * 2.5;
+          light *= 0.34 + 0.68 * smoothstep(0.50, 1.0, layer) + hot * 2.4;
           light = mix(light, vec3(1.0, 0.66, 0.78), 0.15 * heart);
           energy = (0.12 + 0.46 * tw + hot * 1.75) * (0.55 + 0.55 * seed.w + 0.30 * h);
-          energy *= mix(0.64 - 0.34 * h + 0.28 * seed.w, 0.88, flight) * (1.0 - 0.58 * heart);
-          if (theme > 1.5) energy *= 0.40 + smoothstep(0.55, 1.0, layer);
-          if (theme > 0.5 && theme < 1.5) energy *= 0.74;
+          energy *= mix(0.62 - 0.32 * h + 0.26 * seed.w, 0.86, inRing) * (1.0 - 0.58 * heart);
+          if (theme > 1.5) energy *= 0.36 + smoothstep(0.55, 1.0, layer);
+          if (theme > 0.5 && theme < 1.5) energy *= 0.72;
 
           float sweep = exp(-abs(1.0 - h - (p - 0.848) * 9.0) * 11.0);
           vec3 touchGlow = theme > 3.5 ? vec3(0.78, 0.88, 1.35) : vec3(1.45, 0.86, 0.38);
@@ -199,28 +225,32 @@ export function buildPetals(s) {
           energy += touch * 1.2 + sweep;
 
           if (theme > 3.5) {
-            // Star Diamond canopy: dark icy indigo inner pockets -> brilliant silver-lavender & subtle prismatic tips
-            float tipFactor = smoothstep(0.42, 0.98, layer);
-            vec3 prism = 0.62 + 0.38 * cos(6.28318 * (fract(seed.x * 5.1 + seed.y * 2.3) + time * 0.04) + vec3(0.0, 2.094, 4.188));
-            float hasPrism = step(0.80, fract(seed.z * 9.7 + seed.x * 4.3));
-            vec3 diamondBase = mix(vec3(0.14, 0.16, 0.42), vec3(1.16, 1.10, 1.48), seed.z * (0.45 + 0.55 * tipFactor));
-            diamondBase = mix(diamondBase, prism * 1.32, hasPrism * (0.42 + 0.38 * tipFactor));
-            light = diamondBase * (0.26 + 0.62 * tw + hot * 1.65) + touchGlow * touch * 1.5;
-            gl_PointSize *= 0.72 + 0.22 * tipFactor;
+            // Star Diamond canopy: deep sapphire-violet inner valleys -> luminous frost silver & jewel prismatic fire (p2/p3/p13)
+            float tipFactor = smoothstep(0.46, 0.98, layer);
+            vec3 prism = 0.58 + 0.42 * cos(6.28318 * (fract(seed.x * 5.7 + seed.y * 2.9) + time * 0.038) + vec3(0.0, 2.05, 4.15));
+            prism = pow(max(prism, vec3(0.05)), vec3(1.18)) * vec3(1.16, 0.90, 1.28);
+            float hasPrism = step(0.72, fract(seed.z * 9.7 + seed.x * 4.3));
+            vec3 diamondBase = mix(vec3(0.10, 0.12, 0.36), vec3(0.96, 0.92, 1.32), seed.z * (0.34 + 0.66 * tipFactor));
+            diamondBase = mix(diamondBase, prism * 1.36, hasPrism * (0.48 + 0.42 * tipFactor));
+            // Restrain lower-belly additive build-up so desktop & portrait mobile keep crisp dark-to-bright layering
+            float bellyControl = mix(0.68, 1.04, h);
+            light = diamondBase * (0.22 + 0.54 * tw + hot * 1.55) * bellyControl + touchGlow * touch * 1.5;
+            gl_PointSize *= 0.66 + 0.24 * tipFactor;
           } else if (theme > 2.5) {
-            light = mix(vec3(0.008, 0.022, 0.014), vec3(0.068, 0.132, 0.048), seed.z) + hot * hot * vec3(1.55, 0.88, 0.28) + touchGlow * touch;
-            gl_PointSize *= 0.60;
+            light = mix(vec3(0.008, 0.022, 0.014), vec3(0.068, 0.132, 0.048), seed.z) + hot * hot * vec3(1.45, 0.84, 0.26) + touchGlow * touch;
+            gl_PointSize *= 0.58;
           }
 
-          // Galactic ring color signature during intro (p4: bright violet-white main ring + delicate champagne inner edge)
-          if (gather > 0.01) {
+          // Galactic ring color signature during intro & scatter state (p4: bright violet-white main ring + delicate champagne inner edge)
+          if (inRing > 0.01) {
             vec3 ringCol = ringTint > 1.5
-              ? vec3(1.22, 0.92, 0.54)
+              ? vec3(1.24, 0.90, 0.48)
               : ringTint > 0.8
-                ? mix(vec3(0.76, 0.78, 1.38), vec3(1.26, 1.22, 1.42), tw)
-                : mix(vec3(0.36, 0.44, 0.92), vec3(0.84, 0.86, 1.18), seed.z);
-            light = mix(light, ringCol * (0.55 + 0.85 * tw + hot * 1.3), gather);
-            energy = mix(energy, (ringTint > 0.8 ? 0.96 : 0.54) * (0.55 + 0.45 * tw), gather);
+                ? mix(vec3(0.70, 0.74, 1.38), vec3(1.22, 1.18, 1.40), tw)
+                : mix(vec3(0.32, 0.40, 0.88), vec3(0.78, 0.82, 1.16), seed.z);
+            float ringBoost = ringTint > 0.8 ? 0.92 : 0.48;
+            light = mix(light, ringCol * (0.48 + 0.78 * tw + hot * 1.25), inRing);
+            energy = mix(energy, ringBoost * (0.50 + 0.50 * tw), inRing);
           }
 
           energy *= mix(0.33, 1.0, smoothstep(0.3, 2.0, -mv.z));
@@ -232,10 +262,10 @@ export function buildPetals(s) {
         void main() {
           vec2 q = abs(gl_PointCoord - 0.5) * 2.0;
           float d = dot(q, q);
-          float a = exp(-d * 6.4) + 0.14 * exp(-d * 2.2) + 0.30 * exp(-min(q.x, q.y) * 34.0 - d * 4.2);
+          float a = exp(-d * 6.8) + 0.12 * exp(-d * 2.4) + 0.28 * exp(-min(q.x, q.y) * 36.0 - d * 4.4);
           gl_FragColor = vec4(
-            light * (0.48 + 0.52 * min(1.0, energy)),
-            (1.0 - smoothstep(0.32, 0.88, d)) * (0.14 + 0.82 * min(1.0, energy * 2.0)) * min(1.0, a * 2.0)
+            light * (0.46 + 0.52 * min(1.0, energy)),
+            (1.0 - smoothstep(0.30, 0.86, d)) * (0.14 + 0.82 * min(1.0, energy * 2.0)) * min(1.0, a * 2.0)
           );
         }
       `,
@@ -247,14 +277,17 @@ export function buildPetals(s) {
 
   const stars = starlight(s, xyz, rnd);
   return (time, p) => {
+    const sc = s.scatter || 0;
     uniforms.wand.value = s.wand;
-    points.visible = p > 0.012;
-    points.material.blending = s.theme === 4 ? T.AdditiveBlending : T.NormalBlending;
+    // Stay visible in scatter mode so "散作星尘" displays a living cosmic ring instead of a blank void!
+    points.visible = p > 0.012 || sc > 0.01;
+    points.material.blending = s.theme === 4 || sc > 0.35 ? T.AdditiveBlending : T.NormalBlending;
     mist.visible = p > 0.55 && s.theme !== 4;
     uniforms.heart.value = s.heart || 0;
     uniforms.wind.value = s.wind;
     uniforms.orbit.value = s.orbit || 0;
     uniforms.p.value = p;
+    uniforms.scatter.value = sc;
     uniforms.time.value = s.reducedMotion ? 0 : time;
     uniforms.theme.value = s.theme || 0;
     uniforms.tint.value.copy(s._paletteTint);

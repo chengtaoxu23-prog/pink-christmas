@@ -351,7 +351,7 @@ export class ChristmasScene {
 
     this.composer = new EffectComposer(this.renderer);
     this.renderPass = new RenderPass(this.scene, this.camera);
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.24, 0.42, 0.94);
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.21, 0.40, 0.96);
     this.outputPass = new OutputPass();
     this.composer.addPass(this.renderPass);
     this.composer.addPass(this.bloomPass);
@@ -1481,9 +1481,15 @@ export class ChristmasScene {
     }
     const heart = this.heroItems.get('heart');
     if (heart?.material) {
-      heart.material.color.set(cfg.heart);
-      heart.material.emissive.set(cfg.heartEmissive);
-      heart.material.sheenColor.set(idx === 3 ? '#ffcfbc' : idx === 4 ? '#dce8ff' : '#ffd3e2');
+      const solidWine = idx === 3 || idx === 1;
+      heart.material.color.set(idx === 3 ? '#74081a' : idx === 1 ? '#8a1e12' : cfg.heart);
+      heart.material.emissive.set(idx === 3 ? '#2c0309' : idx === 1 ? '#360a04' : cfg.heartEmissive);
+      heart.material.emissiveIntensity = solidWine ? 0.22 : 0.42;
+      heart.material.transparent = !solidWine;
+      heart.material.opacity = solidWine ? 1.0 : 0.84;
+      heart.material.sheen = solidWine ? 0.35 : 0.8;
+      heart.material.sheenColor.set(idx === 3 ? '#e4a282' : idx === 1 ? '#f2c896' : idx === 4 ? '#dce8ff' : '#ffd3e2');
+      heart.material.needsUpdate = true;
       heart.glow.material.color.set(cfg.lights[0]);
     }
     const globe = this.heroItems.get('globe');
@@ -1503,7 +1509,7 @@ export class ChristmasScene {
     }
   }
 
-  /** Pre-compile all scene shaders while hidden on the cover so opening animation runs glitch-free at 60fps. */
+  /** Pre-compile all scene shaders & upload GPU VBOs into a tiny offscreen target while hidden on cover. */
   warmUp() {
     if (this._warmedUp || !this.renderer || !this.scene) return;
     this._warmedUp = true;
@@ -1514,12 +1520,22 @@ export class ChristmasScene {
         obj.visible = true;
       }
     });
+    let rt = null;
     try {
       this.renderer.compile(this.scene, this.camera);
+      // Render one 16x16 offscreen frame to force VBO/texture upload & Metal pipeline cache warm-up
+      // (eliminates mid-intro render spikes when Cities landmarks, Yuletide train & Charms first appear).
+      rt = new THREE.WebGLRenderTarget(16, 16, { depthBuffer: true, stencilBuffer: false });
+      const prevTarget = this.renderer.getRenderTarget();
+      this.renderer.setRenderTarget(rt);
+      this.renderer.render(this.scene, this.camera);
+      this.renderer.setRenderTarget(prevTarget);
     } catch {
-      // Safe fallback if a browser blocks eager compile.
+      // Safe fallback if a browser blocks eager compile/upload.
+    } finally {
+      rt?.dispose?.();
+      for (const obj of saved) obj.visible = false;
     }
-    for (const obj of saved) obj.visible = false;
   }
 
   setGiftOpen(index, open) {
@@ -1739,12 +1755,12 @@ export class ChristmasScene {
     const isDiamond = this.theme === 4;
     const isGreen = this.theme === 3;
     // Calibrated ACES Filmic exposure + selective high-threshold Bloom to prevent washed-out white clipping
-    const baseExp = isDiamond ? 0.80 : isGreen ? 0.82 : 0.78;
-    const introDip = 0.36 * Math.exp(-(((film - 0.715) * 26) ** 2));
-    this.renderer.toneMappingExposure = (baseExp + 0.20 * peak - introDip) * (this.ending ? 0.76 : 1);
+    const baseExp = isDiamond ? 0.77 : isGreen ? 0.80 : 0.77;
+    const introDip = 0.34 * Math.exp(-(((film - 0.715) * 26) ** 2));
+    this.renderer.toneMappingExposure = (baseExp + 0.18 * peak - introDip) * (this.ending ? 0.76 : 1);
     if (this.bloomPass) {
-      const baseBloom = isDiamond ? 0.24 : isGreen ? 0.20 : 0.22;
-      this.bloomPass.strength = baseBloom + 0.16 * peak + this._crownFlash * 0.10;
+      const baseBloom = isDiamond ? 0.21 : isGreen ? 0.18 : 0.20;
+      this.bloomPass.strength = baseBloom + 0.14 * peak + this._crownFlash * 0.10;
     }
     this.composer.render(dt);
   }

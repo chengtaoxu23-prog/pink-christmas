@@ -824,9 +824,7 @@ document.body.append(say);
 let noteTimer;
 function shine(x,y,n=scene.frame){
   scene.cityWish={id:scene.city,n,x,y,start:scene.time};
-  const [,accent]=atlas[scene.city];
-  say.style.color=accent;
-  say.textContent=atlas[scene.city][2].split('|')[n-1]+' · '+hiddenLetters[scene.city][n-1];
+  say.textContent='✦ '+atlas[scene.city][2].split('|')[n-1]+' · '+hiddenLetters[scene.city][n-1];
   say.hidden=false;
   clearTimeout(noteTimer);
   noteTimer=setTimeout(()=>say.hidden=true,5200);

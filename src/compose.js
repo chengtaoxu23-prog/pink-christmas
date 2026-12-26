@@ -13,8 +13,8 @@ export function composer({ params, data, selection, photos, night, scene }) {
  <div class="compose-group">
    <div class="ink-row"><label>写给<input name="who" maxlength="20" placeholder="最特别的你"></label>
    <label>落款<input name="signature" maxlength="20" placeholder="你的名字"></label></div>
-   <label>第一封信<textarea name="words" rows="3" maxlength="200" placeholder="把今晚想说的话留在这里…"></textarea></label>
-   <label>树下最后的礼物<textarea name="last" rows="3" maxlength="240" placeholder="点亮树顶星后才能拆开的秘密来信…"></textarea></label>
+   <label>第一封信<textarea name="words" rows="4" maxlength="200" placeholder="把今晚想说的话留在这里…"></textarea></label>
+   <label>树下最后的礼物<textarea name="last" rows="4" maxlength="240" placeholder="点亮树顶星后才能拆开的秘密来信…"></textarea></label>
  </div>
  <details open><summary>布置夜景</summary>
  <div class="compose-scene">
