@@ -6,7 +6,7 @@ export function buildPetals(s) {
   let seed=1225;
   const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const g=new T.BufferGeometry(), xyz=[], seeds=[];
-  const needles=[],colors=[];
+
   const count=s.qualityName==='low'?41000:68500;
   for(let i=0;i<count;i++){
     const ribbon=i<count*.09;
@@ -28,13 +28,6 @@ export function buildPetals(s) {
       h=tip+(.106*(1-reach)-.038*Math.sin(reach*3.14)+.012*jitter)*(.6+.4*length);
       a+=side*(.45-.31*reach)+.034*jitter+.065*Math.sin(4*reach+tier);
       h+=Math.abs(side)*.045*(1-reach)+.009*Math.sin(a*13.);
-    }
-    if(!ribbon && i%2===0){
-      const x=r*Math.cos(a),z=r*Math.sin(a),y=.62+4.7*h;
-      const q=.055+.13*Math.abs(jitter);
-      needles.push(x*(1-q),y+.11*q*7,z*(1-q),x,y,z);
-      const bright=Math.min(1,r/(2.1*(1-h)+.1))**4;
-      colors.push(.04,.016,.045,.12+.74*bright,.04+.42*bright,.07+.52*bright);
     }
     xyz.push(r*Math.cos(a),.62+4.7*h,r*Math.sin(a));
     seeds.push(rnd(),rnd(),rnd(),+ribbon);
@@ -125,6 +118,13 @@ export function buildPetals(s) {
       float sweep=exp(-abs(1.-h-(p-.848)*9.)*11.);
       light+=vec3(1.6,.86,.34)*(touch*1.6+sweep)*(.2+seed.z);
       energy+=touch+sweep;
+      if(theme>3.5){
+        light=mix(vec3(.16,.17,.41),vec3(1.3,1.12,1.65),seed.z)*(.31+.64*tw+hot*1.8)+touch;
+        gl_PointSize*=.76;
+      }else if(theme>2.5){
+        light=mix(vec3(.011,.02,.014),vec3(.084,.141,.049),seed.z)+hot*hot*vec3(1.6,.9,.26)+touch;
+        gl_PointSize*=.62;
+      }
       energy*=mix(.33,1.,smoothstep(.3,2.,-mv.z));
     }`,
     fragmentShader:`
@@ -140,20 +140,12 @@ export function buildPetals(s) {
   points.frustumCulled=false;
   points.renderOrder=3;
   s.treeGroup.add(points);
-  const bough=new T.BufferGeometry();
-  bough.setAttribute('position',new T.Float32BufferAttribute(needles,3));
-  bough.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  const fir=new T.LineSegments(bough,new T.LineBasicMaterial({transparent:true,vertexColors:true,depthWrite:false}));
-  fir.renderOrder=1;
-  s.treeGroup.add(fir);
   const stars=starlight(s,xyz,rnd);
   return (time,p)=>{
     uniforms.wand.value=s.wand;
     points.visible=p>.012;
-    fir.visible=p>.56;
-    fir.material.color.set([0xff93ae,0xffce76,0x91bdff,0x55ffba][s.theme||0]);
-    fir.material.opacity=.85*T.MathUtils.smoothstep(p,.56,.86);
-    mist.visible=p>.55;
+    points.material.blending=s.theme===4?T.AdditiveBlending:T.NormalBlending;
+    mist.visible=p>.55&&s.theme!==4;
     uniforms.heart.value=s.heart||0;
     uniforms.wind.value=s.wind;uniforms.orbit.value=s.orbit||0;uniforms.p.value=p;
     uniforms.time.value=s.reducedMotion?0:time;

@@ -50,8 +50,8 @@ export function yuletide(s){
   ]){
     parcel(0,0,w,h,colour,colour===pearl?ruby:gold,!top);
     if(top)parcel(-w*.05,h+.018,w*.65,w*.53,top,top===pearl?ruby:gold);
-    const stack=finish(village);
-    stack.position.set(x,0,z);
+    const stack=finish(village);stack.scale.setScalar(.46);
+    stack.position.set(x*.94,0,z*.94);
     stack.rotation.y=angle;
     const shadow=new T.Mesh(new T.PlaneGeometry(w*2,w*2),new T.MeshBasicMaterial({
       map:s.shadowTexture,transparent:true,depthWrite:false,opacity:.76
@@ -132,11 +132,11 @@ export function yuletide(s){
   let angle=-.45, boost=0, previous=0, steam=0;
   return (time,p,dt)=>{
     const show=T.MathUtils.smoothstep(p,.56,.91);
-    village.visible=show>.01;
+    village.visible=show>.01&&!!s.parade;
     village.scale.setScalar(Math.max(.001,show));
     const t=s.reducedMotion?0:time;
     canes.forEach((m,i)=>{
-      m.visible=show>.01;
+      m.visible=false;
       m.scale.set(show*.86/s.world.scale.x,show*.86,show*.86/s.world.scale.x);
       m.rotation.set(0,Math.PI/2-i*Math.PI/4-.34,.28+.12*Math.sin(t*1.45+i));
     });

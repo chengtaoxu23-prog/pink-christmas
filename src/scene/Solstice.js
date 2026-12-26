@@ -66,9 +66,9 @@ export function solstice(s){
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   g.setAttribute('rand',new T.Float32BufferAttribute(attr,2));
   if(bank)g.setAttribute('tone',new T.Float32BufferAttribute(tones,3));
-  const material=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:{value:0},p:{value:0},scale:{value:0},wand:{value:new T.Vector3(9,9,0)}},
+  const material=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{level:{value:1},t:{value:0},p:{value:0},scale:{value:0},wand:{value:new T.Vector3(9,9,0)}},
   vertexShader:`attribute vec2 rand; ${bank?'attribute vec3 tone;':''}
-  uniform float p,t,scale;uniform vec3 wand; varying vec3 col;
+  uniform float p,t,scale,level;uniform vec3 wand; varying vec3 col;
   void main(){
     vec4 mv=modelViewMatrix*vec4(position,1.);
     gl_Position=projectionMatrix*mv;
@@ -76,9 +76,9 @@ export function solstice(s){
     float h=position.y/5.6;
     float nearHand=exp(-38.*length(gl_Position.xy/gl_Position.w-wand.xy))*wand.z;
     float wave=exp(-abs((1.-h)-(p-.847)*9.)*8.);
-    ${bank?'col=tone*(.62+.38*v);gl_PointSize=rand.x*scale/max(1.,-mv.z);':`
+    ${bank?'col=tone*(.62+.38*v)*level;gl_PointSize=rand.x*scale/max(1.,-mv.z);':`
     float lit=smoothstep(.49+.21*h,.61+.19*h,p);
-    col=mix(vec3(1.85,.63,.165),vec3(2.,1.55,.91),rand.x)*(.19+.54*v+1.23*wave+nearHand*5.)*lit;
+    col=mix(vec3(1.85,.63,.165),vec3(2.,1.55,.91),rand.x)*(.27+.72*v+1.23*wave+nearHand*5.)*lit;
     gl_PointSize=(.081+.109*rand.y+.148*wave+.27*nearHand)*scale/max(1.,-mv.z);`}
   }`,
   fragmentShader:`varying vec3 col;void main(){
@@ -132,9 +132,11 @@ export function solstice(s){
  let last=0;
  return (t,p)=>{
    const u=s.reducedMotion?0:t;
-   village.visible=windows.visible=!s.city&&!s.cityFocus&&s.film>0;
-   village.material.opacity=.75-.50*smooth(s.film||0,.4,.86);
-   fairy.visible=p>.49;ice.visible=p>.78;
+   const brightness=(s.theme===3?1:1-smooth(s.film||0,.42,.69))*smooth(s.film||0,0,.15);
+   village.visible=windows.visible=!s.city&&!s.cityFocus&&brightness>0;
+   windows.material.uniforms.level.value=brightness;
+   village.material.opacity=brightness*(.75-.50*smooth(s.film||0,.4,.86));
+   fairy.visible=p>.49&&s.theme!==4;ice.visible=p>.78&&s.theme!==4;
    for(const m of [fairy,windows]){
      const un=m.material.uniforms;un.p.value=p;un.t.value=u;un.wand.value=s.wand;un.scale.value=s.height*s.dpr*.5*s.camera.projectionMatrix.elements[5]
    }

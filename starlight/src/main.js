@@ -979,7 +979,7 @@ function theme(i){
   buttons.slice(0,4).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
 }
 buttons.slice(0,4).forEach((b,i)=>b.onclick=()=>theme(i));
-theme(['0','1','2','3'].indexOf(params.get('sky'))>0?Number(params.get('sky')):0);
+theme(['0','1','2','3','4'].includes(params.get('sky'))?Number(params.get('sky')):4);
 function disperse(flag){
   if(flag && scene.progress<1) {
     scene.scatter=1-scene.progress;
@@ -1578,7 +1578,13 @@ function frame(now) {
   if(night.skipped)revealStart=-Infinity;
   const f=scene.film=reducedMotion?(entered||entering?1:0):clamp((now-revealStart)/12000,0,1);
   const p=scene.progress=f<.125?0:f<.375?(f-.125)*.82:f<.75?.205+(f-.375)*1.72:.85+(f-.75)*.6;
-  const floor=scene.camera.aspect<1.12?.13:.30;
+  const floor=.14;
+  const heroAngle=clamp((f-.43)/.52,0,1),landing=heroAngle*heroAngle*(3-2*heroAngle);
+  if(!scene.cityFocus&&f===1){
+    scene.camera.position.y=Math.max(.4,scene.camera.position.y-2.46);
+    scene.camera.position.x*=1.045;
+    scene.camera.position.z*=1.045;
+  }
   if(!scene.cityFocus)scene.camera.lookAt(0,view.target.y-floor,0);
   if(f===1 && entered && document.body.classList.contains('lit'))document.body.classList.remove('unfolding');
   if(f<1){
@@ -1590,6 +1596,8 @@ function frame(now) {
     const phi=view.phi-.24*arc+.54*swoop;
     camera.position.set(Math.sin(yaw)*distance*Math.sin(phi),FRAME.targetY+distance*Math.cos(phi),Math.cos(yaw)*distance*Math.sin(phi));
     camera.position.y=Math.max(.46,camera.position.y);
+    camera.position.y=Math.max(.44,camera.position.y-2.46*landing);
+    camera.position.x*=1+.045*landing;camera.position.z*=1+.045*landing;
     camera.lookAt(0,FRAME.targetY-floor-1.36*Math.sin(Math.PI*ease(f,.08,.54))+.68*swoop,0);
   }
   night.frame(f,now,dt);

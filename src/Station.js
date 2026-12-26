@@ -18,6 +18,7 @@ export function station(s,canvas,audio,fx,data,letter,photos,params){
   tex.colorSpace=T.SRGBColorSpace;
   for(let j=i;j<7;j+=photos.length){
    const ball=s.heroItems.get('ball-'+j);if(!ball)continue;
+   ball.photo=true;
    const face=new T.Mesh(new T.CircleGeometry(.153,48),new T.MeshBasicMaterial({map:tex}));
    const rim=new T.Mesh(new T.TorusGeometry(.154,.009,8,44),s.gilt);
    face.add(rim);ball.group.add(face);faces.push(face);
@@ -80,6 +81,7 @@ export function station(s,canvas,audio,fx,data,letter,photos,params){
   if(s.cityFocus||s.progress<1||s.scatter>.2)return false;
   ray.setFromCamera({x:x*2/innerWidth-1,y:1-y*2/innerHeight},s.camera);
   if(gift.visible&&ray.intersectObject(gift,true).length){unwrap();return true}
+  if(!s.parade)return false;
   for(const car of s.carriages){
     car.children[0].getWorldPosition(vec);const distance=s.camera.position.distanceTo(vec);vec.project(s.camera);
     if(distance<s.camera.position.length()+.6&&Math.hypot(x-(1+vec.x)*innerWidth/2,y-(1-vec.y)*innerHeight/2)<Math.max(25,innerHeight*.057)){
@@ -107,13 +109,13 @@ export function station(s,canvas,audio,fx,data,letter,photos,params){
   raise=s.reducedMotion?1:Math.min(1,raise+dt*1.24);
   lift=T.MathUtils.lerp(lift,s.ending?1:0,s.reducedMotion?1:1-Math.exp(-8*dt));
   const a=Math.atan2(s.camera.position.x,s.camera.position.z);
-  gift.position.set(2.48*Math.sin(a)*s.world.scale.x,.16+(s.reducedMotion?0:.032*Math.cos(s.time*2)),2.48*Math.cos(a)*s.world.scale.z);
-  gift.rotation.y=a-.21;gift.scale.setScalar(smooth(raise,0,1));
+  gift.position.set(2.54*Math.sin(a)*s.world.scale.x,.23+(s.reducedMotion?0:.032*Math.cos(s.time*2)),2.48*Math.cos(a)*s.world.scale.z);
+  gift.rotation.y=a-.21;gift.scale.setScalar(.75*smooth(raise,0,1));
   inner.intensity=1.25+lift*3;lid.position.y=.465+.56*lift;lid.rotation.z=-.32*lift;
   note.position.y=.245+.47*lift;note.visible=lift>.24;
   // Keep the touch target anchored while the package moves and the camera settles.
-  hint.style.left='50%';
-  hint.style.bottom='max(110px, 23dvh)';
+  hint.style.left='';
+  hint.style.bottom='';
  }
  let last=0;
  function draw(e){

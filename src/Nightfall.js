@@ -14,22 +14,24 @@ export function nightfall({scene:s,view,post,audio,params,photos,toolsBtn,city,t
  <footer><button id="carol"></button><button id="again">重播</button><button id="pen">写贺卡</button></footer></dialog>`;
  document.body.append(wrap);
  const menu=$('lantern'),tag=$('super'),title=tag.firstChild,sub=tag.lastChild;
- const pieces=[['palette',['樱雪','鎏金','焰火','经典绿'],theme,()=>s.theme],['places',cities,i=>{city.selectedIndex=i;city.onchange()},()=>s.city],['flakes',['无雪','轻雪','盛雪','暴雪'],i=>setSnow(i),()=>s.snowLevel]];
+ const pieces=[['palette',['樱雪','鎏金','焰火','经典绿','星钻'],theme,()=>s.theme],['places',cities,i=>{city.selectedIndex=i;city.onchange()},()=>s.city],['flakes',['无雪','轻雪','盛雪','暴雪'],i=>setSnow(i),()=>s.snowLevel]];
  function sync(){
    for(const [id,,,read] of pieces)Array.from($(id).children).forEach((b,j)=>b.setAttribute('aria-pressed',j===read()));
+   $('parade').textContent=s.parade?'收起礼物':'展开礼物';
    $('walk').hidden=!s.city;
    $('carol').textContent=audio.muted?'播放平安夜':'暂停音乐';
    $('burst-btn').textContent=s.dispersed?'聚成树':'散作星尘';
    $('silk-btn').textContent=s.fly?'固定飘带':'环绕飘带'
  }
  for(const [id,items,choose] of pieces)items.forEach((name,i)=>{
-  const b=document.createElement('button');b.textContent=name;b.onclick=()=>{choose(i);sync()};$(id).append(b)
+  const b=document.createElement('button');b.textContent=name;b.onclick=()=>{choose(i);sync();if(innerWidth<750&&id!=='places')menu.close()};$(id).append(b)
  });
  function play(label,action,id){
   const b=document.createElement('button');b.textContent=label;if(id)b.id=id;
   b.onclick=()=>{menu.close();action()};$('play').append(b);
  }
- play('冬夜列车',post.arrive);
+ play('冬夜列车',()=>{s.parade=true;post.arrive()});
+ play('礼物与列车',()=>s.parade=!s.parade,'parade');
  play('许个愿',()=>{post.unlock();document.querySelector('.hotspot[data-id="star"]')?.click();s.triggerCrownFlash()},'wish-night');
  play('散作星尘',()=>disperse(!s.dispersed),'burst-btn');
  play('环绕飘带',()=>wind.click(),'silk-btn');
@@ -83,7 +85,7 @@ export function nightfall({scene:s,view,post,audio,params,photos,toolsBtn,city,t
    if(prior<1){wakeAt=now;cardAt=s.reducedMotion?0:now+3000;skipped=false}
    const alpha=cardAt?1-step(now,cardAt-800,cardAt):0;
    subtitle('我想把这个冬天\n最漂亮的夜晚，送给你。','',alpha);
-   if(now-wakeAt>4700&&!nav.querySelector(':focus-visible'))nav.classList.add('sleeping')
+   if(now-wakeAt>3100&&!nav.querySelector(':focus-visible'))nav.classList.add('sleeping')
   }
   $('skip').hidden=!(f>.015&&f<.95);
   if(f===1 && now-cardAt<5200 && cardAt && now>cardAt && !trip && !s.cityFocus && !document.querySelector('dialog[open]') && !document.querySelector('#last-parcel.ready')){

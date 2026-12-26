@@ -28,7 +28,7 @@ export function composer({params,data,selection,photos,night,scene}){
  field.last.value=params.get('last')||'我把最后一盏灯留给了你。\n\n希望明年的这个时候，我们还能坐在一起，说说这一年里发生的小事。';
  field.music.checked=params.get('music')!=='0';
  const selected={};
- const choices=[['inks',['樱雪','鎏金','焰火','经典绿'],'sky'],['towns',cities,'city'],['snows',['无雪','轻雪','盛雪','暴雪'],'snow']];
+ const choices=[['inks',['樱雪','鎏金','焰火','经典绿','星钻'],'sky'],['towns',cities,'city'],['snows',['无雪','轻雪','盛雪','暴雪'],'snow']];
  function choose(id,i){selected[id]=i;Array.from(get(id).children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
  for(const [id,names] of choices) names.forEach((name,i)=>{
    const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>choose(id,i);get(id).append(b)

@@ -1,3 +1,6 @@
+import {midwinter} from './Midwinter.js';
+import {optics} from './Optics.js';
+import {fir} from './Fir.js';
 import {solstice} from './Solstice.js';
 import {yuletide} from './Yuletide.js';
 import {charms} from './Charms.js';
@@ -258,7 +261,7 @@ export class ChristmasScene {
     this.starLight.position.set(0, TREE.starY - 0.1, 0);
     this.scene.add(this.starLight);
 
-    this.floorLight = new THREE.PointLight('#ff86b3', 1.3, 8, 2);
+    this.floorLight = new THREE.PointLight('#ffb472', 1.3, 8, 2);
     this.floorLight.position.set(2.8, 1.0, 3.1);
     this.scene.add(this.floorLight);
 
@@ -282,13 +285,13 @@ export class ChristmasScene {
     this.festival = festival(this);
     this.wind=0;
     this.winter = buildWinter(this);
-    this.solstice=solstice(this);
+    this.solstice=solstice(this);this.midwinter=midwinter(this);this.prism=optics(this);this.fir=fir(this);
     this.petals = buildPetals(this);
     this.silk = silk(this);
     this._createFairyLights();
     this._createFillerBaubles();
     this._createHeroObjects();
-    this.charms=charms(this);
+    this.charms=charms(this);this.charms(0,0);
     this.yuletide=yuletide(this);
     // Ribbed velvet planter below the flowers, with rolled brass edges.
     const stand = this.stand = new THREE.Group();
@@ -411,11 +414,11 @@ export class ChristmasScene {
   _createFillerBaubles() {
     const rng = this.gen;
     const colors = PALETTES[0].ornaments;
-    const pearlCount = 56;
+    const pearlCount = 173;
     const geometry = new THREE.SphereGeometry(1, 22, 16);
     const material = new THREE.MeshPhysicalMaterial({
-      roughness: 0.16,
-      metalness: 0.18,
+      roughness: 0.083,
+      metalness: 0.50,
       clearcoat: 0.85,
       clearcoatRoughness: 0.1,
       sheen: 0.6,
@@ -432,7 +435,7 @@ export class ChristmasScene {
       const angle = rng() * TAU;
       const extra = 0.29 + rng() * 0.11;
       const p = surfacePoint(t, angle, extra);
-      const radius = .045 + rng() * .074;
+      const radius = .031 + rng()**2 * .057;
       dummy.position.copy(p.position);
       dummy.scale.setScalar(radius);
       dummy.updateMatrix();
@@ -1246,9 +1249,9 @@ export class ChristmasScene {
     this.height = Math.max(1, height);
     this.camera.aspect = this.width / this.height;
     const widthScale = THREE.MathUtils.clamp(this.camera.aspect * 1.39, .62, 1);
-    const slender=widthScale*(this.camera.aspect<1.15?.878:1.025);
+    const slender=widthScale*(this.camera.aspect<1.15?.876:1.012);
     this.world.scale.set(slender*.96,1,slender*.96);
-    this.treeGroup.scale.y=this.camera.aspect<1.2 ? 1.025 : 1.02;
+    this.treeGroup.scale.y=1.10;
     this.camera.fov=this.camera.aspect<1.15 ? (this.height<720?38.4:35.2) : 36.2;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(this.width, this.height, false);
@@ -1286,7 +1289,7 @@ export class ChristmasScene {
     let best = null;
     let bestDistance = Infinity;
     for (const item of this.heroItems.values()) {
-      if (!item.visible || !this._isFacingCamera(item)) continue;
+      if (!item.visible || !item.group.visible || !this._isFacingCamera(item)) continue;
       item.group.updateWorldMatrix(true, false);
       const intersections = this.raycaster.intersectObject(item.hit, false);
       if (intersections.length && intersections[0].distance < bestDistance) {
@@ -1391,7 +1394,7 @@ export class ChristmasScene {
     if (this.fillerMesh) {
       for (let i = 0; i < this.fillerOrnaments.length; i += 1) {
         const paletteIndex = this.fillerOrnaments[i].palette;
-        this.fillerMesh.setColorAt(i, sRGB(this.theme===3?['#b51025','#f2bc66','#f8e0c0','#8c0e22'][i%4]:palette.ornaments[paletteIndex % palette.ornaments.length]));
+        this.fillerMesh.setColorAt(i, sRGB(this.theme===3?['#a0121a','#eeb772','#efcc86','#780411'][i%4]:palette.ornaments[paletteIndex % palette.ornaments.length]));
       }
       if (this.fillerMesh.instanceColor) this.fillerMesh.instanceColor.needsUpdate = true;
     }
@@ -1442,16 +1445,16 @@ export class ChristmasScene {
     this.festival(t);
     this._storm += ((t < this._stormUntil ? 1 : 0) - this._storm) * (1 - Math.exp(-dt * 2));
     this.winter(t,p);
-    this.solstice(t,p);this.petals(t,p);
-    this.stand.visible = true;
+    this.solstice(t,p);this.prism(t,p);this.midwinter(t,p);this.fir(p);this.petals(t,p);
+    this.stand.visible = false;
     this.stand.scale.setScalar(Math.max(.0001,THREE.MathUtils.smoothstep(p,.26,.54)));
     this.wind+=((this.fly && !this.reducedMotion?1:0)-this.wind)*(1-Math.exp(-dt*3));
     this.orbit=(this.orbit||0)+dt*this.wind*.91;
     this.silk(t,p);
-    this.charms(t,p);
+    if(this.parade||this.hadParade)this.charms(t,this.parade?p:0);this.hadParade=this.parade;
     this.yuletide(t,p,dt);
-    this.fairyLights.visible = p > .53;
-    this.fillerMesh.visible = this.goldMesh.visible = p > .74;
+    this.fairyLights.visible = p > .53 && this.theme!==4;
+    this.fillerMesh.visible = this.goldMesh.visible = p > .74 && this.theme!==4;
 
     if (this.fairyMaterial) {
       this.fairyMaterial.uniforms.uTime.value = t;
@@ -1465,7 +1468,7 @@ export class ChristmasScene {
     this.treeGroup.rotation.z = Math.sin(t * (dancing ? 4.2 : 0.55)) * amplitude;
     this.treeGroup.rotation.x = Math.sin(t * (dancing ? 3.3 : 0.37) + 0.8) * amplitude * 0.55;
     this.treeGroup.rotation.y = Math.sin(t * 0.24) * (this.reducedMotion ? 0 : 0.008);
-    this.treeGroup.position.y = -.17 + Math.abs(Math.sin(t * (dancing ? 3.1 : 0.42))) * (this.reducedMotion ? 0 : dancing ? 0.035 : 0.006);
+    this.treeGroup.position.y = -.565 + Math.abs(Math.sin(t * (dancing ? 3.1 : 0.42))) * (this.reducedMotion ? 0 : dancing ? 0.035 : 0.006);
 
     const fillPulse = 1 + Math.sin(t * 0.8) * 0.06;
     this.fillLight.intensity = 4.5 * fillPulse;
@@ -1504,11 +1507,15 @@ export class ChristmasScene {
       item.group.position.y = item.basePosition.y + bob + (item.kind === 'envelope' ? Math.sin(t * 0.8 + item.phase) * 0.028 : 0);
 
       const hoverScale = 1 + item.hover * 0.11;
-      item.group.scale.setScalar(Math.max(0.0001, (item.kind==="star"?.89:.72)*item.baseScale * appear * hoverScale * THREE.MathUtils.smoothstep(p, item.kind === "star" ? .74 : .54 + .05 * item.basePosition.y, item.kind === "star" ? .86 : .78 + .034 * item.basePosition.y)));
+      item.group.scale.setScalar(Math.max(0.0001, (item.kind==="star"?(this.theme===4?.21:.81):(item.kind==="gift"?.45:this.theme===4?(item.photo?.64:.127):item.photo?.68:.54))*item.baseScale * appear * hoverScale * THREE.MathUtils.smoothstep(p, item.kind === "star" ? .74 : .54 + .05 * item.basePosition.y, item.kind === "star" ? .86 : .78 + .034 * item.basePosition.y)));
       const correction = 1 / this.world.scale.x;
       item.group.scale.x *= correction;
       item.group.scale.z *= correction;
+      // Retain a usable tap target even for the miniature crystal ornaments.
+      const targetScale = item.kind === 'star' ? 3.8 : item.photo ? 1.3 : item.kind === 'gift' ? 1 : 4.2;
+      item.hit.scale.setScalar(this.theme === 4 ? targetScale : 1.12);
       if (item.kind === 'gift') {
+        item.group.visible &&= !!this.parade;
         const inset = 1 - .23*(1-this.world.scale.x);
         item.group.position.x *= inset;
         item.group.position.z *= inset;

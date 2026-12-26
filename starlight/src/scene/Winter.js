@@ -37,7 +37,7 @@ const heavens = /* glsl */`
   }
   void main(){
     vec2 v=screen+shift;
-    vec2 q=vec2(v.x,v.y-.34*v.x-.095*sin(v.x*6.)-.041);
+    vec2 q=vec2(v.x,v.y+.14*v.x+.069*sin(v.x*7.)-.026);
     float fog=clouds(q*4.8+7.);
     float gas=clouds(q*11.+fog*2.+3.);
     float dust=clouds(q*43.+gas*3.);
@@ -66,7 +66,8 @@ const heavens = /* glsl */`
     c+=mix(vec3(.61,.76,1.),vec3(1.,.79,.65),dust)*s*.54;
     c+=vec3(.035,.009,.06)*(.5+.5*sin(v.x*9.+time*.24+fog*4.));
     if(theme>.5 && theme<1.5)c=mix(c*vec3(.48,.74,.82),vec3(.43,.25,.09),.27*band*gas);
-    if(theme>2.5)c=c*vec3(.35,1.12,.73);else if(theme>1.5)c=c.bgr*vec3(.22,.67,1.48);
+    if(theme>3.5)c*=vec3(.35,.29,.36);
+    else if(theme>2.5)c*=vec3(.29,.21,.10);else if(theme>1.5)c=c.bgr*vec3(.22,.67,1.48);
     float mist=clouds(vec2(v.x*4.+time*.014,v.y*12.)+gas);
     float bank=exp(-abs(st.y-.264+.132*(mist-.5))*15.);
     // Leave the side banks dark behind the lit architecture.
@@ -74,7 +75,11 @@ const heavens = /* glsl */`
     c*=1.-.58*coast;
     c+=vec3(.18,.13,.27)*bank*mist*(1.-.82*coast);
     c+=vec3(.17,.093,.16)*exp(-abs(st.y-.262)*56.)*(.35+mist)*(1.-.87*coast);
-    gl_FragColor=vec4(c*vec3(.15,.31,.58)+vec3(.1,.085,.09)*s+vec3(.23,.12,.05)*exp(-abs(st.y-.413)*14.)*pow(mist,2.),1.);
+    vec3 arc=vec3(.51,.65,1.32)*pow(max(0.,detail),2.5)*exp(-abs(h)*46.)*(.75+stars(v,327.,.52,.23)*4.);
+    vec3 bg=c*vec3(.065,.078,.14)+vec3(.09,.078,.085)*s;
+    if(theme>2.5&&theme<3.5)bg+=vec3(.31,.134,.034)*pow(mist,2.)*exp(-abs(st.y-.4)*7.);
+    else bg+=arc+vec3(.11,.062,.135)*core*gas;
+    gl_FragColor=vec4(bg,1.);
   }
 `;
 
@@ -102,8 +107,10 @@ const ice = /* glsl */`
     vec3 c=snow*(.45+.5*smoothstep(1.1,3.,r))+min(reflection,vec3(2.))*(.63-.44*frost)*mix(1.,.34,smoothstep(2.9,5.,r));
     c=mix(c,vec3(.15,.082,.218),smoothstep(6.5,13.,r));
     c+=vec3(.19,.13,.26)*smoothstep(2.,6.,r)*smoothstep(.32,.85,drift);
+    float flare=exp(-abs(p.y)*1.65)*exp(-abs(r-2.95)*7.);
+    float ember=exp(-abs(r-2.68)*3.8)*(.14+pow(crystals,5.));
     vec3 farIce=mix(vec3(.008,.013,.037),vec3(.028,.023,.075),drift)+min(reflection,vec3(1.8))*.45;
-    gl_FragColor=vec4(mix(c*.19,farIce,smoothstep(5.,11.,r)),1.-smoothstep(16.,23.,r));
+    gl_FragColor=vec4(mix(c*.028,farIce*.24,smoothstep(5.,11.,r))+vec3(.56,.34,.21)*ember+vec3(.16,.15,.32)*flare,1.-smoothstep(16.,23.,r));
   }
 `;
 
@@ -145,7 +152,7 @@ function snowfall(uniforms) {
         world.z+=.35*cos(snowTime*.7+world.x);
         vec4 mv=viewMatrix*vec4(world,1.);
         float z=-mv.z;
-        petal=step(.989,seed);
+        petal=0.;
         large=step(.85,seed);
         blur=1.-smoothstep(1.,5.,z);
         alpha=(.35+.55*speed)*smoothstep(.4,2.,z)*(1.-.69*blur)*smoothstep(-.1,.25,world.y);
@@ -166,7 +173,7 @@ function snowfall(uniforms) {
           drift.x+=.12*sin(.3*snowTime+seed*4.);
           vec2 screen=mod((position.xy-.5)*2.5+drift+shift*19./depth+1.25,2.5)-1.25;
           mv=vec4(screen*depth/vec2(projectionMatrix[0][0],projectionMatrix[1][1]),-depth,1.);
-          large=1.;
+          large=0.;
           petal=0.;
           blur=.78*(1.-smoothstep(2.6,4.4,depth));
           float minCount=min(.15,density*1.2);
@@ -174,7 +181,7 @@ function snowfall(uniforms) {
           alpha=(.48+.28*seed)*(1.-.75*blur)*(1.-smoothstep(count,count+.04,fract(speed*98.)));
           alpha*=(.67+.33*smoothstep(.15,.53,abs(screen.x)))*snowAlpha;
           float nearScale=mix(1.,1.18,clamp(snowSize-1.,0.,.35));
-          gl_PointSize=clamp(scale*.092*nearScale/depth,7.*pixelRatio,36.*pixelRatio);
+          gl_PointSize=clamp(scale*.047*nearScale/depth,3.*pixelRatio,25.*pixelRatio);
         }
         gl_Position=projectionMatrix*mv;
         vec2 diff=gl_Position.xy/gl_Position.w-wand.xy;
@@ -188,7 +195,7 @@ function snowfall(uniforms) {
         vec2 p=gl_PointCoord*2.-1.;
         p=mat2(cos(phase),sin(phase),-sin(phase),cos(phase))*p;
         float r=length(p);
-        float k=exp(-6.*r*r);
+        float k=exp(-8.*r*r);
         vec3 color=mix(vec3(.94,1.1,1.45),vec3(1.9,.92,.28),gold);
         if(petal>.5){
           p.x*=1.35+.45*sin(phase);

@@ -301,7 +301,7 @@ export function skyline(s) {
         const targetH = isHero ? (b.heroIdx === 0 ? 4.22 : 3.65) : 2.15 + (b.slotIdx % 3) * 0.34;
         const targetW = isHero ? (b.heroIdx === 0 ? 3.55 : 3.45) : 2.65;
         const mobileScale = portrait ? Math.min(1.05, aspect * 1.85) : 1.0;
-        const scale = Math.min(targetH / size.y, targetW / size.x) * mobileScale;
+        const scale = .82*Math.min(targetH / size.y, targetW / size.x) * mobileScale;
 
         group.scale.setScalar(scale);
         group.position.set(px, 0.015, pz);
@@ -330,7 +330,7 @@ export function skyline(s) {
         u.time.value = s.reducedMotion ? 0 : time;
 
         const baseExp = isHero ? cityExposure : cityExposure * 0.72;
-        u.exposure.value = (focus ? 1.14 : portrait ? 0.56 : 0.94) * baseExp;
+        u.exposure.value = (focus ? 1.14 : portrait ? 0.185 : 0.38) * baseExp;
         u.dpr.value = Math.min(2, s.dpr) * (focus ? 1.38 : isHero ? 1.02 : 0.86);
         u.cursor.value.fromArray((!s.reducedMotion && s.cityCursor) || [5, 5]);
       }

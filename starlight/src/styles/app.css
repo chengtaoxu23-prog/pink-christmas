@@ -4121,3 +4121,32 @@ body:not(.touring) #homeward,#last-parcel:not(.ready),.touring #last-parcel,.unf
 #night-nav.sleeping:not(:focus-visible):not(:hover):not(:has(:focus-visible)){opacity:0;pointer-events:none}
 
 @media(min-aspect-ratio:1.2){#super span{white-space:pre-line;padding-inline:0}}
+#lantern #palette:not([hidden]),#compose #inks{grid-template-columns:repeat(5,1fr)}
+#night-nav,#last-parcel{background:linear-gradient(125deg,#090b17a8,#10121c96);box-shadow:none;border:1px solid #ffedc532;backdrop-filter:blur(9px)}
+#last-parcel{left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:12px 22px}
+body:has(#last-parcel.ready:not([hidden])) #night-nav{left:auto;right:12px;transform:none;bottom:15px}
+@media(max-width:690px){#last-parcel{bottom:calc(77px + env(safe-area-inset-bottom))}}
+#night-nav{left:auto;right:calc(16px + env(safe-area-inset-right));bottom:calc(15px + env(safe-area-inset-bottom));transform:none;border:none;background:linear-gradient(105deg,#0809111a,#08081266);box-shadow:none;backdrop-filter:blur(5px)}
+#night-nav button{padding:0 14px;font:13px "Songti SC",serif;letter-spacing:.17em;color:#fff0da;text-shadow:0 1px 4px #000}
+#night-nav button+button{border-left:none}
+#night-nav:before{content:'';height:10px;width:1px;position:absolute;left:52%;background:#f1daa96b}
+#night-letter{background:linear-gradient(145deg,#141323f5,#0a0e19fa);border-radius:5px;border-color:#bfa77b73;outline:1px solid #d1b9893d;outline-offset:-8px;width:min(88vw,475px)}
+#night-letter form{padding:38px clamp(25px,8vw,53px) 30px}
+#night-letter h2{font:21px/1.5 "Songti SC",serif;letter-spacing:.12em}
+#night-letter form:before{display:block;content:'✦';font:30px/1.4 serif;text-align:center;color:#ecc387;margin:0 auto 26px;background:linear-gradient(90deg,transparent,#d3b17877 36%,transparent 36%,transparent 64%,#d3b17877 64%,transparent) center/58% 1px no-repeat}
+#night-letter.finale form:before{color:#a56a34}
+#night-letter p{font:17px/2.08 "Songti SC",serif;letter-spacing:.04em}
+#night-letter small{margin-top:24px}
+#night-letter button{display:block;margin:19px auto 0;letter-spacing:.22em}
+#super{pointer-events:none}
+#lantern header b{font-size:22px}
+#lantern #palette button,#compose #inks button{position:relative;padding:39px 0 8px;font-size:12px;border:none;line-height:1.4}
+#lantern #palette button:before,#compose #inks button:before{content:'';position:absolute;top:9px;left:50%;translate:-50%;width:24px;height:24px;border:1px solid #ffffff36;box-shadow:0 0 14px #ffffff14;border-radius:50%;background:radial-gradient(circle at 32% 24%,#fff,transparent 25%),radial-gradient(circle at center 74%,var(--gem),#191426 87%)}
+:is(#palette,#inks) button:nth-child(1){--gem:#ff8cae}
+:is(#palette,#inks) button:nth-child(2){--gem:#ffb629}
+:is(#palette,#inks) button:nth-child(3){--gem:#887bff}
+:is(#palette,#inks) button:nth-child(4){--gem:#13a965}
+:is(#palette,#inks) button:nth-child(5){--gem:#dbeaff}
+#lantern{background:linear-gradient(140deg,#141322eb,#0b0c17f7);backdrop-filter:blur(26px)}
+#lantern #places button{border:0}
+@media(max-width:690px){#night-nav{left:50%;right:auto;transform:translateX(-50%)}#night-nav button{min-width:76px}#super{font-size:13px}}
