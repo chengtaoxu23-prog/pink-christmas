@@ -265,6 +265,9 @@ let revealStart = Infinity;
 async function enterGift() {
   if (entered || entering) return;
   entering = true;
+  // Read button layout BEFORE mutating body/cover classes to avoid forced synchronous layout.
+  const spot=enterButton.getBoundingClientRect();
+  scene.startPoint.set((spot.left+spot.width/2)*2/innerWidth-1,1-(spot.top+spot.height/2)*2/innerHeight);
   document.body.classList.add('unfolding');
   view.setAutoRotate(false);
   view.reset();
@@ -278,8 +281,7 @@ async function enterGift() {
     .catch(() => {});
   const opening = ui.enterApp();
 
-  const spot=enterButton.getBoundingClientRect();
-  scene.startPoint.set((spot.left+spot.width/2)*2/innerWidth-1,1-(spot.top+spot.height/2)*2/innerHeight);
+  // Anchor revealStart after sync AudioContext wake so opening begins smoothly at f=0 without frame skip.
   revealStart = performance.now();
   await opening;
   entered = true;
@@ -616,6 +618,7 @@ let dwellTime = 0;
 let dwellLockedId = null;
 let fistStart = 0;
 let fistFired = false;
+let lastGestureSparkAt = 0;
 const lastActivationAt = new Map();
 let gestureChipText = '';
 let gestureService = null;
@@ -813,7 +816,7 @@ const salutations=['',
 const album=document.createElement('dialog');
 album.id='city-album';
 album.setAttribute('aria-label','城市来信');
-album.innerHTML='<form method="dialog"><button aria-label="关闭">×</button></form><h2></h2><img draggable="false" alt=""><small></small><section></section><p></p><button class="send-light"></button>';
+album.innerHTML='<form method="dialog"><button aria-label="关闭">×</button></form><p class="album-kicker"></p><h2></h2><div class="album-stage"><img class="album-bg" aria-hidden="true" alt=""><img class="album-photo" draggable="false" alt=""></div><small></small><section></section><p class="album-note"></p><button class="send-light"></button>';
 document.body.append(album);
 const say=document.createElement('output');
 say.id='city-note';
@@ -830,7 +833,9 @@ function shine(x,y,n=scene.frame){
 }
 say.hidden=true;
 let wishTimer;
-const portrait=album.querySelector('img');
+const stage=album.querySelector('.album-stage');
+const portraitBg=album.querySelector('.album-bg');
+const portrait=album.querySelector('.album-photo');
 let press,firstTap=0;
 portrait.oncontextmenu=e=>e.preventDefault();
 portrait.onpointerdown=e=>{
@@ -849,17 +854,27 @@ portrait.onpointerup=e=>{
   firstTap=tap?e.timeStamp:0;
   if(trigger)album.querySelector('.send-light').click();
 };
+function syncAlbumOrientation(){
+  if(!portrait.naturalWidth||!portrait.naturalHeight)return;
+  const isPortrait=portrait.naturalHeight>portrait.naturalWidth*1.05;
+  stage.classList.toggle('is-portrait',isPortrait);
+  stage.classList.toggle('is-landscape',!isPortrait);
+}
+portrait.onload=syncAlbumOrientation;
 function browse(n){
   firstTap=0;
   const id=scene.city;
   const [name,color,names]=atlas[id];
+  album.querySelector('.album-kicker').textContent='冬夜来信 · '+name;
   album.querySelector('small').textContent=['','向上滑动，让灯火漫过城楼','双击照片，点亮浦江两岸','按住半秒再松开，让流萤飞过秦淮','轻点照片，漾开一圈涟漪','横划照片，点亮双塔','在照片上斜向上划，放飞流光'][id];
   const titles=names.split('|');
-  album.style.setProperty('--ink',color);
+  album.style.setProperty('--city-accent',color);
   album.querySelector('h2').textContent=name+' · '+titles[n-1];
-  const hero=album.querySelector('img');
-  hero.src=photo(id,n);
-  hero.alt=titles[n-1];
+  const src=photo(id,n);
+  portraitBg.src=src;
+  portrait.src=src;
+  portrait.alt=titles[n-1];
+  if(portrait.complete)syncAlbumOrientation();
   album.querySelector('section').replaceChildren(...titles.map((title,i)=>{
     const b=document.createElement('button');
     b.textContent='0'+(i+1)+' '+title;
@@ -867,7 +882,7 @@ function browse(n){
     b.onclick=()=>browse(i+1);
     return b;
   }));
-  album.querySelector('p').textContent=atlas[id][4];
+  album.querySelector('.album-note').textContent=atlas[id][4];
   const action=album.querySelector('.send-light');
   action.textContent=['','点亮城楼','浦江灯潮','放飞流萤','轻叩湖面','双塔灯影','放飞流光'][id];
   action.onclick=()=>{
@@ -973,6 +988,7 @@ wind.onclick=()=>{scene.fly=!scene.fly;syncWorld()};
 function theme(i){
   $('sky').selectedIndex=i;
   scene.theme=i;
+  if(!scene._paradeManual)scene.parade=(i===3);
   syncWorld();
   scene.setPalette(i);
   document.body.dataset.theme=i;
@@ -985,8 +1001,14 @@ function disperse(flag){
     scene.scatter=1-scene.progress;
     revealStart=-Infinity;
   }
+  const changed=Boolean(scene.dispersed)!==Boolean(flag);
   scene.dispersed=flag;
   buttons[4].textContent=flag?'✧ 聚回':'✧ 散开';
+  if(changed && entered && !reducedMotion){
+    const col=scene.theme===4?'#d8e6ff':scene.theme===3||scene.theme===1?'#f5cf8e':'#f2c8d8';
+    fx.sparkles?.({x:innerWidth*0.5,y:innerHeight*0.46,count:22,color:col});
+    fx.stardust({x:innerWidth*0.5,y:innerHeight*0.48,count:26,radius:150});
+  }
 }
 buttons[4].onclick=()=>disperse(!scene.dispersed);
 function replay(){
@@ -1070,6 +1092,15 @@ function updatePointerDwell(metrics, now, frameDt) {
     return;
   }
   showGestureCursorAt(x, y);
+  // Drive 3D wand light from fingertip so the user visibly conjures/part-swirls particles (matches p6/p7)
+  if (!reducedMotion && scene.progress >= 1 && !scene.cityFocus) {
+    scene.wand.set((x * 2) / rect.width - 1, 1 - (y * 2) / rect.height, 1);
+    if (now - lastGestureSparkAt > 95) {
+      const col = scene.theme === 4 ? '#d8e6ff' : scene.theme === 3 || scene.theme === 1 ? '#f5cf8e' : '#f2c8d8';
+      fx.sparkles?.({ x, y, count: 2, color: col });
+      lastGestureSparkAt = now;
+    }
+  }
 
   const targetEl = document.elementFromPoint(x, y);
   const blocked = Boolean(
@@ -1151,6 +1182,11 @@ function updateGestureOpen(metrics, now) {
   if (dx || dy) {
     view.dragBy(dx, dy);
     ui.hideStageNote();
+  }
+  if (!reducedMotion && scene.progress >= 1 && !scene.cityFocus && metrics.palm) {
+    const px = (1 - metrics.palm.x) * window.innerWidth;
+    const py = metrics.palm.y * window.innerHeight;
+    scene.wand.set((px * 2) / window.innerWidth - 1, 1 - (py * 2) / window.innerHeight, 0.88);
   }
 }
 
@@ -1561,6 +1597,8 @@ function monitorPerformance(now, rawDt) {
   }
 }
 
+let greenTilt = scene.theme === 3 ? 1 : 0;
+
 function frame(now) {
   if (loopStopped) return;
   requestAnimationFrame(frame);
@@ -1579,13 +1617,17 @@ function frame(now) {
   const f=scene.film=reducedMotion?(entered||entering?1:0):clamp((now-revealStart)/12000,0,1);
   const p=scene.progress=f<.125?0:f<.375?(f-.125)*.82:f<.75?.205+(f-.375)*1.72:.85+(f-.75)*.6;
   const floor=.14;
+  greenTilt += ((scene.theme === 3 ? 1 : 0) - greenTilt) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 4.5));
   const heroAngle=clamp((f-.43)/.52,0,1),landing=heroAngle*heroAngle*(3-2*heroAngle);
   if(!scene.cityFocus&&f===1){
-    scene.camera.position.y=Math.max(.4,scene.camera.position.y-2.46);
-    scene.camera.position.x*=1.045;
-    scene.camera.position.z*=1.045;
+    // Classic Green uses a subtle heroic low-angle upward gaze (p12) while framing crown + gifts + train cleanly.
+    const dropY = 2.46 + 0.56 * greenTilt;
+    const pull = 1.045 + 0.036 * greenTilt;
+    scene.camera.position.y=Math.max(.42,scene.camera.position.y-dropY);
+    scene.camera.position.x*=pull;
+    scene.camera.position.z*=pull;
   }
-  if(!scene.cityFocus)scene.camera.lookAt(0,view.target.y-floor,0);
+  if(!scene.cityFocus)scene.camera.lookAt(0,view.target.y-floor+0.24*greenTilt,0);
   if(f===1 && entered && document.body.classList.contains('lit'))document.body.classList.remove('unfolding');
   if(f<1){
     const ease=(x,a,b)=>{const v=clamp((x-a)/(b-a),0,1);return v*v*(3-2*v)};
@@ -1596,9 +1638,11 @@ function frame(now) {
     const phi=view.phi-.24*arc+.54*swoop;
     camera.position.set(Math.sin(yaw)*distance*Math.sin(phi),FRAME.targetY+distance*Math.cos(phi),Math.cos(yaw)*distance*Math.sin(phi));
     camera.position.y=Math.max(.46,camera.position.y);
-    camera.position.y=Math.max(.44,camera.position.y-2.46*landing);
-    camera.position.x*=1+.045*landing;camera.position.z*=1+.045*landing;
-    camera.lookAt(0,FRAME.targetY-floor-1.36*Math.sin(Math.PI*ease(f,.08,.54))+.68*swoop,0);
+    const dropY = 2.46 + 0.56 * greenTilt;
+    const pull = 1.045 + 0.036 * greenTilt;
+    camera.position.y=Math.max(.42,camera.position.y-dropY*landing);
+    camera.position.x*=1+(pull-1)*landing;camera.position.z*=1+(pull-1)*landing;
+    camera.lookAt(0,FRAME.targetY-floor+0.24*greenTilt*landing-1.36*Math.sin(Math.PI*ease(f,.08,.54))+.68*swoop,0);
   }
   night.frame(f,now,dt);
   post.update(dt);
@@ -1673,6 +1717,13 @@ void (async () => {
   // Wait a tick so any deferred dialog initialization can settle.
   await nextFrame();
   syncSoundButtons();
+  // Warm up shaders & audio impulse cache quietly while the cover is on screen so opening is stutter-free 60fps.
+  setTimeout(() => {
+    if (!entered && !entering) {
+      scene.warmUp?.();
+      audio.prewarmImpulse?.();
+    }
+  }, 160);
 })();
 
 // If a page-level error makes the scene loop impossible, at least leave a clue.

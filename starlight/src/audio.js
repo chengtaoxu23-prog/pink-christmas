@@ -338,7 +338,24 @@ function writeStoredMuted(muted) {
  * Safe to construct anywhere (including Node): no AudioContext is touched until
  * `unlock()` (or `startMusic()`) is called from a user gesture.
  */
+const IMPULSE_CACHE = new Map();
+
+function getCachedImpulseData(sampleRate) {
+  const rate = Math.max(1, Math.floor(Number(sampleRate) || 48000));
+  let cached = IMPULSE_CACHE.get(rate);
+  if (!cached) {
+    cached = createImpulseData({ sampleRate: rate });
+    IMPULSE_CACHE.set(rate, cached);
+  }
+  return cached;
+}
+
 export class Soundscape {
+  /** Precompute impulse response arrays on idle without creating any AudioContext. */
+  prewarmImpulse() {
+    getCachedImpulseData(48000);
+  }
+
   constructor() {
     /** @type {AudioContext | null} */
     this._ctx = null;
@@ -910,7 +927,7 @@ export class Soundscape {
     const sampleRate = Number(ctx.sampleRate) > 0 ? ctx.sampleRate : 48000;
     if (typeof ctx.createConvolver === 'function' && typeof ctx.createBuffer === 'function') {
       try {
-        const data = createImpulseData({ sampleRate });
+        const data = getCachedImpulseData(sampleRate);
         const buffer = ctx.createBuffer(2, data.left.length, sampleRate);
         buffer.getChannelData(0).set(data.left);
         buffer.getChannelData(1).set(data.right);

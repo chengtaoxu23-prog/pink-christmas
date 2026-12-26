@@ -1,10 +1,10 @@
-import {district} from './District.js';
+import { district } from './District.js';
 import * as T from 'three';
-import {atlas} from './Atlas.js';
-import {cityModel} from './CityModel.js';
+import { atlas } from './Atlas.js';
+import { cityModel } from './CityModel.js';
 
 const common = `
-uniform float time, flight, age, town, dpr, exposure;
+uniform float time, flight, age, town, dpr, exposure, focusMode, theme;
 uniform vec3 accent;
 uniform vec2 cursor;
 attribute vec3 albedo;
@@ -12,6 +12,7 @@ attribute vec3 grain;
 varying vec3 tint;
 varying float strength;
 varying float vTier;
+varying float vSoft;
 float hash(vec3 p) {
   return fract(sin(dot(p, vec3(45.5, 88.1, 11.8))) * 1475.37);
 }
@@ -28,9 +29,10 @@ float sequence(vec3 p) {
 
 const surface = `
   void main() {
-    // Balanced depth occlusion keeps landmarks crisp and dimensional without feeling heavy.
-    strength = 0.78 * (1.0 - smoothstep(0.02, 0.54, flight));
+    // Softer occlusion in background skyline so landmarks blend gently into winter night haze
+    strength = mix(0.42, 0.78, focusMode) * (1.0 - smoothstep(0.02, 0.54, flight));
     vTier = 0.0;
+    vSoft = 1.0 - focusMode;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }`;
 
@@ -41,8 +43,9 @@ const lights = `
     float seed = grain.y;
     float sizeHint = grain.z;
     vTier = tier;
+    vSoft = 1.0 - focusMode;
 
-    float twinkle = pow(0.5 + 0.5 * sin(time * (tier > 1.5 ? 2.8 : 2.1) + seed * 83.0), tier > 1.5 ? 6.0 : 10.0);
+    float twinkle = pow(0.5 + 0.5 * sin(time * (tier > 1.5 ? 2.6 : 1.9) + seed * 83.0), tier > 1.5 ? 6.0 : 10.0);
     float pulse = sequence(p);
 
     // Smooth radial dispersion on city switch / tree collapse
@@ -61,37 +64,58 @@ const lights = `
     gl_Position = clip;
 
     float hot = step(0.972, seed) * twinkle;
-    float gain = clamp(12.2 / max(0.01, -mv.z), 0.56, 1.72);
+    float gain = clamp(12.2 / max(0.01, -mv.z), 0.52, 1.65);
 
-    // Tiered particle sizing (golden sweet spot: vibrant jewel colors + razor-sharp contours)
+    // Slightly softer defocused bokeh when in background ring; razor-crisp when inspecting in focus mode
     float baseSize = tier > 1.5
-      ? (2.55 + 1.55 * sizeHint + twinkle * 2.4)
+      ? (2.45 + 1.45 * sizeHint + twinkle * 2.1)
       : tier > 0.5
-      ? (1.72 + 0.68 * sizeHint + hot * 2.0)
-      : (1.08 + 0.66 * seed + hot * 2.3);
-    gl_PointSize = dpr * gain * (baseSize + fly * 1.3);
+      ? (1.65 + 0.65 * sizeHint + hot * 1.8)
+      : (1.04 + 0.62 * seed + hot * 2.1);
+    float bokehInflate = mix(1.24, 1.0, focusMode);
+    gl_PointSize = dpr * gain * (baseSize * bokehInflate + fly * 1.3);
+
+    // Harmonize distant city lights with the realistic winter scene (tame harsh neon green / sticker contrast)
+    float isGreen = step(2.5, theme) * step(theme, 3.5);
+    float isDiamond = step(3.5, theme);
+    vec3 warmNight = vec3(1.0, 0.72, 0.36);
+    vec3 starNight = vec3(0.68, 0.78, 1.12);
+    vec3 envBlend = isGreen > 0.5 ? warmNight : isDiamond > 0.5 ? starNight : mix(warmNight, accent, 0.45);
+
+    // Desaturate overly neon architectural tones slightly when behind the tree so they feel distant & atmospheric
+    float luma = dot(albedo, vec3(0.299, 0.587, 0.114));
+    vec3 naturalAlbedo = mix(vec3(luma), albedo, mix(0.62, 1.0, focusMode));
+    // Tame bright green eaves on landmarks in snowy Classic Green night so they glow warm amber-jade instead of laser green
+    if (focusMode < 0.5 && isGreen > 0.5) {
+      naturalAlbedo = mix(naturalAlbedo, warmNight * (0.55 + 0.55 * luma), 0.48);
+    }
 
     float accentMix = tier > 1.5 ? 0.12 : tier > 0.5 ? 0.16 : 0.18;
-    float baseBright = tier > 1.5 ? 1.88 : tier > 0.5 ? 1.78 : 0.98;
-    tint = mix(albedo, accent, accentMix) * (baseBright + 0.95 * twinkle + 0.42 * hover);
+    float baseBright = tier > 1.5 ? 1.65 : tier > 0.5 ? 1.52 : 0.88;
+    vec3 blended = mix(naturalAlbedo, accent, accentMix * mix(0.45, 1.0, focusMode));
+    blended = mix(blended, envBlend * (0.58 + 0.52 * luma), (1.0 - focusMode) * 0.32);
+
+    tint = blended * (baseBright + 0.78 * twinkle + 0.42 * hover);
 
     if (cameraPosition.y < 0.0) {
       gl_PointSize *= 0.54;
-      tint *= 0.22;
+      tint *= 0.20;
     }
 
     if (town == 3.0 && p.y < 155.0 && abs(p.x) < 69.0) {
       tint *= 0.8 + 0.52 * pow(0.5 + 0.5 * cos(p.y * 1.047), 4.0);
     }
 
-    tint += mix(vec3(1.0, 0.72, 0.34), accent, seed) * (0.38 * pulse + hot * 0.72 + fly * 0.38);
+    tint += mix(vec3(1.0, 0.74, 0.36), accent, seed) * (0.36 * pulse + hot * 0.62 + fly * 0.38);
 
     if (town == 6.0) tint += pulse * (0.42 + 0.42 * cos(vec3(0.0, 2.0, 4.0) + p.y * 0.054 + age * 3.0));
     if (town == 5.0) tint *= 1.0 + 0.52 * pulse * sin(age * 9.0 + step(0.0, p.x) * 3.14);
     if (town == 3.0) tint += vec3(0.5, 0.62, 0.18) * fly;
 
-    float tierAlpha = tier > 1.5 ? 1.0 : tier > 0.5 ? 0.92 : (0.21 + 0.28 * seed);
-    strength = exposure * (1.0 - smoothstep(0.48, 1.0, r)) * tierAlpha * mix(1.0, 0.34, r);
+    // Atmospheric winter depth fog softens landmarks behind the falling snow
+    float depthHaze = mix(smoothstep(24.0, 7.2, -mv.z) * 0.72 + 0.28, 1.0, focusMode);
+    float tierAlpha = tier > 1.5 ? 0.92 : tier > 0.5 ? 0.82 : (0.18 + 0.24 * seed);
+    strength = exposure * depthHaze * (1.0 - smoothstep(0.48, 1.0, r)) * tierAlpha * mix(1.0, 0.34, r);
   }`;
 
 function material(uniforms, points) {
@@ -107,15 +131,17 @@ function material(uniforms, points) {
     blending: points ? T.AdditiveBlending : T.NormalBlending,
     vertexShader: common + (points ? lights : surface),
     fragmentShader:
-      `uniform float town; varying vec3 tint; varying float strength; varying float vTier; void main() {` +
+      `uniform float town; varying vec3 tint; varying float strength; varying float vTier; varying float vSoft; void main() {` +
       (points
         ? `vec2 p = gl_PointCoord * 2.0 - 1.0;
            float r2 = dot(p, p);
            if (r2 > 1.0) discard;
-           float core = exp(- (vTier > 0.5 ? (vTier > 1.5 ? 2.4 : 4.2) : 3.8) * r2);
+           // Softer optical depth-of-field bokeh falloff when in background skyline
+           float falloff = mix(vTier > 0.5 ? (vTier > 1.5 ? 2.5 : 4.2) : 3.8, 2.25, vSoft * 0.68);
+           float core = exp(-falloff * r2) * (1.0 - smoothstep(0.58, 1.0, sqrt(r2)));
            if (vTier > 1.5) {
              float star = exp(-6.5 * abs(p.x)) * exp(-2.0 * abs(p.y)) + exp(-6.5 * abs(p.y)) * exp(-2.0 * abs(p.x));
-             core = clamp(core + star * 0.42, 0.0, 1.0);
+             core = clamp(core + star * mix(0.42, 0.18, vSoft), 0.0, 1.0);
            }
            gl_FragColor = vec4(tint, core * strength);`
         : `if (strength < fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.005837))))) discard;
@@ -127,7 +153,7 @@ function material(uniforms, points) {
 // All 18 unique representative landmarks across all 6 cities (zero duplicates).
 const ALL_LANDMARKS = [];
 for (let cid = 1; cid <= 6; cid++) {
-  for (let fn = 1; fn <= 3; fn++) ALL_LANDMARKS.push({id: cid, n: fn});
+  for (let fn = 1; fn <= 3; fn++) ALL_LANDMARKS.push({ id: cid, n: fn });
 }
 
 export function skyline(s) {
@@ -148,36 +174,25 @@ export function skyline(s) {
     const root = new T.Group();
     s.scene.add(root);
 
-    // 1. Primary city's 3 hero landmarks (full micro-sculpt detail)
     const heroOrder = [frame, (frame % 3) + 1, ((frame + 1) % 3) + 1];
     if (id === 1 && frame === 1) heroOrder.splice(1, 2, 3, 2);
 
     const ordered = [];
     for (const [idx, n] of heroOrder.entries()) {
-      ordered.push({cid: id, n, isHero: true, heroIdx: idx});
+      ordered.push({ cid: id, n, isHero: true, heroIdx: idx });
     }
-    // 2. Remaining 15 unique landmarks from the other 5 cities — ZERO duplicates!
-    // Interleaved cleanly around the 360° circle to embrace the entire tree.
     for (const item of ALL_LANDMARKS) {
       if (item.id === id) continue;
-      ordered.push({cid: item.id, n: item.n, isHero: false, heroIdx: -1});
+      ordered.push({ cid: item.id, n: item.n, isHero: false, heroIdx: -1 });
     }
 
-    // Assign every landmark a unique evenly-spaced angle around the tree (back-heavy so
-    // the camera's front opening stays clean while the entire skyline wraps 360° seamlessly).
-    // Hero angles sit prominently left-back, dead-center-back-left/right, and right-back
-    // so there is NEVER an empty gap behind the tree or between landmarks!
     const ringSlots = [];
     const total = ordered.length; // 18
     for (let k = 0; k < total; k++) {
-      // Shift slightly so no building blocks the camera at theta = 0 (front +Z)
       const angle = Math.PI + ((k - (total - 1) / 2) / total) * (Math.PI * 1.92);
       ringSlots.push(angle);
     }
 
-    // Pick 3 prime hero slots visible directly beside and behind the tree at landing:
-    // Left-front-ish (~ -1.05 rad from back), Right-front-ish (~ +1.05 rad from back),
-    // and Center-back (~ 0 rad from back) so the gap right behind the tree is filled!
     const heroSlotIdx = [11, 6, 9];
     const usedSlots = new Set(heroSlotIdx);
     const companionSlots = [];
@@ -189,19 +204,21 @@ export function skyline(s) {
     for (const item of ordered) {
       const slotIdx = item.isHero ? heroSlotIdx[item.heroIdx] : companionSlots[compPtr++];
       const angle = ringSlots[slotIdx];
-      const {mesh, dust, size} = cityModel(item.cid, item.n, rand, item.isHero ? 'hero' : 'ring');
+      const { mesh, dust, size } = cityModel(item.cid, item.n, rand, item.isHero ? 'hero' : 'ring');
       const itemAccent = item.isHero
         ? accent
         : new T.Color(atlas[item.cid][1]).lerp(accent, 0.42);
       const uniforms = {
-        accent: {value: itemAccent},
-        time: {value: 0},
-        age: {value: 100},
-        town: {value: item.cid},
-        exposure: {value: 1},
-        dpr: {value: 1},
-        cursor: {value: new T.Vector2(5, 5)},
-        flight: {value: 1},
+        accent: { value: itemAccent },
+        time: { value: 0 },
+        age: { value: 100 },
+        town: { value: item.cid },
+        exposure: { value: 1 },
+        dpr: { value: 1 },
+        cursor: { value: new T.Vector2(5, 5) },
+        flight: { value: 1 },
+        focusMode: { value: 0 },
+        theme: { value: 4 },
       };
       const solid = new T.Mesh(mesh, material(uniforms, false));
       const points = new T.Points(dust, material(uniforms, true));
@@ -229,7 +246,7 @@ export function skyline(s) {
       key, id, root, parts, level: 1,
       dispose() {
         s.scene.remove(root);
-        root.traverse(o => {
+        root.traverse((o) => {
           if (o.geometry) {
             o.geometry.dispose();
             o.material.dispose();
@@ -242,12 +259,12 @@ export function skyline(s) {
   const ray = new T.Raycaster();
   s.cityAt = (x, y) => {
     if (!active) return null;
-    ray.setFromCamera({x, y}, s.camera);
+    ray.setFromCamera({ x, y }, s.camera);
     const hit = ray.intersectObjects(
-      active.parts.filter(b => b.group.visible && b.isHero).map(b => b.solid),
-      false
+      active.parts.filter((b) => b.group.visible && b.isHero).map((b) => b.solid),
+      false,
     )[0];
-    return hit && active.parts.find(b => b.solid === hit.object)?.n;
+    return hit && active.parts.find((b) => b.solid === hit.object)?.n;
   };
 
   function update(id, time) {
@@ -265,6 +282,7 @@ export function skyline(s) {
     env.clock.value = s.reducedMotion ? 0 : time;
     env.pixel.value = Math.min(2, s.dpr) * Math.min(1.18, s.height / 800);
     env.city.value = id;
+    if (env.theme) env.theme.value = s.theme || 0;
     if (active) env.accent.value.copy(active.parts[0].uniforms.accent.value);
     env.flight.value = Math.max(drift, (active?.level || 0) * 0.78);
 
@@ -274,7 +292,7 @@ export function skyline(s) {
     const theta = Math.atan2(s.camera.position.x, s.camera.position.z) - (s.cityYaw || 0);
     const yaw = Math.sin(theta), zCam = Math.cos(theta);
 
-    const cityExposure = [0, 1.32, 1.28, 1.38, 1.34, 1.32, 1.3][id] || 1.3;
+    const cityExposure = [0, 1.18, 1.14, 1.22, 1.20, 1.16, 1.15][id] || 1.16;
 
     for (const bank of [old, active]) {
       if (!bank) continue;
@@ -289,27 +307,30 @@ export function skyline(s) {
         continue;
       }
 
-      const ringR = portrait ? Math.max(6.4, aspect * 8.2) : 7.8;
-      const heroR = portrait ? Math.max(5.1, aspect * 6.4) : 6.15;
+      // Gently push landmarks slightly further back in background mode so they embrace the tree with soft depth
+      const ringR = portrait ? Math.max(7.2, aspect * 8.9) : 8.8;
+      const heroR = portrait ? Math.max(6.0, aspect * 7.2) : 7.35;
 
       for (const [i, b] of bank.parts.entries()) {
-        const {group, size, uniforms: u, isHero, angle} = b;
-        const radius = isHero ? heroR : ringR + (b.slotIdx % 2) * 1.15;
-        const px = portrait && isHero && b.heroIdx!==2 ? (b.heroIdx===0?-1:1)*Math.min(4.6,aspect*3.88) : Math.sin(angle)*radius;
+        const { group, size, uniforms: u, isHero, angle } = b;
+        const radius = isHero ? heroR : ringR + (b.slotIdx % 2) * 1.25;
+        const px =
+          portrait && isHero && b.heroIdx !== 2
+            ? (b.heroIdx === 0 ? -1 : 1) * Math.min(5.0, aspect * 4.2)
+            : Math.sin(angle) * radius;
         const pz = Math.cos(angle) * radius;
 
-        const targetH = isHero ? (b.heroIdx === 0 ? 4.22 : 3.65) : 2.15 + (b.slotIdx % 3) * 0.34;
-        const targetW = isHero ? (b.heroIdx === 0 ? 3.55 : 3.45) : 2.65;
-        const mobileScale = portrait ? Math.min(1.05, aspect * 1.85) : 1.0;
-        const scale = .82*Math.min(targetH / size.y, targetW / size.x) * mobileScale;
+        const targetH = isHero ? (b.heroIdx === 0 ? 4.05 : 3.55) : 2.1 + (b.slotIdx % 3) * 0.32;
+        const targetW = isHero ? (b.heroIdx === 0 ? 3.45 : 3.35) : 2.6;
+        const mobileScale = portrait ? Math.min(1.02, aspect * 1.8) : 1.0;
+        const scale = 0.80 * Math.min(targetH / size.y, targetW / size.x) * mobileScale;
 
         group.scale.setScalar(scale);
         group.position.set(px, 0.015, pz);
-        // Face inward toward the Christmas tree so every facade looks majestic from any orbit angle
         group.rotation.y = Math.atan2(-px, -pz);
 
         const front = px * yaw + pz * zCam;
-        const fade = T.MathUtils.smoothstep(front, 5.2, 7.6);
+        const fade = T.MathUtils.smoothstep(front, 5.4, 7.9);
 
         const isFocusedTarget = focus && isHero && b.n === focus && !leaving;
         group.visible = drift < 1 && (focus ? isFocusedTarget : fade < 1.0);
@@ -318,7 +339,7 @@ export function skyline(s) {
           group.position.set(0, 0.015, 0);
           group.rotation.y = 0;
           group.scale.setScalar(
-            Math.min(5.35 / size.y, 5.95 * Math.min(1, aspect * 1.12) / Math.max(size.x, size.z))
+            Math.min(5.35 / size.y, (5.95 * Math.min(1, aspect * 1.12)) / Math.max(size.x, size.z)),
           );
         }
 
@@ -328,13 +349,16 @@ export function skyline(s) {
             ? time - s.cityWish.start - (s.cityWish.n === b.n && isHero ? 0 : 0.25 + 0.06 * i)
             : 100;
         u.time.value = s.reducedMotion ? 0 : time;
+        u.focusMode.value = isFocusedTarget ? 1 : 0;
+        u.theme.value = s.theme || 0;
 
-        const baseExp = isHero ? cityExposure : cityExposure * 0.72;
-        u.exposure.value = (focus ? 1.14 : portrait ? 0.185 : 0.38) * baseExp;
-        u.dpr.value = Math.min(2, s.dpr) * (focus ? 1.38 : isHero ? 1.02 : 0.86);
+        // Restrained dreamy exposure when behind the tree; full radiant exposure when inspecting a landmark
+        const baseExp = isHero ? cityExposure : cityExposure * 0.65;
+        u.exposure.value = (focus ? 1.24 : portrait ? 0.145 : 0.245) * baseExp;
+        u.dpr.value = Math.min(2, s.dpr) * (focus ? 1.38 : isHero ? 0.96 : 0.84);
         u.cursor.value.fromArray((!s.reducedMotion && s.cityCursor) || [5, 5]);
       }
     }
   }
-  return {update};
+  return { update };
 }

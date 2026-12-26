@@ -84,10 +84,94 @@ const BALL_LAYOUT = [
 ];
 
 const GIFT_LAYOUT = [
-  { angle: 0.88, radius: 2.47, w: 0.64, h: 0.54, d: 0.64, color: '#ff88b2', lid: '#ff9fc2' },
-  { angle: 2.26, radius: 2.47, w: 0.58, h: 0.7, d: 0.58, color: '#7e214a', lid: '#9c2f5c' },
-  { angle: 5.07, radius: 2.55, w: 0.6, h: 0.46, d: 0.6, color: '#ffe3d7', lid: '#fff0e7' },
+  { angle: 0.88, radius: 2.47, w: 0.64, h: 0.54, d: 0.64, color: '#154234', lid: '#1e5745' },
+  { angle: 2.26, radius: 2.47, w: 0.58, h: 0.7, d: 0.58, color: '#7b1227', lid: '#961932' },
+  { angle: 5.07, radius: 2.55, w: 0.6, h: 0.46, d: 0.6, color: '#f2e4cf', lid: '#faf0e0' },
 ];
+
+// Curated theme-matched ornament palettes (eliminates plastic neon pink in Classic Green & Star Diamond)
+const THEME_ORNAMENTS = Object.freeze([
+  // 0: 樱雪 (refined dusty rose + burgundy + champagne gold)
+  {
+    balls: ['#961c42', '#d4869e', '#7e1a3d', '#543262', '#b33858', '#e5b880', '#d89ab0'],
+    ballEmissive: '#6e1636',
+    heart: '#a81845',
+    heartEmissive: '#6d0c2d',
+    globeTree: '#c97896',
+    globeEmissive: '#611b35',
+    gifts: [
+      { body: '#c46688', lid: '#d67c9c', ribbon: '#f0c878' },
+      { body: '#6e1a3c', lid: '#88244b', ribbon: '#f2cb84' },
+      { body: '#f5e4d7', lid: '#fdf2e9', ribbon: '#a81c45' },
+    ],
+    fillers: ['#c96d8c', '#e6b87d', '#9e264a', '#eed3d8'],
+    lights: ['#ffdcc8', '#f5bdd2', '#fff0d8'],
+  },
+  // 1: 鎏金 (burnished amber + antique brass + warm champagne)
+  {
+    balls: ['#d89e48', '#8f4716', '#f0ca82', '#6e2318', '#c68232', '#f4dec0', '#a65c1d'],
+    ballEmissive: '#783c0c',
+    heart: '#a43018',
+    heartEmissive: '#641808',
+    globeTree: '#c9974c',
+    globeEmissive: '#59360c',
+    gifts: [
+      { body: '#8c4418', lid: '#a65422', ribbon: '#f5cf84' },
+      { body: '#4a1d14', lid: '#63281c', ribbon: '#f0c474' },
+      { body: '#f5e7d2', lid: '#fff3e2', ribbon: '#b87628' },
+    ],
+    fillers: ['#e6b668', '#c27b2e', '#f5dfc0', '#8f3b16'],
+    lights: ['#ffe0a8', '#fff0ce', '#ffc98a'],
+  },
+  // 2: 焰火 (midnight indigo + violet crystal + champagne star)
+  {
+    balls: ['#2c4a8c', '#6b48a8', '#e2b878', '#22667a', '#8c3b6e', '#c8d6f5', '#4c5eb5'],
+    ballEmissive: '#222b66',
+    heart: '#7b3578',
+    heartEmissive: '#471848',
+    globeTree: '#4f88a8',
+    globeEmissive: '#1e3c54',
+    gifts: [
+      { body: '#233c6e', lid: '#2f4e8c', ribbon: '#ebd09a' },
+      { body: '#4c2868', lid: '#623685', ribbon: '#f0cc86' },
+      { body: '#e5ecf8', lid: '#f2f6ff', ribbon: '#3b589c' },
+    ],
+    fillers: ['#7b8ee0', '#a486e6', '#e6c286', '#72c8d8'],
+    lights: ['#d6e4ff', '#ffe2b4', '#c9bfff'],
+  },
+  // 3: 经典绿 (luxurious burgundy + champagne gold + antique bronze + ivory — ZERO Barbie pink!)
+  {
+    balls: ['#8c1124', '#e0b36a', '#680d1d', '#f0e2cc', '#c78d42', '#9e192a', '#e8ca92'],
+    ballEmissive: '#4e0c12',
+    heart: '#8f0f24',
+    heartEmissive: '#520712',
+    globeTree: '#1e5b3c',
+    globeEmissive: '#0c2c1c',
+    gifts: [
+      { body: '#154234', lid: '#1f5946', ribbon: '#ecc072' },
+      { body: '#7c1226', lid: '#961932', ribbon: '#f0c87c' },
+      { body: '#f2e4cf', lid: '#faf0e0', ribbon: '#941628' },
+    ],
+    fillers: ['#8f111e', '#e2b56c', '#c48a3f', '#6b0a16', '#f2e4d0'],
+    lights: ['#ffe0a4', '#fff0ce', '#ffc778'],
+  },
+  // 4: 星钻 (glacial sapphire + silver frost + soft lavender + champagne frost)
+  {
+    balls: ['#b8cff8', '#e6eeff', '#c2bbf0', '#ecd5aa', '#99b8f0', '#dfe8ff', '#d0c8f5'],
+    ballEmissive: '#283668',
+    heart: '#a4bef8',
+    heartEmissive: '#344680',
+    globeTree: '#c8dcff',
+    globeEmissive: '#3a4f86',
+    gifts: [
+      { body: '#1c2b52', lid: '#273a6b', ribbon: '#dce8ff' },
+      { body: '#2e2450', lid: '#3d3068', ribbon: '#eed4a2' },
+      { body: '#dde6f8', lid: '#edf3ff', ribbon: '#7c96d6' },
+    ],
+    fillers: ['#c8dcff', '#e8eeff', '#c9bff2', '#ebd4a6'],
+    lights: ['#d8e6ff', '#f2f6ff', '#ffe2b6'],
+  },
+]);
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -267,7 +351,7 @@ export class ChristmasScene {
 
     this.composer = new EffectComposer(this.renderer);
     this.renderPass = new RenderPass(this.scene, this.camera);
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), .23, .34, 1.08);
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.24, 0.42, 0.94);
     this.outputPass = new OutputPass();
     this.composer.addPass(this.renderPass);
     this.composer.addPass(this.bloomPass);
@@ -553,66 +637,92 @@ export class ChristmasScene {
     this._createHeroEnvelope();
   }
 
-  // Registered foil and lacquer masks use the same UVs so gold catches the
-  // room reflections independently of the underlying porcelain or paper.
-  _foil(material, base, sphere = false) {
+  // Shared procedural foil mask (built once per UV layout instead of 10 heavy 1024x512 scans).
+  // Allows dynamic per-theme ornament recoloring while preserving gleaming gold foil filigree.
+  _getFoilMaps(sphere = false) {
+    const key = sphere ? '_foilSphere' : '_foilBox';
+    if (this[key]) return this[key];
+    const w = 512, h = 256;
     const canvas = document.createElement('canvas');
-    canvas.width = 1024;
-    canvas.height = 512;
+    canvas.width = w;
+    canvas.height = h;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = base;
-    ctx.fillRect(0, 0, 1024, 512);
-    ctx.fillStyle = ctx.strokeStyle = '#ffcd7b';
-    ctx.lineWidth = 5;
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.6;
     function motif(x, y, r) {
       ctx.beginPath();
       for (let n = 0; n < 8; n++) {
-        const a = n * Math.PI / 4;
+        const a = (n * Math.PI) / 4;
         const d = n % 2 ? r * 0.24 : r;
         ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
       }
       ctx.fill();
     }
     if (sphere) {
-      for (const y of [100, 111, 401, 412]) ctx.fillRect(0, y, 1024, 5);
-      for (const y of [125, 387]) {
-        for (let x = 0; x < 1024; x += 128) {
+      for (const y of [50, 56, 200, 206]) ctx.fillRect(0, y, w, 2.5);
+      for (const y of [63, 193]) {
+        for (let x = 0; x < w; x += 64) {
           ctx.beginPath();
-          ctx.arc(x + 64, y, 64, y < 256 ? 0 : Math.PI, y < 256 ? Math.PI : TAU);
+          ctx.arc(x + 32, y, 32, y < 128 ? 0 : Math.PI, y < 128 ? Math.PI : TAU);
           ctx.stroke();
-          motif(x, y < 256 ? 180 : 332, 25);
+          motif(x, y < 128 ? 90 : 166, 12.5);
         }
       }
-      for (let x = 64; x < 1024; x += 128) {
-        motif(x, 256, 58);
-        motif(x - 64, 256, 12);
+      for (let x = 32; x < w; x += 64) {
+        motif(x, 128, 29);
+        motif(x - 32, 128, 6);
       }
     } else {
-      for (let y = 32; y < 512; y += 64)
-        for (let x = (y % 128) + 32; x <= 1024; x += 128)
-          motif(x, y, 14);
+      for (let y = 16; y < h; y += 32) {
+        for (let x = (y % 64) + 16; x <= w; x += 64) motif(x, y, 7);
+      }
     }
-    const mask = document.createElement('canvas');
-    mask.width = 1024;
-    mask.height = 512;
-    const m = mask.getContext('2d');
-    const pixels = ctx.getImageData(0, 0, 1024, 512);
-    const rgb = parseInt(base.slice(1), 16);
-    for (let i = 0; i < pixels.data.length; i += 4) {
-      const foil = Math.abs(pixels.data[i + 2] - (rgb & 255)) > 10;
-      pixels.data[i] = foil ? 240 : 24;
-      pixels.data[i + 1] = foil ? 88 : 255;
-      pixels.data[i + 2] = foil ? 255 : sphere ? 108 : 12;
+    const maskCanvas = document.createElement('canvas');
+    maskCanvas.width = w;
+    maskCanvas.height = h;
+    const m = maskCanvas.getContext('2d');
+    const goldCanvas = document.createElement('canvas');
+    goldCanvas.width = w;
+    goldCanvas.height = h;
+    const gctx = goldCanvas.getContext('2d');
+    const src = ctx.getImageData(0, 0, w, h);
+    const mImg = m.createImageData(w, h);
+    const gImg = gctx.createImageData(w, h);
+    for (let i = 0; i < src.data.length; i += 4) {
+      const f = src.data[i] / 255;
+      // R=bump, G=roughness (low on foil, higher on enamel/paper), B=metalness (high on foil)
+      mImg.data[i] = Math.round(24 + 220 * f);
+      mImg.data[i + 1] = Math.round(255 - 168 * f);
+      mImg.data[i + 2] = Math.round((sphere ? 102 : 16) + (255 - (sphere ? 102 : 16)) * f);
+      mImg.data[i + 3] = 255;
+      // Emissive gold filigree highlights
+      gImg.data[i] = Math.round(255 * f);
+      gImg.data[i + 1] = Math.round(205 * f);
+      gImg.data[i + 2] = Math.round(122 * f);
+      gImg.data[i + 3] = 255;
     }
-    m.putImageData(pixels, 0, 0);
-    material.color.set('#ffffff');
-    material.map = new THREE.CanvasTexture(canvas);
-    material.map.colorSpace = THREE.SRGBColorSpace;
-    material.metalnessMap = material.roughnessMap = new THREE.CanvasTexture(mask);
-    material.bumpMap = material.metalnessMap;
-    material.bumpScale = 0.0007;
+    m.putImageData(mImg, 0, 0);
+    gctx.putImageData(gImg, 0, 0);
+    const maskTex = new THREE.CanvasTexture(maskCanvas);
+    const foilEmissive = new THREE.CanvasTexture(goldCanvas);
+    foilEmissive.colorSpace = THREE.SRGBColorSpace;
+    this[key] = { maskTex, foilEmissive };
+    return this[key];
+  }
+
+  _foil(material, base, sphere = false) {
+    const { maskTex, foilEmissive } = this._getFoilMaps(sphere);
+    material.color.set(base);
+    material.metalnessMap = material.roughnessMap = maskTex;
+    material.bumpMap = maskTex;
+    material.bumpScale = 0.0012;
+    material.emissiveMap = foilEmissive;
+    material.emissive.set('#f5c97a');
+    material.emissiveIntensity = sphere ? 0.36 : 0.24;
     material.metalness = 0.86;
-    material.roughness = sphere ? 0.22 : 0.56;
+    material.roughness = sphere ? 0.20 : 0.52;
   }
 
   _thread(group) {
@@ -924,6 +1034,7 @@ export class ChristmasScene {
     });
     item.mesh = glass;
     item.snow = snowPoints;
+    item.treeMaterial = miniTree.material;
   }
 
   _createHeroLightBall() {
@@ -1101,6 +1212,9 @@ export class ChristmasScene {
     item.open = 0;
     item.openTarget = 0;
     item.index = index;
+    item.shellMaterial = shellMaterial;
+    item.lidMaterial = lidMaterial;
+    item.ribbonMaterial = satin;
   }
 
   _createHeroBell() {
@@ -1345,10 +1459,67 @@ export class ChristmasScene {
     const item = this.heroItems.get(`ball-${index}`);
     if (!item) return;
     item.found = Boolean(found);
-    item.material.emissive.set(found ? '#ffb85e' : '#ff4a87');
-    item.material.emissiveIntensity = found ? 0.65 : 0.22;
-    item.glow.material.color.set(found ? '#ffcb88' : '#ff88b7');
-    item.baseGlowOpacity = found ? 0.5 : 0.34;
+    const themeIdx = Math.max(0, Math.min(THEME_ORNAMENTS.length - 1, this.theme ?? 4));
+    const themeCfg = THEME_ORNAMENTS[themeIdx];
+    item.material.emissive.set(found ? '#ffd282' : '#f5c97a');
+    item.material.emissiveIntensity = found ? 0.68 : 0.36;
+    item.glow.material.color.set(found ? '#ffd38a' : themeCfg.lights[0]);
+    item.baseGlowOpacity = found ? 0.52 : 0.30;
+  }
+
+  _applyThemeOrnaments(themeIndex) {
+    const idx = Math.max(0, Math.min(THEME_ORNAMENTS.length - 1, Number(themeIndex) || 0));
+    const cfg = THEME_ORNAMENTS[idx];
+    for (let i = 0; i < BALL_LAYOUT.length; i += 1) {
+      const item = this.heroItems.get(`ball-${i}`);
+      if (!item) continue;
+      item.material.color.set(cfg.balls[i % cfg.balls.length]);
+      item.material.sheenColor.set(idx === 3 ? '#ffe8c4' : idx === 4 ? '#dce8ff' : '#ffd8e4');
+      if (!item.found) {
+        item.glow.material.color.set(cfg.lights[i % cfg.lights.length]);
+      }
+    }
+    const heart = this.heroItems.get('heart');
+    if (heart?.material) {
+      heart.material.color.set(cfg.heart);
+      heart.material.emissive.set(cfg.heartEmissive);
+      heart.material.sheenColor.set(idx === 3 ? '#ffcfbc' : idx === 4 ? '#dce8ff' : '#ffd3e2');
+      heart.glow.material.color.set(cfg.lights[0]);
+    }
+    const globe = this.heroItems.get('globe');
+    if (globe?.treeMaterial) {
+      globe.treeMaterial.color.set(cfg.globeTree);
+      globe.treeMaterial.emissive.set(cfg.globeEmissive);
+      globe.glow.material.color.set(cfg.lights[1]);
+    }
+    for (let i = 0; i < GIFT_LAYOUT.length; i += 1) {
+      const gItem = this.heroItems.get(`gift-${i}`);
+      const gStyle = cfg.gifts[i % cfg.gifts.length];
+      if (!gItem || !gStyle) continue;
+      gItem.shellMaterial?.color.set(gStyle.body);
+      gItem.lidMaterial?.color.set(gStyle.lid);
+      gItem.ribbonMaterial?.color.set(gStyle.ribbon);
+      gItem.glow.material.color.set(cfg.lights[0]);
+    }
+  }
+
+  /** Pre-compile all scene shaders while hidden on the cover so opening animation runs glitch-free at 60fps. */
+  warmUp() {
+    if (this._warmedUp || !this.renderer || !this.scene) return;
+    this._warmedUp = true;
+    const saved = [];
+    this.scene.traverse((obj) => {
+      if (!obj.visible) {
+        saved.push(obj);
+        obj.visible = true;
+      }
+    });
+    try {
+      this.renderer.compile(this.scene, this.camera);
+    } catch {
+      // Safe fallback if a browser blocks eager compile.
+    }
+    for (const obj of saved) obj.visible = false;
   }
 
   setGiftOpen(index, open) {
@@ -1381,12 +1552,14 @@ export class ChristmasScene {
     const wrapped = ((index % PALETTES.length) + PALETTES.length) % PALETTES.length;
     this.paletteIndex = wrapped;
     const palette = PALETTES[wrapped];
+    const themeIdx = Math.max(0, Math.min(THEME_ORNAMENTS.length - 1, this.theme ?? 4));
+    const themeCfg = THEME_ORNAMENTS[themeIdx];
     this._paletteTintTarget.set(palette.tint);
 
     if (this.fairyLights) {
       const attr = this.fairyLights.geometry.getAttribute('color');
       for (let i = 0; i < attr.count; i += 1) {
-        const color = sRGB(palette.lights[this.fiberPaletteIndices[i]]);
+        const color = sRGB(themeCfg.lights[this.fiberPaletteIndices[i] % themeCfg.lights.length]);
         attr.setXYZ(i, color.r, color.g, color.b);
       }
       attr.needsUpdate = true;
@@ -1394,19 +1567,22 @@ export class ChristmasScene {
     if (this.fillerMesh) {
       for (let i = 0; i < this.fillerOrnaments.length; i += 1) {
         const paletteIndex = this.fillerOrnaments[i].palette;
-        this.fillerMesh.setColorAt(i, sRGB(this.theme===3?['#a0121a','#eeb772','#efcc86','#780411'][i%4]:palette.ornaments[paletteIndex % palette.ornaments.length]));
+        const swatch = themeCfg.fillers[paletteIndex % themeCfg.fillers.length];
+        this.fillerMesh.setColorAt(i, sRGB(swatch));
       }
       if (this.fillerMesh.instanceColor) this.fillerMesh.instanceColor.needsUpdate = true;
     }
-    this.keyLight.color.set(palette.key);
-    this.fillLight.color.set(palette.fill);
-    this.rimLight.color.set(palette.rim);
-    this.starLight.color.set(palette.lightCore);
+    this._applyThemeOrnaments(themeIdx);
+    this.keyLight.color.set(themeIdx === 3 ? '#ffe8ca' : themeIdx === 4 ? '#e6eeff' : palette.key);
+    this.fillLight.color.set(themeIdx === 3 ? '#ffaa58' : themeIdx === 4 ? '#7c94ff' : palette.fill);
+    this.rimLight.color.set(themeIdx === 3 ? '#ffd898' : themeIdx === 4 ? '#b4c8ff' : palette.rim);
+    this.starLight.color.set(themeIdx === 3 ? '#ffd588' : themeIdx === 4 ? '#d8e6ff' : palette.lightCore);
     const lightItem = this.heroItems.get('light');
     if (lightItem) {
-      lightItem.material.emissive.set(palette.lightCore);
-      lightItem.material.color.set(palette.lightCore);
-      lightItem.glow.material.color.set(palette.lightCore);
+      const coreCol = themeIdx === 3 ? '#ffd588' : themeIdx === 4 ? '#d8e6ff' : palette.lightCore;
+      lightItem.material.emissive.set(coreCol);
+      lightItem.material.color.set(coreCol);
+      lightItem.glow.material.color.set(coreCol);
     }
   }
 
@@ -1558,10 +1734,18 @@ export class ChristmasScene {
 
   render(dt, time) {
     this.update(dt, time);
-    const film=this.film||0;
-    const peak=Math.exp(-(((film-.761)*45)**2));
-    this.renderer.toneMappingExposure=(.78+.255*peak-.46*Math.exp(-(((film-.715)*28)**2)))*(this.ending?.75:1);
-    this.bloomPass.strength=.255+.22*peak;
+    const film = this.film || 0;
+    const peak = Math.exp(-(((film - 0.761) * 42) ** 2));
+    const isDiamond = this.theme === 4;
+    const isGreen = this.theme === 3;
+    // Calibrated ACES Filmic exposure + selective high-threshold Bloom to prevent washed-out white clipping
+    const baseExp = isDiamond ? 0.80 : isGreen ? 0.82 : 0.78;
+    const introDip = 0.36 * Math.exp(-(((film - 0.715) * 26) ** 2));
+    this.renderer.toneMappingExposure = (baseExp + 0.20 * peak - introDip) * (this.ending ? 0.76 : 1);
+    if (this.bloomPass) {
+      const baseBloom = isDiamond ? 0.24 : isGreen ? 0.20 : 0.22;
+      this.bloomPass.strength = baseBloom + 0.16 * peak + this._crownFlash * 0.10;
+    }
     this.composer.render(dt);
   }
 }
