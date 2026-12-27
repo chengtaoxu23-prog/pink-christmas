@@ -1430,6 +1430,109 @@ export class ParticleFX {
     return emitted;
   }
 
+  /**
+   * Emit a gossamer fingertip / cursor magic stardust ribbon along a pointer stroke.
+   * Interpolates smoothly between (fromX, fromY) and (x, y) with zero visual clutter.
+   */
+  magicTrail({ fromX, fromY, x, y, colors, speed = 1 } = {}) {
+    const x1 = num(x, this.width * 0.5);
+    const y1 = num(y, this.height * 0.5);
+    const x0 = num(fromX, x1);
+    const y0 = num(fromY, y1);
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const dist = Math.hypot(dx, dy);
+    const pool = Array.isArray(colors) && colors.length ? colors : TRAIL_COLORS;
+    const reduced = this.reducedMotion;
+    const maxSteps = reduced ? 2 : 7;
+    const rawCount = dist < 4 ? 1 : Math.min(maxSteps, Math.max(1, Math.round(dist / 13)));
+    const spd = Math.min(2.2, Math.max(0.4, num(speed, 1)));
+    const invDist = dist > 0.5 ? 1 / dist : 0;
+    const dirX = dx * invDist;
+    const dirY = dy * invDist;
+    const perpX = -dirY;
+    const perpY = dirX;
+
+    let spawned = 0;
+    for (let i = 0; i < rawCount; i++) {
+      const f = rawCount === 1 ? 1 : (i + Math.random() * 0.65) / rawCount;
+      const p = this._fresh();
+      const isStar = !reduced && (i % 3 === 0 && Math.random() < 0.62);
+      p.type = isStar ? STAR : SPARK;
+      p.additive = true;
+
+      const lateral = rand(-6.5, 6.5);
+      p.x = x0 + dx * f + perpX * lateral;
+      p.y = y0 + dy * f + perpY * lateral;
+
+      const driftAlong = rand(6, 26) * spd;
+      const swirlSide = rand(-22, 22);
+      p.vx = dirX * driftAlong + perpX * swirlSide + rand(-8, 8);
+      p.vy = dirY * driftAlong + perpY * swirlSide - rand(4, 18);
+      p.gravity = isStar ? -6 : rand(6, 22);
+      p.drag = isStar ? 2.6 : 2.1;
+
+      p.rot = Math.random() * TAU;
+      p.vr = rand(-1.4, 1.4);
+      p.twinkleFreq = rand(7.5, 16.0);
+      p.twinklePhase = Math.random() * TAU;
+      p.size = isStar ? rand(2.3, 5.2) : rand(0.85, 2.05);
+      p.streak = isStar ? 0 : rand(0.018, 0.042);
+      p.life = isStar ? rand(0.68, 1.24) : rand(0.48, 0.96);
+      p.fadeIn = 0.04;
+      p.fadeOut = p.life * 0.68;
+      p.delay = 0;
+      p.age = 0;
+      p.color = pick(pool);
+      spawned++;
+    }
+    return spawned;
+  }
+
+  /**
+   * Delicate radial stardust ripple ring when tapping ornaments, gifts or Polaroids.
+   */
+  ripple({ x, y, count = 18, color, colors, radius = 16 } = {}) {
+    const n = countOf(count, 18, 44);
+    if (n <= 0) return 0;
+    const emitted = this._scaledCount(n);
+    const cx = num(x, this.width * 0.5);
+    const cy = num(y, this.height * 0.5);
+    const r0 = Math.max(4, num(radius, 16));
+    const fixedColor = resolveColor(color, null);
+    const pool = Array.isArray(colors) && colors.length ? colors : SPARKLE_COLORS;
+    const motion = this.reducedMotion ? 0.65 : 1;
+
+    for (let i = 0; i < emitted; i++) {
+      const p = this._fresh();
+      const ang = ((i + rand(0, 0.5)) / emitted) * TAU;
+      const isStar = i % 2 === 0;
+      p.type = isStar ? STAR : SPARK;
+      p.additive = true;
+      p.x = cx + Math.cos(ang) * r0;
+      p.y = cy + Math.sin(ang) * r0;
+
+      const spd = rand(58, 138) * motion;
+      p.vx = Math.cos(ang) * spd;
+      p.vy = Math.sin(ang) * spd - rand(4, 16) * motion;
+      p.gravity = 18;
+      p.drag = 2.8;
+      p.rot = ang;
+      p.vr = rand(-1.2, 1.2);
+      p.twinkleFreq = rand(7, 14);
+      p.twinklePhase = Math.random() * TAU;
+      p.size = isStar ? rand(2.8, 6.4) : rand(1.1, 2.3);
+      p.streak = isStar ? 0 : rand(0.02, 0.045);
+      p.life = rand(0.75, 1.35);
+      p.fadeIn = 0.04;
+      p.fadeOut = 0.62;
+      p.delay = rand(0, 0.04);
+      p.age = -p.delay;
+      p.color = fixedColor || pick(pool);
+    }
+    return emitted;
+  }
+
   /* ---------------------------------------------------------------------- */
   /* Internals                                                               */
   /* ---------------------------------------------------------------------- */

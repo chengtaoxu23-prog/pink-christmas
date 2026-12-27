@@ -98,6 +98,12 @@ export function composer({ params, data, selection, photos, night, scene }) {
       get('portraits').append(row);
     }
     copy.disabled = !!cards.length;
+    if (cards.length) {
+      scene?.setCosmosPhotos?.(
+        cards.map((c) => c.src),
+        cards.map((c) => c.text || ''),
+      );
+    }
     status.textContent = cards.length
       ? '已放入 ' + cards.length + ' 张照片。请保存 HTML，照片不会上传。'
       : '拿到文件或链接的人都能读到信。';

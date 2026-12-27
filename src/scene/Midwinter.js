@@ -22,7 +22,7 @@ export function midwinter(s) {
   /*    Soft perspective star-floor glow matching p13 without hard rim. */
   /* ------------------------------------------------------------------ */
   const carpet = new T.Mesh(
-    new T.PlaneGeometry(13.5, 13.5),
+    new T.PlaneGeometry(18.8, 18.8),
     new T.ShaderMaterial({
       ...mat,
       side: T.DoubleSide,
@@ -38,33 +38,35 @@ export function midwinter(s) {
         uniform float theme, tick, phase;
         void main() {
           float r = length(p);
-          if (r > 6.7) discard;
+          if (r > 9.3) discard;
           float a = atan(p.y, p.x);
           float isDiamond = step(3.5, theme);
           float isGreen = step(2.5, theme) * (1.0 - isDiamond);
 
-          // Soft concentric stardust pools hugging tree base (no rigid white ellipse outline)
+          // Soft concentric stardust pools & spiral ripples hugging tree base (p10 & p13 galaxy floor!)
           float wave1 = 0.09 * sin(a * 3.0 + tick * 0.22) + 0.05 * cos(a * 7.0 - tick * 0.18);
-          float innerRing = exp(-pow((r - (2.30 + wave1)) / 0.42, 2.0));
-          float softSeam  = exp(-pow((r - (2.28 + wave1)) / 0.12, 2.0)) * 0.28;
-          float midRing   = exp(-pow((r - (3.24 - wave1 * 0.8)) / 0.48, 2.0)) * 0.36;
-          float outerRing = exp(-pow((r - (4.28 + wave1 * 1.1)) / 0.68, 2.0)) * 0.16;
+          float innerRing = exp(-pow((r - (2.32 + wave1)) / 0.44, 2.0));
+          float softSeam  = exp(-pow((r - (2.30 + wave1)) / 0.12, 2.0)) * 0.30;
+          float midRing   = exp(-pow((r - (3.32 - wave1 * 0.8)) / 0.54, 2.0)) * 0.40;
+          float outerRing = exp(-pow((r - (4.55 + wave1 * 1.1)) / 0.82, 2.0)) * 0.22;
+          float farRipple = exp(-pow((r - (6.15 - wave1 * 1.2)) / 1.15, 2.0)) * 0.11;
+          float spiralArm = pow(0.5 + 0.5 * sin(a * 2.0 + r * 2.65 - tick * 0.32), 3.0) * smoothstep(1.8, 3.8, r) * (1.0 - smoothstep(5.4, 8.8, r)) * 0.24;
 
           float shimmer = 0.80 + 0.20 * sin(a * 9.0 - tick * 0.60) * cos(a * 4.0 + tick * 0.32);
-          float pool = exp(-r * r * 0.28) * 0.42 + exp(-r * r * 1.35) * 0.36;
+          float pool = exp(-r * r * 0.26) * 0.44 + exp(-r * r * 1.35) * 0.36;
 
-          // Star Diamond: dreamy silver-lavender perspective floor + warm champagne heart (p13)
-          vec3 diamondRingCol = vec3(0.42, 0.54, 1.08) * (innerRing * 0.42 + midRing * 0.64 + outerRing)
-                              + vec3(0.88, 0.86, 1.06) * softSeam
-                              + vec3(1.06, 0.76, 0.38) * (pool * 0.36 + innerRing * 0.20);
+          // Star Diamond: dreamy silver-lavender perspective floor + golden spiral stardust heart (p10/p13)
+          vec3 diamondRingCol = vec3(0.42, 0.56, 1.12) * (innerRing * 0.44 + midRing * 0.68 + outerRing + farRipple + spiralArm)
+                              + vec3(0.90, 0.88, 1.08) * softSeam
+                              + vec3(1.08, 0.78, 0.40) * (pool * 0.38 + innerRing * 0.22 + spiralArm * 0.58);
 
           // Classic Green / Warm themes: subtle warm golden ground pool letting train & gifts stand out
-          vec3 warmRingCol = vec3(0.90, 0.56, 0.20) * (innerRing * 0.26 + midRing * 0.20 + pool * 0.38)
-                           + vec3(1.10, 0.80, 0.38) * (softSeam * 0.14 + exp(-r * r * 1.7) * 0.28);
-          if (isGreen > 0.5) warmRingCol *= 0.54;
+          vec3 warmRingCol = vec3(0.92, 0.58, 0.22) * (innerRing * 0.28 + midRing * 0.24 + outerRing * 0.45 + pool * 0.40)
+                           + vec3(1.12, 0.82, 0.40) * (softSeam * 0.14 + exp(-r * r * 1.7) * 0.28);
+          if (isGreen > 0.5) warmRingCol *= 0.56;
 
           vec3 col = mix(warmRingCol, diamondRingCol, isDiamond) * shimmer;
-          float fade = smoothstep(0.40, 0.90, phase) * (1.0 - smoothstep(4.6, 6.6, r));
+          float fade = smoothstep(0.40, 0.90, phase) * (1.0 - smoothstep(5.8, 9.2, r));
           gl_FragColor = vec4(col * fade, 1.0);
         }
       `,
@@ -113,10 +115,10 @@ export function midwinter(s) {
     }
   }
 
-  // 360° circular ground stardust field
-  for (let i = 0; i < 6600; i++) {
+  // 360° expansive circular ground stardust field (stretches effortlessly across desktop widescreen & iPad!)
+  for (let i = 0; i < 7400; i++) {
     const a = rnd() * 6.28318;
-    const r = 0.4 + Math.pow(rnd(), 0.62) * 5.6;
+    const r = 0.4 + Math.pow(rnd(), 0.65) * 7.6;
     dot(Math.cos(a) * r, 0.03 + rnd() ** 5 * 0.24, Math.sin(a) * r, 1, 0.017 + 0.132 * rnd() ** 8);
   }
 
@@ -200,11 +202,11 @@ export function midwinter(s) {
             mv.x += 0.008 * cos(tick + position.y * 9.0 + b);
           } else if (m < 1.5) {
             float gr = length(position.xz);
-            float radialFade = 1.0 - smoothstep(3.8, 5.9, gr);
+            float radialFade = 1.0 - smoothstep(5.4, 7.8, gr);
             vec3 groundTone = mix(vec3(0.46, 0.54, 0.92), vec3(0.94, 0.62, 0.24), b);
             if (green > 0.5) groundTone = mix(vec3(0.92, 0.58, 0.20), vec3(1.0, 0.80, 0.42), b);
-            float gGain = green > 0.5 ? 0.52 : 0.86;
-            light = groundTone * pulse * radialFade * gGain * (0.68 + 0.42 * exp(-pow((gr - 2.35) / 0.75, 2.0)));
+            float gGain = green > 0.5 ? 0.52 : 0.88;
+            light = groundTone * pulse * radialFade * gGain * (0.66 + 0.44 * exp(-pow((gr - 2.38) / 0.82, 2.0)));
           } else {
             // Classic Green warm Christmas-plaza canopy (p11)
             float aspect = projectionMatrix[1][1] / projectionMatrix[0][0];
@@ -312,8 +314,9 @@ export function midwinter(s) {
   s.treeGroup.add(lights);
 
   return (t, p) => {
-    carpet.visible = p > 0.40 && !s.cityFocus;
-    lights.visible = p > 0.24;
+    const sc = s.scatter || 0;
+    carpet.visible = p > 0.40 && sc < 0.55 && !s.cityFocus;
+    lights.visible = p > 0.24 && sc < 0.72;
     u.tick.value = s.reducedMotion ? 0 : t;
     u.theme.value = s.theme || 0;
     u.phase.value = p;

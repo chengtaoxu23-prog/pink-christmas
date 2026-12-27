@@ -27,7 +27,7 @@ const embedded=document.querySelector('meta[name=letter]')?.content;
 if(embedded) for(const [k,v] of new URLSearchParams(decodeURIComponent(embedded)))params.set(k,v);
 if(location.hash.includes('=')) for(const [k,v] of new URLSearchParams(location.hash.slice(1)))params.set(k,v);
 const testMode = params.has('test');
-const explicitQuality = ['high', 'medium', 'low'].includes(params.get('quality'))
+const explicitQuality = ['high', 'tablet', 'medium', 'low'].includes(params.get('quality'))
   ? params.get('quality')
   : null;
 
@@ -38,10 +38,14 @@ document.documentElement.dataset.palette = 'rose';
 function detectQuality() {
   const memory = Number(navigator.deviceMemory || 8);
   const cores = Number(navigator.hardwareConcurrency || 8);
+  const ua = navigator.userAgent || '';
   const coarse = window.matchMedia('(pointer: coarse)').matches;
-  const mobileUA = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  const isIPad = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  const isTabletViewport = coarse && Math.min(window.innerWidth, window.innerHeight) >= 680;
+  const isPhone = /iPhone|iPod|Android.*Mobile/i.test(ua) || (coarse && !isIPad && !isTabletViewport);
   if (memory <= 2 || cores <= 2) return 'low';
-  if (coarse || mobileUA || memory <= 4) return 'medium';
+  if (isIPad || isTabletViewport) return 'tablet';
+  if (isPhone || memory <= 4) return 'medium';
   return 'high';
 }
 
@@ -359,6 +363,7 @@ function cancelKeyboardDrag() {
 canvas.addEventListener('pointerdown', (event) => {
   if (!entered || modalOpen || scene.progress<1) return;
   if (event.pointerType === 'mouse' && event.button !== 0) return;
+  if (!audio.muted) audio.unlock().catch(() => {});
   hideStageOnInteraction();
   scene.cityCursor = null;
   activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -384,19 +389,32 @@ canvas.addEventListener('pointerdown', (event) => {
     canvas.style.cursor = 'grabbing';
   } else if (activePointers.size === 2) {
     pointerTap = null;
+    lastSkyTap = null;
     beginPointerPinch();
   }
 });
 
 let pointerTap = null;
+let lastSkyTap = null;
 let framingBias = 0;
 function zoomAt(factor,y){
   if(factor < 1) framingBias = clamp(1 - 2*y/window.innerHeight, -1, 1);
   view.zoomBy(factor);
 }
 
+function launchSkyFirework(x, y) {
+  if (!entered || modalOpen || scene.progress < 1) return null;
+  const launched = scene.launchFirework?.(x, y, window.innerWidth, window.innerHeight);
+  if (!launched) return null;
+  audio.unlock().then(() => audio.firework?.(launched.pan)).catch(() => {});
+  const col = scene.theme === 4 ? '#dceaff' : scene.theme === 3 || scene.theme === 1 ? '#ffe0a4' : '#ffd0e2';
+  fx.sparkles?.({ x, y, count: 8, color: col, spread: 24 });
+  return launched;
+}
+
 canvas.addEventListener('pointermove', (event) => {
   if (!entered || modalOpen) return;
+  scene.setCosmosParallax?.((event.clientX / window.innerWidth) * 2 - 1, 1 - (event.clientY / window.innerHeight) * 2);
   if (scene.city && !activePointers.size && event.pointerType !== 'touch')
     scene.cityCursor = [2*event.clientX/innerWidth-1,1-2*event.clientY/innerHeight];
   const previous = activePointers.get(event.pointerId);
@@ -404,8 +422,9 @@ canvas.addEventListener('pointermove', (event) => {
     const dx = event.clientX - previous.x;
     const dy = event.clientY - previous.y;
     activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (pointerTap && Math.hypot(event.clientX - pointerTap.x, event.clientY - pointerTap.y) > 6) {
+    if (pointerTap && Math.hypot(event.clientX - pointerTap.x, event.clientY - pointerTap.y) > 7) {
       pointerTap.moved = true;
+      lastSkyTap = null;
     }
     if (activePointers.size >= 2) {
       const points = Array.from(activePointers.values());
@@ -424,6 +443,16 @@ canvas.addEventListener('pointermove', (event) => {
 
   // Hover only makes sense for a mouse / pen, not for a finger in mid-air.
   if (event.pointerType === 'touch') return;
+  if (scene.scatter > 0.32 && !scene.cityFocus) {
+    const card = scene.pickCosmosPolaroid?.(event.clientX, event.clientY, window.innerWidth, window.innerHeight);
+    scene.setCosmosHover?.(card ? card.index : -1);
+    const cosmosObj = card ? null : scene.pickCosmosObject?.(event.clientX, event.clientY, window.innerWidth, window.innerHeight);
+    pointerHoverId = null;
+    refreshSceneHover();
+    canvas.style.cursor = card || cosmosObj ? 'pointer' : 'grab';
+    return;
+  }
+  scene.setCosmosHover?.(-1);
   const hit = !scene.cityFocus && scene.pickAt(event.clientX, event.clientY, window.innerWidth, window.innerHeight);
   pointerHoverId = hit || null;
   refreshSceneHover();
@@ -437,12 +466,14 @@ function finishPointer(event, cancelled = false) {
     // One finger remains after a pinch: carry on with a one-finger orbit.
     pointerPinch = null;
     pointerTap = null;
+    lastSkyTap = null;
     pointerDragging = true;
     view.beginDrag();
     return;
   }
   if (activePointers.size === 0) {
-    const wasTap = Boolean(pointerTap && !pointerTap.moved && !cancelled && nowMs() - pointerTap.time < 650);
+    const tapTime = nowMs();
+    const wasTap = Boolean(pointerTap && !pointerTap.moved && !cancelled && tapTime - pointerTap.time < 550);
     const tapX = pointerTap?.x;
     const tapY = pointerTap?.y;
     const tapPointer = pointerTap?.pointerId;
@@ -452,13 +483,52 @@ function finishPointer(event, cancelled = false) {
     view.endDrag();
     canvas.style.cursor = 'grab';
     if (wasTap && tapPointer === event.pointerId) {
-      if(post.pick(tapX,tapY))return;
+      if (scene.scatter > 0.32 && !scene.cityFocus) {
+        const card = scene.pickCosmosPolaroid?.(tapX, tapY, window.innerWidth, window.innerHeight);
+        if (card) {
+          lastSkyTap = null;
+          audio.unlock().catch(() => {});
+          post.showCosmosCard?.(card);
+          return;
+        }
+        const cosmosObj = scene.pickCosmosObject?.(tapX, tapY, window.innerWidth, window.innerHeight);
+        if (cosmosObj) {
+          lastSkyTap = null;
+          audio.unlock().catch(() => {});
+          post.touchCosmosObject?.(cosmosObj);
+          return;
+        }
+      }
+      if (post.pick(tapX, tapY)) {
+        lastSkyTap = null;
+        return;
+      }
       const hit = !scene.cityFocus && scene.pickAt(tapX, tapY, window.innerWidth, window.innerHeight);
-      if (hit) activatePick(hit);
-      else if (scene.city) {
-        const x=2*tapX/innerWidth-1, y=1-2*tapY/innerHeight;
-        const landmark=scene.cityAt?.(x,y);
-        if(landmark)shine(x,y,landmark);
+      if (hit) {
+        lastSkyTap = null;
+        activatePick(hit);
+        return;
+      }
+      if (scene.city) {
+        const x = (2 * tapX) / innerWidth - 1;
+        const y = 1 - (2 * tapY) / innerHeight;
+        const landmark = scene.cityAt?.(x, y);
+        if (landmark) {
+          lastSkyTap = null;
+          shine(x, y, landmark);
+          return;
+        }
+      }
+      // Empty night-sky double-tap / double-click launches a radiant 3D firework without conflicting with drags or ornaments
+      if (
+        lastSkyTap &&
+        tapTime - lastSkyTap.time < 380 &&
+        Math.hypot(tapX - lastSkyTap.x, tapY - lastSkyTap.y) < 46
+      ) {
+        lastSkyTap = null;
+        launchSkyFirework(tapX, tapY);
+      } else {
+        lastSkyTap = { x: tapX, y: tapY, time: tapTime };
       }
     }
   }
@@ -1001,11 +1071,17 @@ function disperse(flag){
   }
   const changed=Boolean(scene.dispersed)!==Boolean(flag);
   scene.dispersed=flag;
+  document.body.classList.toggle('scattered', Boolean(flag));
   buttons[4].textContent=flag?'✧ 聚回':'✧ 散开';
   if(changed && entered && !reducedMotion){
     const col=scene.theme===4?'#d8e6ff':scene.theme===3||scene.theme===1?'#f5cf8e':'#f2c8d8';
-    fx.sparkles?.({x:innerWidth*0.5,y:innerHeight*0.46,count:22,color:col});
-    fx.stardust({x:innerWidth*0.5,y:innerHeight*0.48,count:26,radius:150});
+    fx.ripple?.({x:innerWidth*0.5,y:innerHeight*0.46,count:26,color:col,radius:24});
+    fx.sparkles?.({x:innerWidth*0.5,y:innerHeight*0.46,count:24,color:col});
+    fx.stardust({x:innerWidth*0.5,y:innerHeight*0.48,count:36,radius:190});
+    if(flag) {
+      scene.burstAtWorld?.({x:0,y:3.0,z:0}, col, 0.92);
+      audio.sparkle?.();
+    }
   }
 }
 buttons[4].onclick=()=>disperse(!scene.dispersed);
@@ -1533,7 +1609,7 @@ window.addEventListener('orientationchange', () => {
 });
 
 function setQuality(name) {
-  if (!['high', 'medium', 'low'].includes(name) || name === qualityName) return;
+  if (!['high', 'tablet', 'medium', 'low'].includes(name) || name === qualityName) return;
   qualityName = name;
   scene.setQuality(name);
   updateFxDpr();
@@ -1580,10 +1656,11 @@ function monitorPerformance(now, rawDt) {
   perfWindowTime += rawDt;
   if (now - perfWindowStart < 2400) return;
   const average = perfWindowTime / Math.max(1, perfWindowFrames);
-  const index = ['high', 'medium', 'low'].indexOf(qualityName);
-  const limit = index === 0 ? 0.026 : 0.036;
-  if (index >= 0 && index < 2 && average > limit) {
-    setQuality(['high', 'medium', 'low'][index + 1]);
+  const tiers = ['high', 'tablet', 'medium', 'low'];
+  const index = tiers.indexOf(qualityName);
+  const limit = index <= 1 ? 0.028 : 0.038;
+  if (index >= 0 && index < tiers.length - 1 && average > limit) {
+    setQuality(tiers[index + 1]);
     lastQualityChange = now;
     perfWindowStart = now;
     perfWindowFrames = 0;
@@ -1614,18 +1691,23 @@ function frame(now) {
   if(night.skipped)revealStart=-Infinity;
   const f=scene.film=reducedMotion?(entered||entering?1:0):clamp((now-revealStart)/12000,0,1);
   const p=scene.progress=f<.125?0:f<.375?(f-.125)*.82:f<.75?.205+(f-.375)*1.72:.85+(f-.75)*.6;
-  const floor=.14;
+  const fr = scene.framing || { pull: 1.02, dropY: 2.48, lookShift: -0.14, greenDropExtra: 0.72, greenLookExtra: 0.32, scatterPull: 1.06 };
   greenTilt += ((scene.theme === 3 ? 1 : 0) - greenTilt) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 4.5));
+  const scCam = scene.scatter || 0;
+  const scEase = scCam * scCam * (3 - 2 * scCam);
   const heroAngle=clamp((f-.43)/.52,0,1),landing=heroAngle*heroAngle*(3-2*heroAngle);
   if(!scene.cityFocus&&f===1){
-    // Classic Green uses a subtle heroic low-angle upward gaze (p12) while framing crown + gifts + train cleanly.
-    const dropY = 2.46 + 0.56 * greenTilt;
-    const pull = 1.045 + 0.036 * greenTilt;
-    scene.camera.position.y=Math.max(.42,scene.camera.position.y-dropY);
+    // Smooth multi-device framing + heroic upward gaze on Classic Green (p11/p12) + spacious cosmos view when scattered (p1/p9)
+    const dropY = (fr.dropY + fr.greenDropExtra * greenTilt) * (1 - 0.34 * scEase);
+    const pull = (fr.pull + 0.024 * greenTilt) * (1 + (fr.scatterPull - 1) * scEase);
+    scene.camera.position.y=Math.max(.38,scene.camera.position.y-dropY);
     scene.camera.position.x*=pull;
     scene.camera.position.z*=pull;
   }
-  if(!scene.cityFocus)scene.camera.lookAt(0,view.target.y-floor+0.24*greenTilt,0);
+  if(!scene.cityFocus){
+    const lookY = view.target.y + fr.lookShift + fr.greenLookExtra * greenTilt * (1 - scEase) + 0.32 * scEase;
+    scene.camera.lookAt(0, lookY, 0);
+  }
   if(f===1 && entered && document.body.classList.contains('lit'))document.body.classList.remove('unfolding');
   if(f<1){
     const ease=(x,a,b)=>{const v=clamp((x-a)/(b-a),0,1);return v*v*(3-2*v)};
@@ -1636,11 +1718,11 @@ function frame(now) {
     const phi=view.phi-.24*arc+.54*swoop;
     camera.position.set(Math.sin(yaw)*distance*Math.sin(phi),FRAME.targetY+distance*Math.cos(phi),Math.cos(yaw)*distance*Math.sin(phi));
     camera.position.y=Math.max(.46,camera.position.y);
-    const dropY = 2.46 + 0.56 * greenTilt;
-    const pull = 1.045 + 0.036 * greenTilt;
-    camera.position.y=Math.max(.42,camera.position.y-dropY*landing);
+    const dropY = fr.dropY + fr.greenDropExtra * greenTilt;
+    const pull = fr.pull + 0.024 * greenTilt;
+    camera.position.y=Math.max(.38,camera.position.y-dropY*landing);
     camera.position.x*=1+(pull-1)*landing;camera.position.z*=1+(pull-1)*landing;
-    camera.lookAt(0,FRAME.targetY-floor+0.24*greenTilt*landing-1.36*Math.sin(Math.PI*ease(f,.08,.54))+.68*swoop,0);
+    camera.lookAt(0,FRAME.targetY+fr.lookShift+fr.greenLookExtra*greenTilt*landing-1.36*Math.sin(Math.PI*ease(f,.08,.54))+.68*swoop,0);
   }
   night.frame(f,now,dt);
   post.update(dt);
@@ -1672,6 +1754,8 @@ if (testMode) {
     director: eggDirector,
     enter: enterGift,
     activatePick,
+    disperse,
+    launchFirework: launchSkyFirework,
     trigger: (id) => eggDirector.trigger(id),
     triggerAction: (name) => eggDirector.triggerAction(name),
     feedGesture: (frameData) => {
@@ -1750,5 +1834,6 @@ paper.onclose=()=>scene.ending=false;
 readBtn.onclick=()=>letter();
 paper.onclick=e=>{if(e.target===paper)paper.close()};
 const post=station(scene,canvas,audio,fx,data,letter,photos,params);
+scene.setCosmosPhotos?.(photos, photos.map((_, i) => params.get('caption' + i) || ''));
 const night=nightfall({scene,params,photos,post,view,audio,toolsBtn,city,theme,wind,setSnow,setSoundEnabled,focusOn,openAlbum,shine,replay,disperse,data});
 composer({params,data,photos,night,scene,selection:()=>new URLSearchParams(document.querySelector('.make-link').search)});

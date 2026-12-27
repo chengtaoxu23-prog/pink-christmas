@@ -11,8 +11,42 @@ export function station(s, canvas, audio, fx, data, letter, photos, params) {
 
   const jewel = document.createElement('dialog');
   jewel.id = 'reminisce';
-  jewel.innerHTML = '<article><small></small><div class="reminisce-frame"><img alt="一张留在树上的照片"></div><p></p><button>收进星光里</button></article>';
+  jewel.innerHTML =
+    '<article><small></small><div class="reminisce-frame"><img alt="一张留在树上的照片"></div><p></p><div class="reminisce-actions"><button type="button" class="reminisce-close">收进星光里</button><label class="reminisce-pick" hidden><span>换上我的照片</span><input type="file" accept="image/*" hidden></label></div></article>';
   document.body.append(jewel);
+  const pickLabel = jewel.querySelector('.reminisce-pick');
+  const pickInput = pickLabel?.querySelector('input');
+  let activeCosmosCard = null;
+
+  const cosmosToast = document.createElement('output');
+  cosmosToast.id = 'cosmos-toast';
+  cosmosToast.setAttribute('aria-live', 'polite');
+  cosmosToast.hidden = true;
+  document.body.append(cosmosToast);
+  let cosmosToastTimer = 0;
+  function flashCosmosWhisper(text) {
+    if (!text) return;
+    cosmosToast.textContent = text;
+    cosmosToast.hidden = false;
+    cosmosToast.classList.remove('is-show');
+    void cosmosToast.offsetWidth;
+    cosmosToast.classList.add('is-show');
+    clearTimeout(cosmosToastTimer);
+    cosmosToastTimer = setTimeout(() => {
+      cosmosToast.classList.remove('is-show');
+      cosmosToast.hidden = true;
+    }, 2400);
+  }
+
+  const giftWhispers = [
+    '✦ 拆开一颗星河礼盒 · 愿你岁岁常欢愉',
+    '✦ 星尘替你藏好了一份冬日好运',
+    '✦ 所有的温柔和惊喜，都在向你奔赴',
+    '✦ 愿今晚的漫天星光，照亮你明年的每一步',
+    '✦ 礼盒里装着一整片不会融化的初雪',
+    '✦ 叮咚 · 一份来自星海深处的圣诞祝福',
+  ];
+  let giftWhisperIdx = 0;
 
   const notes = [
     '愿你以后每一次赶路，都有人在终点等你。',
@@ -118,6 +152,8 @@ export function station(s, canvas, audio, fx, data, letter, photos, params) {
   let opened = false, raise = 0, lift = 0, index = 0, origin, closing = false;
   const show = (i, from, train = false) => {
     if (jewel.open) return;
+    activeCosmosCard = null;
+    if (pickLabel) pickLabel.hidden = true;
     origin = from;
     closing = false;
     const frame = jewel.querySelector('.reminisce-frame');
@@ -151,24 +187,82 @@ export function station(s, canvas, audio, fx, data, letter, photos, params) {
       await jewel.animate([{ transform: 'none', opacity: 1 }, transform(origin)], { duration: 430, easing: 'ease-in' }).finished;
     }
     jewel.close();
+    activeCosmosCard = null;
     s.trainPause = false;
   }
   jewel.onclick = (e) => {
-    if (e.target === jewel || e.target.tagName === 'BUTTON') tuck();
+    if (e.target === jewel || e.target.closest?.('.reminisce-close')) tuck();
   };
   jewel.oncancel = (e) => {
     e.preventDefault();
     tuck();
   };
 
+  async function compressLocalPhoto(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const maxEdge = 1080;
+      const k = Math.min(1, maxEdge / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round((img.naturalWidth || 1) * k));
+      c.height = Math.max(1, Math.round((img.naturalHeight || 1) * k));
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0e1120';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.88);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  if (pickInput) {
+    pickInput.onchange = async (e) => {
+      const file = e.target.files?.[0];
+      pickInput.value = '';
+      if (!file || !activeCosmosCard) return;
+      try {
+        const dataUrl = await compressLocalPhoto(file);
+        const updated = await s.setCosmosCardPhoto?.(activeCosmosCard.index, dataUrl, activeCosmosCard.caption);
+        if (updated) {
+          activeCosmosCard = { ...activeCosmosCard, ...updated };
+          const img = jewel.querySelector('img');
+          const frame = jewel.querySelector('.reminisce-frame');
+          if (frame) frame.hidden = false;
+          if (img) {
+            img.hidden = false;
+            img.src = updated.src;
+          }
+          jewel.querySelector('small').textContent = updated.title;
+          audio.unlock().then(() => audio.sparkle?.()).catch(() => {});
+          fx.ripple?.({ x: innerWidth * 0.5, y: innerHeight * 0.44, count: 22, colors: themeTrailPalette() });
+          flashCosmosWhisper('✦ 已挂进星河相册（仅本地显示）');
+        }
+      } catch {
+        flashCosmosWhisper('这张图片暂时无法读取，换一张试试吧');
+      }
+    };
+  }
+
   function themeSparkColor() {
     return s.theme === 4 ? '#d8e6ff' : s.theme === 3 || s.theme === 1 ? '#f5cf8e' : s.theme === 2 ? '#b7e6ff' : '#f2c8d8';
+  }
+
+  function themeTrailPalette() {
+    if (s.theme === 4) return ['#ffffff', '#dceaff', '#a8ccff', '#c9b8ff', '#ffe4b2'];
+    if (s.theme === 3) return ['#fff7e2', '#ffd88a', '#f5b858', '#8cf0d8', '#ffe9bc'];
+    if (s.theme === 1) return ['#fff7e2', '#ffd88a', '#f5b858', '#fff0d4', '#e8aa54'];
+    if (s.theme === 2) return ['#e6f0ff', '#a8d8ff', '#d0b8ff', '#ffd690', '#ffffff'];
+    return ['#fff3ec', '#ffd0e2', '#ff9ec2', '#f5cf8e', '#ffffff'];
   }
 
   function arrive(x, y) {
     s.trainPause = true;
     audio.bell();
-    fx.sparkles?.({ x, y, count: 16, color: themeSparkColor() });
+    fx.ripple?.({ x, y, count: 20, colors: themeTrailPalette() });
     fx.stardust({ x, y, count: 22, radius: 105 });
     show(index++, { x, y }, true);
   }
@@ -193,7 +287,8 @@ export function station(s, canvas, audio, fx, data, letter, photos, params) {
     const p = gift.getWorldPosition(v).project(s.camera);
     const sx = (p.x + 1) * innerWidth / 2;
     const sy = (1 - p.y) * innerHeight / 2;
-    fx.sparkles?.({ x: sx, y: sy, count: 24, color: themeSparkColor() });
+    s.burstAtWorld?.(gift.getWorldPosition(v), '#ffd98e', 0.62);
+    fx.ripple?.({ x: sx, y: sy, count: 26, colors: themeTrailPalette() });
     fx.stardust({ x: sx, y: sy, radius: 185, count: 50 });
     setTimeout(() => {
       if (!document.querySelector('dialog[open]')) letter(true);
@@ -228,9 +323,11 @@ export function station(s, canvas, audio, fx, data, letter, photos, params) {
   function touch(id) {
     clicked.add(id);
     if (id === 'star' || clicked.size >= 3) unlock();
+    s.pulseOrnament?.(id);
     const pt = s.getScreenPoint(id);
     if (pt?.visible) {
-      fx.sparkles?.({ x: pt.x, y: pt.y, count: 14, color: themeSparkColor() });
+      fx.ripple?.({ x: pt.x, y: pt.y, count: 18, colors: themeTrailPalette() });
+      fx.sparkles?.({ x: pt.x, y: pt.y, count: 10, color: themeSparkColor() });
     }
     if (photos.length && id.startsWith('ball-')) {
       show(Number(id.split('-')[1]), pt?.visible ? pt : { x: innerWidth / 2, y: innerHeight / 2 });
@@ -264,17 +361,107 @@ export function station(s, canvas, audio, fx, data, letter, photos, params) {
     hint.style.bottom = '';
   }
 
-  let last = 0;
-  function draw(e) {
-    if (s.reducedMotion || s.progress < 1 || s.cityFocus) return;
-    s.wand.set((e.clientX * 2) / innerWidth - 1, 1 - (e.clientY * 2) / innerHeight, 1);
-    if (e.timeStamp - last > 64) {
-      fx.sparkles?.({ x: e.clientX, y: e.clientY, count: 3, color: themeSparkColor() });
-      last = e.timeStamp;
+  // Smooth magical fingertip / cursor stardust trail & tactile 3D particle parting (p6 feel)
+  let lastTrailAt = 0;
+  let lastTrailPt = null;
+  function handleMagicMove(e) {
+    if (s.progress < 1 || s.cityFocus) return;
+    const x = e.clientX;
+    const y = e.clientY;
+    const now = e.timeStamp || performance.now();
+    if (!lastTrailPt) {
+      lastTrailPt = { x, y, t: now };
+      s.wand.set((x * 2) / innerWidth - 1, 1 - (y * 2) / innerHeight, 0.72);
+      return;
+    }
+    const dist = Math.hypot(x - lastTrailPt.x, y - lastTrailPt.y);
+    if (dist < 2.5) return;
+    const dtMs = Math.max(8, now - lastTrailPt.t);
+    const speed = Math.min(2.2, dist / dtMs * 14);
+    const wandPower = Math.min(1.18, 0.58 + speed * 0.36);
+    s.wand.set((x * 2) / innerWidth - 1, 1 - (y * 2) / innerHeight, wandPower);
+    if (!s.reducedMotion && now - lastTrailAt >= 18) {
+      fx.magicTrail?.({
+        fromX: lastTrailPt.x,
+        fromY: lastTrailPt.y,
+        x,
+        y,
+        speed,
+        colors: themeTrailPalette(),
+      });
+      lastTrailAt = now;
+      lastTrailPt = { x, y, t: now };
     }
   }
-  canvas.addEventListener('pointermove', draw);
-  canvas.addEventListener('pointerdown', draw);
+  function handleMagicDown(e) {
+    if (s.progress < 1 || s.cityFocus) return;
+    const x = e.clientX;
+    const y = e.clientY;
+    lastTrailPt = { x, y, t: e.timeStamp || performance.now() };
+    s.wand.set((x * 2) / innerWidth - 1, 1 - (y * 2) / innerHeight, 0.96);
+    if (!s.reducedMotion) {
+      fx.magicTrail?.({ fromX: x, fromY: y, x, y, speed: 0.75, colors: themeTrailPalette() });
+    }
+  }
+  function clearMagicTrail() {
+    lastTrailPt = null;
+  }
+  canvas.addEventListener('pointermove', handleMagicMove);
+  canvas.addEventListener('pointerdown', handleMagicDown);
+  canvas.addEventListener('pointerup', clearMagicTrail);
+  canvas.addEventListener('pointercancel', clearMagicTrail);
+  canvas.addEventListener('pointerleave', clearMagicTrail);
+
+  const showCosmosCard = (card) => {
+    if (!card || jewel.open) return;
+    activeCosmosCard = card;
+    if (pickLabel) pickLabel.hidden = false;
+    s.pulseCosmosPolaroid?.(card.index, card.worldPos);
+    const from = { x: card.x ?? innerWidth / 2, y: card.y ?? innerHeight * 0.45 };
+    origin = from;
+    closing = false;
+    const frame = jewel.querySelector('.reminisce-frame');
+    const img = jewel.querySelector('img');
+    if (frame) frame.hidden = !card.src;
+    img.hidden = !card.src;
+    if (card.src) img.src = card.src;
+    jewel.querySelector('small').textContent = card.title || '星河记忆';
+    jewel.querySelector('p').textContent = card.caption || notes[(card.index || 0) % 7];
+    jewel.showModal();
+    audio.chime((card.index || 0) % 7);
+    fx.ripple?.({ x: from.x, y: from.y, count: 22, colors: themeTrailPalette() });
+    fx.stardust({ x: from.x, y: from.y, count: 22, radius: 120 });
+    if (!s.reducedMotion) {
+      jewel.animate([transform(from), { transform: 'none', borderRadius: '20px', opacity: 1 }], {
+        duration: 740,
+        easing: 'cubic-bezier(.16,.75,.23,1)',
+      });
+    }
+  };
+
+  const touchCosmosObject = (hit) => {
+    if (!hit) return;
+    s.pulseCosmosObject?.(hit);
+    const sx = hit.x ?? innerWidth * 0.5;
+    const sy = hit.y ?? innerHeight * 0.5;
+    fx.ripple?.({
+      x: sx,
+      y: sy,
+      count: hit.kind === 'gift' ? 26 : 18,
+      color: hit.color,
+      radius: hit.kind === 'gift' ? 22 : 14,
+    });
+    fx.sparkles?.({ x: sx, y: sy, count: hit.kind === 'gift' ? 14 : 9, color: hit.color || themeSparkColor() });
+    if (hit.kind === 'gift') {
+      audio.sparkle?.();
+      flashCosmosWhisper(giftWhispers[giftWhisperIdx++ % giftWhispers.length]);
+    } else if (hit.kind === 'bell') {
+      audio.bell?.();
+      flashCosmosWhisper('✦ 叮铃 · 星河里的金铃为你响起');
+    } else {
+      audio.chime?.(((hit.index || 0) + (hit.batchIdx || 0) * 2) % 7);
+    }
+  };
 
   return {
     update,
@@ -283,5 +470,8 @@ export function station(s, canvas, audio, fx, data, letter, photos, params) {
     arrive: () => arrive(innerWidth / 2, innerHeight * 0.82),
     unlock,
     show,
+    showCosmosCard,
+    touchCosmosObject,
+    themeTrailPalette,
   };
 }

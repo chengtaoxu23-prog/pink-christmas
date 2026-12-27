@@ -824,6 +824,56 @@ export class Soundscape {
     });
   }
 
+  /** Soft, crystalline firework chord: distant velvety bloom + shimmering wind-chime / music-box arpeggio. */
+  firework(pan = 0) {
+    const chords = [
+      [84, 88, 91, 95, 98], // Cmaj9 high crystal chime
+      [79, 83, 86, 90, 93], // Gmaj9 starry bell
+      [77, 81, 84, 88, 91], // Fmaj9 warm winter echo
+    ];
+    this._fireworkIdx = ((this._fireworkIdx || 0) + 1) % chords.length;
+    const notes = chords[this._fireworkIdx];
+    const centerPan = clamp(Number(pan) || 0, -0.75, 0.75);
+    this._runFx((ctx, when) => {
+      // Gentle velvety bloom impulse (distant sky blossom, never harsh)
+      this._playTone(ctx, this._fxBus, when, {
+        freq: 148,
+        endFreq: 68,
+        type: 'sine',
+        gain: 0.24,
+        attack: 0.012,
+        hold: 0.025,
+        release: 0.26,
+        glide: 0.19,
+        pan: centerPan,
+      });
+      this._playNoise(ctx, this._fxBus, when + 0.01, {
+        gain: 0.34,
+        attack: 0.025,
+        hold: 0.05,
+        release: 0.58,
+        filter: 'bandpass',
+        freq: 3400,
+        endFreq: 1900,
+        q: 1.35,
+        pan: centerPan,
+        offset: 0.5,
+      });
+      // Cascading wind-chime / celesta high notes with airy stereo shimmer
+      const offsets = [0.015, 0.068, 0.125, 0.19, 0.265];
+      const spreads = [-0.28, 0.22, -0.14, 0.30, 0.06];
+      notes.forEach((midi, i) => {
+        this._playPluck(ctx, this._fxBus, midiToFrequency(midi), when + offsets[i], {
+          gain: (0.34 - i * 0.032) * registerGain(midi),
+          decay: 1.65 - i * 0.09,
+          attack: 0.005,
+          partials: i % 2 === 0 ? MUSIC_BOX_PARTIALS : BELL_PARTIALS,
+          pan: clamp(centerPan + spreads[i], -0.95, 0.95),
+        });
+      });
+    });
+  }
+
   /** Tiny, soft UI tick: a rounded triangle blip with a whisper of paper. */
   uiClick() {
     this._runFx((ctx, when) => {

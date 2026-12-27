@@ -89,6 +89,89 @@ export function optics(s) {
   skirtGeo.setIndex(skirtIdx);
   skirtGeo.computeVertexNormals();
 
+  /* ------------------------------------------------------------------ */
+  /* 1b. Deep midnight velvet Core Occluder for Star Diamond (theme=4)  */
+  /*     Blocks muddy back-side additive bleed-through inside inner     */
+  /*     ~62% core so front crystal lace & rainbow prism facets pop     */
+  /*     with high-contrast luxury jewelry depth (p2 / p3 / p13!).      */
+  /* ------------------------------------------------------------------ */
+  const corePos = [];
+  const coreUv = [];
+  const coreIdx = [];
+  const coreRings = 28;
+  const coreSegs = 48;
+  for (let iy = 0; iy <= coreRings; iy++) {
+    const v = iy / coreRings;
+    const y = 0.68 + v * 4.38;
+    const baseR = 1.46 * Math.pow(Math.max(0.001, 1 - v * 0.96), 0.92) + 0.025;
+    for (let ia = 0; ia <= coreSegs; ia++) {
+      const u = ia / coreSegs;
+      const a = u * Math.PI * 2;
+      const flute = 1.0 + 0.06 * Math.sin(v * 34.0 + a * 5.0) + 0.04 * Math.cos(a * 9.0 - v * 14.0);
+      const r = baseR * flute;
+      corePos.push(Math.sin(a) * r, y, Math.cos(a) * r);
+      coreUv.push(u, v);
+      if (iy > 0 && ia > 0) {
+        const stride = coreSegs + 1;
+        const cur = iy * stride + ia;
+        const prev = cur - stride;
+        coreIdx.push(prev - 1, cur - 1, prev, prev, cur - 1, cur);
+      }
+    }
+  }
+  const coreGeo = new T.BufferGeometry();
+  coreGeo.setAttribute('position', new T.Float32BufferAttribute(corePos, 3));
+  coreGeo.setAttribute('uv', new T.Float32BufferAttribute(coreUv, 2));
+  coreGeo.setIndex(coreIdx);
+  coreGeo.computeVertexNormals();
+
+  const coreOccluder = new T.Mesh(
+    coreGeo,
+    new T.ShaderMaterial({
+      uniforms: un,
+      transparent: true,
+      depthWrite: true,
+      depthTest: true,
+      side: T.FrontSide,
+      vertexShader: `
+        uniform float p, turn;
+        varying vec2 vUv;
+        varying float vFacing;
+        void main() {
+          vUv = uv;
+          vec3 x = position;
+          float a = turn * 0.12;
+          x.xz = mat2(cos(a), sin(a), -sin(a), cos(a)) * x.xz;
+          float grow = smoothstep(0.40 + uv.y * 0.24, 0.72 + uv.y * 0.18, p);
+          x.xz *= mix(0.08, 1.0, grow);
+          vec3 n = normalize(normalMatrix * normal);
+          vec4 mv = modelViewMatrix * vec4(x, 1.0);
+          vFacing = max(0.0, dot(n, normalize(-mv.xyz)));
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform float p;
+        varying vec2 vUv;
+        varying float vFacing;
+        void main() {
+          float grow = smoothstep(0.42 + vUv.y * 0.24, 0.74 + vUv.y * 0.18, p);
+          // Discard outer grazing rim so depth buffer only occludes the inner core (never shows a sharp cone edge!)
+          if (vFacing < 0.18 || grow < 0.12) discard;
+          float softCore = smoothstep(0.18, 0.64, vFacing);
+          float topFade = 1.0 - smoothstep(0.84, 0.99, vUv.y);
+          float botFade = smoothstep(0.0, 0.08, vUv.y);
+          vec3 deepSapphireBlack = mix(vec3(0.008, 0.011, 0.032), vec3(0.018, 0.016, 0.052), vUv.y * 0.7);
+          float alpha = softCore * topFade * botFade * grow * 0.92;
+          gl_FragColor = vec4(deepSapphireBlack, alpha);
+        }
+      `,
+    }),
+  );
+  coreOccluder.renderOrder = 1;
+  coreOccluder.frustumCulled = false;
+  s.treeGroup.add(coreOccluder);
+
   // Deep midnight-indigo crystalline shadow lining creates rich dark valleys between glowing boughs (p2/p13)
   const skirtShadow = new T.Mesh(
     skirtGeo,
@@ -206,13 +289,13 @@ export function optics(s) {
           vec3 col = mix(ice, prism * 1.15, 0.26 + 0.40 * hemBand * vMeta.y);
 
           float intensity =
-            (bodyVeil * 0.072 * lace * midSheen +
-             hemBand * 0.175 * (0.55 + 0.45 * lace) * silSoft) *
+            (bodyVeil * 0.088 * lace * midSheen +
+             hemBand * 0.225 * (0.55 + 0.45 * lace) * silSoft) *
             shimmer *
-            mix(0.18, 1.0, vDepth) *
+            mix(0.14, 1.06, vDepth) *
             grow;
-          // Slightly restrained in lower belly so the lower tree stays deep, faceted & never washes out to solid white
-          intensity *= mix(0.68, 1.05, vMeta.x);
+          // Crisp faceted upper crown & balanced lower belly against the midnight core occluder
+          intensity *= mix(0.76, 1.12, vMeta.x);
           gl_FragColor = vec4(col * intensity, 1.0);
         }
       `,
@@ -729,6 +812,8 @@ export function optics(s) {
 
     const isDiamond = s.theme === 4;
     const isGreen = s.theme === 3;
+    const scatterClear = (s.scatter || 0) < 0.28;
+    coreOccluder.visible = isDiamond && p > 0.44 && scatterClear;
     skirtShadow.visible = isDiamond && p > 0.30;
     skirtVeil.visible = isDiamond && p > 0.30;
     dust.visible = p > 0.28;

@@ -135,12 +135,12 @@ const ice = /* glsl */ `
 `;
 
 // Four snow presets: 0=无雪, 1=轻雪, 2=盛雪, 3=暴雪
-// Carefully tuned 3-layer cinematography: fine distant snow + crisp mid flakes + sparse dreamy foreground lens bokeh.
+// True 3-layer cinema snowfall: far fine flakes + mid crystal snow + organic soft defocused foreground blizzard (p11/p12).
 const SNOW_PRESETS = [
   { density: 0,    speed: 0.70, size: 0.78, alpha: 0,    wind: 0,    near: 0      },
-  { density: 0.36, speed: 0.72, size: 0.78, alpha: 0.78, wind: 0.12, near: 0.0010 },
-  { density: 0.96, speed: 1.00, size: 0.96, alpha: 0.95, wind: 0.28, near: 0.0018 },
-  { density: 1.85, speed: 1.65, size: 1.16, alpha: 1.08, wind: 1.25, near: 0.0046 },
+  { density: 0.38, speed: 0.74, size: 0.80, alpha: 0.80, wind: 0.14, near: 0.0012 },
+  { density: 1.00, speed: 1.02, size: 0.96, alpha: 0.95, wind: 0.30, near: 0.0020 },
+  { density: 1.92, speed: 1.72, size: 1.15, alpha: 1.10, wind: 1.25, near: 0.0052 },
 ];
 
 function resolveSnowLevel(value) {
@@ -165,14 +165,19 @@ function snowfall(uniforms) {
       depthWrite: false,
       vertexShader: /* glsl */ `
         uniform vec3 wand;
-        uniform float snowTime, snowSize, snowAlpha, snowWindShift, snowNear, storm, scale, density, pixelRatio, theme;
+        uniform float snowTime, snowSize, snowAlpha, snowWindShift, snowWindSpeed, snowNear, storm, scale, density, pixelRatio, theme;
         uniform vec2 shift;
-        varying float phase, alpha, blur, layer;
+        varying float phase, alpha, blur, layer, streakAngle, streakAmt, shapeSeed;
         void main() {
           float seed = fract(position.x * 531.7);
           float speed = fract(position.z * 341.7);
+          float seed2 = fract(position.y * 743.1 + position.x * 197.3);
+          float seed3 = fract(position.z * 919.3 + position.y * 313.7);
           float isGreen = step(2.5, theme) * step(theme, 3.5);
           phase = seed * 6.28318 + snowTime * (speed - 0.46) * 2.1;
+          streakAngle = 0.0;
+          streakAmt = 1.0;
+          shapeSeed = seed2 * 6.28318;
 
           // World-space far & mid snow layers (Layer 0 = far fine snow, Layer 1 = mid soft flakes)
           vec3 world = (position - 0.5) * vec3(32.0, 12.5, 32.0);
@@ -186,39 +191,55 @@ function snowfall(uniforms) {
           float isMid = step(0.68, seed);
           layer = isMid;
           blur = 1.0 - smoothstep(1.2, 4.4, z);
-          float effDensity = density * (1.0 + 0.22 * isGreen) + 0.45 * storm;
+          float effDensity = density * (1.0 + 0.26 * isGreen) + 0.48 * storm;
 
           // Keep world-space flakes delicate & realistic (never huge grey bubbles!)
-          alpha = (0.34 + 0.50 * speed) * smoothstep(1.6, 4.0, z) * (1.0 - 0.72 * blur) * smoothstep(-0.15, 0.35, world.y);
+          alpha = (0.36 + 0.50 * speed) * smoothstep(1.5, 3.9, z) * (1.0 - 0.70 * blur) * smoothstep(-0.15, 0.35, world.y);
           alpha *= 1.0 - smoothstep(20.0, 32.0, z);
           alpha *= 1.0 - smoothstep(effDensity, effDensity + 0.06, fract(speed * 98.0));
           alpha *= snowAlpha;
 
-          float diameter = mix(0.011 + 0.017 * speed, 0.028 + 0.028 * speed, isMid) * snowSize * (1.0 + 0.10 * isGreen);
-          gl_PointSize = clamp(scale * (diameter + blur * 0.045 * snowSize) / max(0.5, z), 1.2, 16.5 * pixelRatio);
+          float diameter = mix(0.011 + 0.018 * speed, 0.029 + 0.030 * speed, isMid) * snowSize * (1.0 + 0.14 * isGreen);
+          gl_PointSize = clamp(scale * (diameter + blur * 0.048 * snowSize) / max(0.5, z), 1.2, 18.0 * pixelRatio);
 
-          // Layer 2: Sparse, ultra-soft foreground lens-defocused bokeh snowflakes (matches p12!)
-          // Only ~12-35 subtle out-of-focus flakes across the whole screen — frames the tree without obscuring it.
-          float nearQuota = snowNear * (1.0 + 0.55 * isGreen + 0.75 * storm);
+          // Layer 2: Organic Cinema Foreground Defocused Blizzard Layer (matches p11 & p12!)
+          // Gossamer-soft f/1.4 optical bokeh snow wisps with independent random size, stretch, tilt & opacity.
+          float nearQuota = snowNear * (1.0 + 0.62 * isGreen + 0.78 * storm);
           if (position.z < nearQuota) {
             layer = 2.0;
             float aspect = projectionMatrix[1][1] / projectionMatrix[0][0];
-            float depth = 1.85 + 3.8 * pow(speed, 1.15);
+            float depth = 1.68 + 4.10 * pow(speed, 1.42);
+            float gust = 0.18 * sin(snowTime * 0.72 + position.y * 6.4 + seed2 * 6.28)
+                       + 0.10 * cos(snowTime * 1.15 + position.x * 8.1);
+            float vx = snowWindSpeed * (0.22 + 0.38 * seed3) + gust;
+            float vy = -(0.19 + 0.28 * speed) * (1.0 + 0.35 * isGreen + 0.52 * storm);
             vec2 drift = vec2(
-              0.10 * sin(snowTime * 0.58 + position.y * 5.2) + 0.035 * cos(phase) + snowWindShift * (0.32 + 0.16 * speed),
-              -snowTime * (0.14 + 0.14 * speed)
+              0.13 * sin(snowTime * 0.58 + position.y * 5.6 + seed2 * 3.1) + 0.05 * cos(phase) + snowWindShift * (0.30 + 0.32 * speed),
+              -snowTime * (0.16 + 0.24 * speed) * (1.0 + 0.24 * isGreen)
             );
-            drift.x += 0.11 * sin(0.30 * snowTime + seed * 4.5);
-            vec2 scr = mod((position.xy - 0.5) * 2.4 + drift + shift * 16.0 / depth + 1.2, 2.4) - 1.2;
+            drift.x += 0.14 * sin(0.32 * snowTime + seed * 5.2);
+            vec2 scr = mod((position.xy - 0.5) * 2.5 + drift + shift * 18.0 / depth + 1.25, 2.5) - 1.25;
             mv = vec4(scr * depth / vec2(projectionMatrix[0][0], projectionMatrix[1][1]), -depth, 1.0);
-            blur = 0.72 + 0.28 * (1.0 - smoothstep(1.85, 4.2, depth));
-            float countMask = density <= 0.001 ? 0.0 : clamp(effDensity * min(1.35, aspect + 0.2), 0.16, 0.96);
-            // Very gentle translucent opacity so foreground bokeh whispers softly past the lens
-            alpha = (0.16 + 0.18 * seed) * (1.0 - 0.35 * blur) * (1.0 - smoothstep(countMask, countMask + 0.05, fract(speed * 98.0)));
-            // Keep the center tree silhouette clean; let bokeh drift mostly around perimeter & upper sky
-            alpha *= (0.32 + 0.68 * smoothstep(0.24, 0.72, abs(scr.x))) * snowAlpha;
-            float bokehDiameter = mix(0.055, 0.135, 1.0 - smoothstep(1.85, 4.6, depth)) * snowSize * (1.0 + 0.18 * isGreen);
-            gl_PointSize = clamp(scale * bokehDiameter / depth, 5.0 * pixelRatio, 30.0 * pixelRatio);
+
+            float closeness = 1.0 - smoothstep(1.68, 4.65, depth);
+            blur = 0.72 + 0.28 * closeness;
+            // Natural turbulent flutter angles + independent varied shutter stretch (from airy round wisps to gentle wind-blown trails)
+            streakAngle = atan(vy, vx + 0.001) + (seed - 0.5) * 1.48 + (seed3 - 0.5) * 0.68;
+            float velMag = length(vec2(vx, vy));
+            float stretchRand = pow(seed3, 1.45);
+            streakAmt = 1.02 + clamp(velMag * (0.08 + 0.42 * stretchRand) * (0.58 + 0.48 * closeness) * (0.72 + 0.42 * isGreen + 0.45 * storm), 0.0, 0.56);
+
+            float countMask = density <= 0.001 ? 0.0 : clamp(effDensity * min(1.38, aspect + 0.24), 0.22, 0.99);
+            // Physical optical bokeh falloff: closer/larger puffs grow more gossamer & translucent, never solid white pills
+            float alphaRand = 0.042 + 0.118 * pow(seed2, 1.35);
+            alpha = alphaRand * (0.94 - 0.46 * closeness) * (1.0 - smoothstep(countMask, countMask + 0.05, fract(speed * 98.0)));
+            // Keep the hero tree core crisp while letting feathery defocused snow drift organically across edges & sky
+            float centerClear = 0.22 + 0.78 * smoothstep(0.20, 0.76, abs(scr.x) * 0.92 + max(0.0, scr.y - 0.14) * 0.46);
+            alpha *= centerClear * snowAlpha * (1.0 + 0.14 * isGreen);
+
+            float sizeRand = 0.38 + 0.98 * pow(seed2, 1.80);
+            float bokehDiameter = mix(0.044, 0.168, closeness) * sizeRand * snowSize * (1.0 + 0.15 * isGreen);
+            gl_PointSize = clamp(scale * bokehDiameter / depth, 4.5 * pixelRatio, 40.0 * pixelRatio);
           }
 
           gl_Position = projectionMatrix * mv;
@@ -227,7 +248,7 @@ function snowfall(uniforms) {
         }
       `,
       fragmentShader: /* glsl */ `
-        varying float phase, alpha, blur, layer;
+        varying float phase, alpha, blur, layer, streakAngle, streakAmt, shapeSeed;
         uniform float gold, theme;
         void main() {
           vec2 p = gl_PointCoord * 2.0 - 1.0;
@@ -241,18 +262,33 @@ function snowfall(uniforms) {
           float softDisc = exp(-5.4 * r * r);
           float organicFlake = exp(-4.4 * dot(q * vec2(1.0, 1.15 + 0.22 * sin(phase)), q * vec2(1.0, 1.15 + 0.22 * sin(phase))))
                              * (0.86 + 0.14 * cos(atan(q.y, q.x) * 6.0));
-          // Ultra-soft Gaussian bokeh puff (zero hard grey bubble outline!)
-          float bokeh = exp(-3.4 * r * r) * (1.0 - smoothstep(0.52, 1.0, r));
+
+          // Feathery f/1.4 defocused foreground blizzard wisp (organic irregular contour + deep Gaussian feathering, ZERO pill/capsule edge!)
+          float cs = cos(streakAngle), ss = sin(streakAngle);
+          vec2 m = mat2(cs, ss, -ss, cs) * p;
+          // Gentle organic asymmetry breaks perfect geometric ellipses into natural windblown snow-flake blur
+          vec2 asym = vec2(0.09 * sin(shapeSeed), 0.08 * cos(shapeSeed * 1.7));
+          vec2 mOff = m - asym;
+          vec2 stretched = vec2(mOff.x / max(1.0, streakAmt), mOff.y * (1.0 + 0.22 * (streakAmt - 1.0)));
+          float ang = atan(stretched.y, stretched.x);
+          float wispNoise = 1.0
+                          + 0.14 * sin(ang * 2.0 + shapeSeed)
+                          + 0.11 * cos(ang * 3.0 - shapeSeed * 1.6)
+                          + 0.06 * sin(ang * 5.0 + phase);
+          float rm2 = dot(stretched, stretched) / (wispNoise * wispNoise);
+          // Wide silky edge fade right from the inner third all the way to the boundary
+          float featherEdge = pow(max(0.0, 1.0 - smoothstep(0.06, 0.98, r)), 1.65);
+          float motionBokeh = (exp(-2.75 * rm2) * 0.50 + exp(-1.12 * rm2) * 0.38) * featherEdge;
 
           float shape = layer > 1.5
-            ? bokeh
-            : mix(softDisc, mix(organicFlake, bokeh, blur * 0.55), layer);
+            ? motionBokeh
+            : mix(softDisc, mix(organicFlake, motionBokeh, blur * 0.45), layer);
 
-          // Subtle atmospheric tint: crisp ice-white for Star Diamond, warm backlit snow for Classic Green
+          // Subtle atmospheric tint: crisp ice-white for Star Diamond, warm backlit snow for Classic Green (p11/p12!)
           vec3 iceWhite = vec3(0.95, 1.02, 1.18);
-          vec3 warmSnow = vec3(1.04, 0.96, 0.86);
+          vec3 warmSnow = mix(vec3(1.05, 0.96, 0.85), vec3(1.12, 0.94, 0.72), layer > 1.5 ? 0.36 : 0.18);
           vec3 goldSnow = vec3(1.55, 0.95, 0.38);
-          vec3 color = mix(mix(iceWhite, warmSnow, isGreen * 0.65), goldSnow, gold);
+          vec3 color = mix(mix(iceWhite, warmSnow, isGreen * 0.70), goldSnow, gold);
           gl_FragColor = vec4(color, clamp(alpha, 0.0, 1.0) * shape);
         }
       `,
@@ -293,6 +329,7 @@ export function buildWinter(s) {
     snowSize: { value: initialPreset.size },
     snowAlpha: { value: initialPreset.alpha },
     snowWindShift: { value: 0 },
+    snowWindSpeed: { value: initialPreset.wind },
     snowNear: { value: initialPreset.near },
   };
 
@@ -411,6 +448,7 @@ export function buildWinter(s) {
     const snowDt = dt * motionScale * curSpeed;
     u.snowTime.value += snowDt;
     u.snowWindShift.value += snowDt * curWind;
+    u.snowWindSpeed.value = curWind * curSpeed;
     u.snowSize.value = curSize;
     u.snowAlpha.value = curAlpha;
     u.snowNear.value = curNear;

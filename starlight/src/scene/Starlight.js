@@ -82,19 +82,25 @@ export function starlight(s, branches, random) {
           // Concentric razor-crisp galaxy ring -> circular ground diamond carpet (stays alive in scatter mode!)
           float r = length(pos.xz);
           float ring = 1.0 - smoothstep(0.20, 0.52, phase);
-          float a = atan(pos.z, pos.x) + clock * (0.032 + 0.18 * ring);
+          // In scatter mode, smoothly spread the floor sparkle ring outward into an expansive cosmic star carpet
+          float scSpread = smoothstep(0.05, 0.88, scatter);
+          float introRing = ring * (1.0 - scSpread);
+          float a = atan(pos.z, pos.x) + clock * (0.032 + 0.18 * introRing + 0.04 * scSpread);
           float targetR = u < 0.52 ? (2.46 + (v - 0.5) * 0.09)
                         : u < 0.76 ? (3.52 + (v - 0.5) * 0.15)
                         : (4.65 + v * 2.6);
-          pos.xz = vec2(cos(a), sin(a)) * mix(r, targetR, ring);
-          pos.y = mix(pos.y, 0.21 + (v - 0.5) * 0.055 + 0.035 * sin(2.0 * a + clock), ring);
+          float finalR = mix(r, targetR, introRing) * (1.0 + 0.38 * scSpread);
+          pos.xz = vec2(cos(a), sin(a)) * finalR;
+          pos.y = mix(pos.y, 0.21 + (v - 0.5) * 0.055 + 0.035 * sin(2.0 * a + clock), introRing) + scSpread * 0.45 * v * v;
           float activeFloor = max(smoothstep(0.02, 0.20, phase), smoothstep(0.02, 0.25, scatter));
-          float greenCalm = mix(1.0, 0.58, isGreen * (1.0 - ring));
-          power *= 1.42 * activeFloor * greenCalm * (1.0 + ring * 2.2 + flash * 0.8);
+          float greenCalm = mix(1.0, 0.58, isGreen * (1.0 - introRing));
+          // Keep scattered cosmic floor carpet airy and clear beneath floating Polaroids & gifts (zero milky buildup)
+          float scatterFloorCalm = mix(1.0, 0.72, scSpread);
+          power *= 1.42 * activeFloor * greenCalm * scatterFloorCalm * (1.0 + introRing * 2.2 + scSpread * 0.34 + flash * 0.8);
           mv = modelViewMatrix * vec4(pos, 1.0);
           vec3 colA = mix(vec3(1.0, 0.68, 0.30), vec3(0.64, 0.76, 1.16), step(0.54, u));
           vec3 colRing = mix(vec3(0.74, 0.78, 1.36), vec3(1.18, 0.90, 0.50), step(0.76, u));
-          hue = mix(colA, colRing, ring) * power;
+          hue = mix(colA, colRing, max(introRing, scSpread * 0.45)) * power;
         } else if (k < 1.5) {
           float greenCalm = mix(1.0, 0.42, isGreen);
           power *= (1.0 - smoothstep(4.86, 5.31, pos.y)) * smoothstep(0.48 + pos.y * 0.055, 0.66 + pos.y * 0.05, phase) * (1.0 + flash * 2.0) * greenCalm;
@@ -142,9 +148,9 @@ export function starlight(s, branches, random) {
           hue = bokehCol * power;
           size *= 0.72 + 0.92 * ease;
         } else {
-          // Restrained crown ignition core (never blows out into a giant solid white disc over the crystal orb!)
+          // Restrained crown ignition core (never blows out into a giant solid white disc over the crystal orb or cosmos!)
           mode = 3.0;
-          power = (0.10 + pulse * 0.05 + 1.45 * flash) * smoothstep(0.79, 0.858, phase);
+          power = (0.10 + pulse * 0.05 + 1.45 * flash) * smoothstep(0.79, 0.858, phase) * (1.0 - smoothstep(0.04, 0.32, scatter));
           size *= 0.65 + flash * 0.40;
           mv = modelViewMatrix * vec4(pos, 1.0);
           hue = mix(vec3(1.0, 0.78, 0.42), vec3(0.94, 0.94, 1.18), isDiamond * 0.5) * power;
@@ -236,9 +242,8 @@ export function starlight(s, branches, random) {
         varying vec2 q;
         uniform float clock, phase, scatter, theme;
         void main() {
-          float introAppear = smoothstep(0.012, 0.14, phase) * (1.0 - smoothstep(0.36, 0.58, phase));
-          float scatterAppear = smoothstep(0.48, 0.92, scatter) * 0.85;
-          float appear = max(introAppear, scatterAppear);
+          float introAppear = smoothstep(0.012, 0.14, phase) * (1.0 - smoothstep(0.36, 0.58, phase)) * (1.0 - smoothstep(0.08, 0.42, scatter));
+          float appear = introAppear;
           if (appear < 0.002) discard;
 
           vec2 p = vec2(q.x, q.y + 0.30);
@@ -291,6 +296,6 @@ export function starlight(s, branches, random) {
     spireUniforms.phase.value = p;
     spireUniforms.scatter.value = sc;
     spireUniforms.theme.value = s.theme || 0;
-    spire.visible = ((p > 0.012 && p < 0.62) || sc > 0.45) && !s.reducedMotion && !s.cityFocus;
+    spire.visible = p > 0.012 && p < 0.62 && sc < 0.35 && !s.reducedMotion && !s.cityFocus;
   };
 }

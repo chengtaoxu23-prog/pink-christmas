@@ -15,6 +15,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { buildPetals } from './Petals.js';
 import { buildWinter } from './Winter.js';
 import { silk } from './Silk.js';
+import { cosmosBurst } from './CosmosBurst.js';
+import { skyFireworks } from './SkyFireworks.js';
 
 const TAU = Math.PI * 2;
 
@@ -32,9 +34,10 @@ export const FRAME = Object.freeze({
 });
 
 export const QUALITY_PRESETS = Object.freeze({
-  high: { dpr: 1.75, bloom: true, snow: 1, density: 1 },
-  medium: { dpr: 1.35, bloom: true, snow: 0.74, density: 0.78 },
-  low: { dpr: 1, bloom: false, snow: 0.5, density: 0.5 },
+  high: { dpr: 2, bloom: true, bloomScale: 1, bloomRadius: 0.54, snow: 1, density: 1 },
+  tablet: { dpr: 1.65, bloom: true, bloomScale: 0.8, bloomRadius: 0.50, snow: 0.94, density: 0.92 },
+  medium: { dpr: 1.45, bloom: true, bloomScale: 0.5, bloomRadius: 0.42, snow: 0.80, density: 0.80 },
+  low: { dpr: 1, bloom: false, bloomScale: 0.5, bloomRadius: 0.36, snow: 0.52, density: 0.52 },
 });
 
 export const PALETTES = Object.freeze([
@@ -351,7 +354,8 @@ export class ChristmasScene {
 
     this.composer = new EffectComposer(this.renderer);
     this.renderPass = new RenderPass(this.scene, this.camera);
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.21, 0.40, 0.96);
+    // True HDR Selective Bloom: high threshold (0.87) keeps dark emerald needles & sapphire core crisp while haloing bright highlights
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.24, 0.54, 0.87);
     this.outputPass = new OutputPass();
     this.composer.addPass(this.renderPass);
     this.composer.addPass(this.bloomPass);
@@ -372,6 +376,8 @@ export class ChristmasScene {
     this.solstice=solstice(this);this.midwinter=midwinter(this);this.prism=optics(this);this.fir=fir(this);
     this.petals = buildPetals(this);
     this.silk = silk(this);
+    this.cosmos = cosmosBurst(this);
+    this.fireworks = skyFireworks(this);
     this._createFairyLights();
     this._createFillerBaubles();
     this._createHeroObjects();
@@ -1361,18 +1367,160 @@ export class ChristmasScene {
   resize(width, height) {
     this.width = Math.max(1, width);
     this.height = Math.max(1, height);
-    this.camera.aspect = this.width / this.height;
-    const widthScale = THREE.MathUtils.clamp(this.camera.aspect * 1.39, .62, 1);
-    const slender=widthScale*(this.camera.aspect<1.15?.876:1.012);
-    this.world.scale.set(slender*.96,1,slender*.96);
-    this.treeGroup.scale.y=1.10;
-    this.camera.fov=this.camera.aspect<1.15 ? (this.height<720?38.4:35.2) : 36.2;
+    const aspect = this.width / this.height;
+    this.camera.aspect = aspect;
+
+    // Smooth continuous multi-device framing across Phone Portrait (~0.46), iPad Portrait (~0.70),
+    // Square Desktop (~1.15), iPad Landscape (~1.44), and Widescreen Desktop (~1.60+).
+    const tTabletP = THREE.MathUtils.smoothstep(aspect, 0.46, 0.72);
+    const tDesk = THREE.MathUtils.smoothstep(aspect, 0.72, 1.25);
+    const tWide = THREE.MathUtils.smoothstep(aspect, 1.25, 1.68);
+
+    const slender = THREE.MathUtils.lerp(
+      THREE.MathUtils.lerp(0.645, 0.875, tTabletP),
+      THREE.MathUtils.lerp(0.975, 1.015, tWide),
+      tDesk,
+    );
+    this.world.scale.set(slender * 0.96, 1, slender * 0.96);
+    this.treeGroup.scale.y = THREE.MathUtils.lerp(1.11, 1.09, tDesk);
+
+    const fovNarrow = this.height < 720 ? 37.8 : 35.4;
+    this.camera.fov = THREE.MathUtils.lerp(
+      THREE.MathUtils.lerp(fovNarrow, 34.4, tTabletP),
+      THREE.MathUtils.lerp(35.8, 34.6, tWide),
+      tDesk,
+    );
     this.camera.updateProjectionMatrix();
+
+    this.framing = {
+      pull: THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(1.035, 0.945, tTabletP),
+        THREE.MathUtils.lerp(1.025, 0.995, tWide),
+        tDesk,
+      ),
+      dropY: THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(2.38, 2.48, tTabletP),
+        THREE.MathUtils.lerp(2.50, 2.54, tWide),
+        tDesk,
+      ),
+      lookShift: THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(-0.18, -0.08, tTabletP),
+        THREE.MathUtils.lerp(-0.12, -0.10, tWide),
+        tDesk,
+      ),
+      greenDropExtra: THREE.MathUtils.lerp(0.68, 0.86, tDesk),
+      greenLookExtra: THREE.MathUtils.lerp(0.30, 0.36, tDesk),
+      scatterPull: THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(1.00, 0.96, tTabletP),
+        THREE.MathUtils.lerp(1.08, 1.06, tWide),
+        tDesk,
+      ),
+    };
+
     this.renderer.setSize(this.width, this.height, false);
     this.composer.setSize(this.width, this.height);
+    if (this.bloomPass) {
+      const bs = this.quality.bloomScale ?? 1;
+      this.bloomPass.setSize(
+        Math.max(1, Math.round(this.width * bs)),
+        Math.max(1, Math.round(this.height * bs)),
+      );
+      this.bloomPass.radius = this.quality.bloomRadius ?? 0.50;
+    }
     const buffer = this.renderer.getDrawingBufferSize(new THREE.Vector2());
     const pointScale = buffer.y / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2));
+    this._pointScale = pointScale;
     if (this.fairyMaterial) this.fairyMaterial.uniforms.uPointScale.value = pointScale;
+  }
+
+  setCosmosPhotos(photos, captions = []) {
+    this.cosmos?.setPhotos(photos, captions);
+  }
+
+  setCosmosCardPhoto(index, src, caption) {
+    return this.cosmos?.setCardPhoto(index, src, caption) ?? Promise.resolve(null);
+  }
+
+  setCosmosParallax(nx, ny) {
+    this.cosmos?.setParallaxTarget(nx, ny);
+  }
+
+  setCosmosHover(index) {
+    this.cosmos?.setHoverPolaroid(index);
+  }
+
+  pickCosmosPolaroid(clientX, clientY, width = window.innerWidth, height = window.innerHeight) {
+    if (!this.cosmos || this.scatter < 0.32 || this.cityFocus) return null;
+    this.ndc.set((clientX / width) * 2 - 1, -((clientY / height) * 2 - 1));
+    this.camera.updateMatrixWorld();
+    this.raycaster.setFromCamera(this.ndc, this.camera);
+    return this.cosmos.pickPolaroid(this.raycaster);
+  }
+
+  pickCosmosObject(clientX, clientY, width = window.innerWidth, height = window.innerHeight) {
+    if (!this.cosmos || this.scatter < 0.32 || this.cityFocus) return null;
+    this.ndc.set((clientX / width) * 2 - 1, -((clientY / height) * 2 - 1));
+    this.camera.updateMatrixWorld();
+    this.raycaster.setFromCamera(this.ndc, this.camera);
+    return this.cosmos.pickObject(this.raycaster);
+  }
+
+  pulseCosmosPolaroid(index, worldPos) {
+    this.cosmos?.pulsePolaroid(index);
+    if (worldPos) {
+      const hex = this.theme === 4 ? '#cce2ff' : '#ffe0a6';
+      this.fireworks?.burst(worldPos, hex, 0.44);
+    }
+  }
+
+  pulseCosmosObject(hit) {
+    if (!hit) return;
+    this.cosmos?.pulseObject(hit.kind, hit.batchIdx, hit.index);
+    if (hit.worldPos) {
+      this.fireworks?.burst(hit.worldPos, hit.color || '#ffe2a6', hit.kind === 'gift' ? 0.56 : 0.42);
+    }
+  }
+
+  burstAtWorld(worldPos, colorHex = '#ffe2a6', scale = 0.42) {
+    if (!worldPos) return;
+    this.fireworks?.burst(worldPos, colorHex, scale);
+  }
+
+  pulseOrnament(id) {
+    const item = this.heroItems.get(id);
+    if (!item || !item.group.visible) return;
+    item.clickPulse = 1;
+    item.group.getWorldPosition(this.tmpVec);
+    const hex =
+      item.kind === 'star'
+        ? '#fff2c2'
+        : item.kind === 'gift'
+          ? '#ffd48a'
+          : item.kind === 'heart'
+            ? '#ffb2ce'
+            : this.theme === 4
+              ? '#cce0ff'
+              : '#ffe0a4';
+    this.fireworks?.burst(this.tmpVec, hex, item.kind === 'star' ? 0.62 : item.kind === 'gift' ? 0.52 : 0.38);
+  }
+
+  launchFirework(clientX, clientY, width = window.innerWidth, height = window.innerHeight) {
+    if (!this.fireworks) return null;
+    const w = Math.max(1, width);
+    const h = Math.max(1, height);
+    const nx = (clientX / w) * 2 - 1;
+    const ny = -((clientY / h) * 2 - 1);
+    this.ndc.set(nx, ny);
+    this.camera.updateMatrixWorld();
+    this.raycaster.setFromCamera(this.ndc, this.camera);
+    const camDist = this.camera.position.length();
+    const depthFactor = this.scatter > 0.35 ? 0.92 + Math.random() * 0.22 : 0.96 + Math.random() * 0.24;
+    const dist = THREE.MathUtils.clamp(camDist * depthFactor, 7.5, 18.5);
+    const worldPos = this.raycaster.ray.origin.clone().addScaledVector(this.raycaster.ray.direction, dist);
+    worldPos.y = Math.max(1.15, worldPos.y);
+    const scale = THREE.MathUtils.clamp(dist / 12.2, 0.82, 1.25);
+    this.fireworks.launch(worldPos, { scale });
+    return { worldPos, x: clientX, y: clientY, pan: THREE.MathUtils.clamp(nx * 0.72, -0.75, 0.75) };
   }
 
   setHover(id) {
@@ -1643,6 +1791,8 @@ export class ChristmasScene {
     this.wind+=((this.fly && !this.reducedMotion?1:0)-this.wind)*(1-Math.exp(-dt*3));
     this.orbit=(this.orbit||0)+dt*this.wind*.91;
     this.silk(t,p);
+    this.cosmos?.update(t,p);
+    this.fireworks?.update(t);
     if(this.parade||this.hadParade)this.charms(t,this.parade?p:0);this.hadParade=this.parade;
     this.yuletide(t,p,dt);
     this.fairyLights.visible = p > .53 && this.theme!==4;
@@ -1698,7 +1848,11 @@ export class ChristmasScene {
       }
       item.group.position.y = item.basePosition.y + bob + (item.kind === 'envelope' ? Math.sin(t * 0.8 + item.phase) * 0.028 : 0);
 
-      const hoverScale = 1 + item.hover * 0.11;
+      if (item.clickPulse > 0.001) {
+        item.clickPulse = this.reducedMotion ? 0 : Math.max(0, item.clickPulse - dt * 1.85);
+      }
+      const clickPop = item.clickPulse ? Math.sin(item.clickPulse * Math.PI) : 0;
+      const hoverScale = 1 + item.hover * 0.11 + clickPop * 0.24;
       item.group.scale.setScalar(Math.max(0.0001, (item.kind==="star"?(this.theme===4?.21:.81):(item.kind==="gift"?.45:this.theme===4?(item.photo?.64:.127):item.photo?.68:.54))*item.baseScale * appear * hoverScale * THREE.MathUtils.smoothstep(p, item.kind === "star" ? .74 : .54 + .05 * item.basePosition.y, item.kind === "star" ? .86 : .78 + .034 * item.basePosition.y)));
       const correction = 1 / this.world.scale.x;
       item.group.scale.x *= correction;
@@ -1754,13 +1908,16 @@ export class ChristmasScene {
     const peak = Math.exp(-(((film - 0.761) * 42) ** 2));
     const isDiamond = this.theme === 4;
     const isGreen = this.theme === 3;
-    // Calibrated ACES Filmic exposure + selective high-threshold Bloom to prevent washed-out white clipping
-    const baseExp = isDiamond ? 0.77 : isGreen ? 0.80 : 0.77;
+    // Calibrated ACES Filmic exposure + tier-adaptive selective HDR Bloom (keeps deep night sky pure black in cosmos scatter!)
+    const sc = this.scatter || 0;
+    const baseExp = isDiamond ? 0.79 : isGreen ? 0.82 : 0.78;
     const introDip = 0.34 * Math.exp(-(((film - 0.715) * 26) ** 2));
-    this.renderer.toneMappingExposure = (baseExp + 0.18 * peak - introDip) * (this.ending ? 0.76 : 1);
+    this.renderer.toneMappingExposure = (baseExp + 0.14 * peak - 0.04 * sc - introDip) * (this.ending ? 0.76 : 1);
     if (this.bloomPass) {
-      const baseBloom = isDiamond ? 0.21 : isGreen ? 0.18 : 0.20;
-      this.bloomPass.strength = baseBloom + 0.14 * peak + this._crownFlash * 0.10;
+      const mobileScale = this.qualityName === 'medium' ? 0.84 : this.qualityName === 'tablet' ? 0.94 : 1.0;
+      const baseBloom = (isDiamond ? 0.26 : isGreen ? 0.21 : 0.23) * mobileScale;
+      this.bloomPass.threshold = isDiamond ? 0.86 : 0.88;
+      this.bloomPass.strength = baseBloom + (0.12 * peak + 0.03 * sc + this._crownFlash * 0.10) * mobileScale;
     }
     this.composer.render(dt);
   }

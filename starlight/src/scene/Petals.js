@@ -165,9 +165,21 @@ export function buildPetals(s) {
           // Subtle living drift on tree & ring
           pos += 0.010 * sin(time * 1.55 + pos.zxy * 6.0 + seed.xyz * 20.0) * (0.35 + 0.65 * uEase);
 
-          // When fully scattered (scatter -> 1), add gentle 3D cosmic buoyancy so the scattered galaxy feels alive & rich
-          float scatterFloat = scatter * (1.0 - smoothstep(0.05, 0.45, p));
-          pos.y += scatterFloat * (0.28 + 0.85 * pow(seed.x, 1.6) * sin(ringAngle * 1.5 + time * 0.4) + 0.25 * sin(time * 0.8 + seed.z * 20.0));
+          // When scattered (scatter -> 1), burst from the tree into a deep, crisp 3D cosmic galaxy
+          // with wide radial separation so the center stays crystal-clear & dark enough for gifts/Polaroids to pop (p1/p9!).
+          float scatterAmt = smoothstep(0.02, 0.92, scatter);
+          float scA = baseAngle + time * (0.042 + 0.055 * seed.y) + (1.0 - scatterAmt) * 2.2 + seed.w * 2.4;
+          float scArm = floor(seed.x * 3.0) * 2.09439;
+          float scShellR = 2.65 + pow(seed.y, 0.66) * 11.4;
+          float scSpiral = scA + scShellR * 0.22 + scArm;
+          float scY = -0.8 + pow(seed.z, 0.88) * 9.6 + 0.52 * sin(scSpiral * 1.4 + time * 0.32);
+          float isFloorGal = step(0.80, fract(seed.x * 17.3 + seed.z * 9.1));
+          vec3 scPos = mix(
+            vec3(cos(scSpiral) * scShellR, scY, sin(scSpiral) * scShellR),
+            vec3(cos(ringAngle) * (2.2 + pow(seed.x, 0.74) * 8.6), 0.14 + 0.55 * seed.z * seed.z, sin(ringAngle) * (2.2 + pow(seed.x, 0.74) * 8.6)),
+            isFloorGal
+          );
+          pos = mix(pos, scPos, scatterAmt);
 
           vec4 mv = modelViewMatrix * vec4(pos, 1.0);
 
@@ -181,12 +193,12 @@ export function buildPetals(s) {
           mv.xyz = mix(mv.xyz, target, heart * (0.96 + 0.04 * seed.z));
 
           gl_Position = projectionMatrix * mv;
-          // Responsive pointer/hand swirl displacement + luminous wake
+          // Responsive pointer/hand magic stardust swirl displacement + luminous wake (p6 tactile feel)
           vec2 delta = gl_Position.xy / gl_Position.w - wand.xy;
           delta.x *= projectionMatrix[1][1] / projectionMatrix[0][0];
-          float touch = exp(-dot(delta, delta) * 58.0) * wand.z;
-          vec2 swirl = vec2(-delta.y, delta.x) * 0.45 + delta;
-          gl_Position.xy += gl_Position.w * (swirl + 0.022 * vec2(sin(seed.x * 23.0), cos(seed.y * 17.0))) * touch * 1.08;
+          float touch = exp(-dot(delta, delta) * 44.0) * wand.z;
+          vec2 swirl = vec2(-delta.y, delta.x) * 0.62 + delta * 0.92;
+          gl_Position.xy += gl_Position.w * (swirl + 0.026 * vec2(sin(seed.x * 23.0 + time * 2.0), cos(seed.y * 17.0 - time * 1.8))) * touch * 1.18;
 
           float tw = 0.5 + 0.5 * sin(time * (1.0 + seed.z * 2.1) + seed.x * 100.0);
           float hot = pow(seed.y, 11.0);
@@ -241,16 +253,34 @@ export function buildPetals(s) {
             gl_PointSize *= 0.58;
           }
 
-          // Galactic ring color signature during intro & scatter state (p4: bright violet-white main ring + delicate champagne inner edge)
-          if (inRing > 0.01) {
+          // Galactic ring color signature during intro (p4) & rich cosmic universe colors during scatter (p1/p9)
+          float introRing = inRing * (1.0 - scatterAmt);
+          if (introRing > 0.01) {
             vec3 ringCol = ringTint > 1.5
               ? vec3(1.24, 0.90, 0.48)
               : ringTint > 0.8
                 ? mix(vec3(0.70, 0.74, 1.38), vec3(1.22, 1.18, 1.40), tw)
                 : mix(vec3(0.32, 0.40, 0.88), vec3(0.78, 0.82, 1.16), seed.z);
             float ringBoost = ringTint > 0.8 ? 0.92 : 0.48;
-            light = mix(light, ringCol * (0.48 + 0.78 * tw + hot * 1.25), inRing);
-            energy = mix(energy, ringBoost * (0.50 + 0.50 * tw), inRing);
+            light = mix(light, ringCol * (0.48 + 0.78 * tw + hot * 1.25), introRing);
+            energy = mix(energy, ringBoost * (0.50 + 0.50 * tw), introRing);
+          }
+          if (scatterAmt > 0.01) {
+            // Crisp jewel pinpoints in deep midnight space — restrained additive gain keeps sky rich black (ZERO milky haze!)
+            vec3 scWarm = mix(vec3(0.92, 0.60, 0.22), vec3(1.06, 0.92, 0.70), seed.z);
+            vec3 scAurora = mix(vec3(0.08, 0.86, 0.74), vec3(0.42, 0.68, 1.18), seed.y);
+            vec3 scDiamond = mix(vec3(0.36, 0.50, 1.10), vec3(1.04, 0.82, 0.48), step(0.68, seed.z));
+            vec3 scCol = theme > 3.5
+              ? mix(scDiamond, scAurora, step(0.74, seed.x) * 0.58)
+              : theme > 2.5
+                ? mix(scWarm, scAurora, step(0.64, seed.x) * 0.74)
+                : mix(scWarm, mix(scAurora, vec3(0.96, 0.52, 0.74), 0.5), step(0.64, seed.x) * 0.58);
+            // Thin out non-hot dust particles gently so only crisp jewel stars shine on narrow mobile/iPad screens
+            float crispKeep = step(0.42, fract(seed.x * 23.1 + seed.y * 11.7)) + hot * 1.5;
+            float scGain = (0.14 + 0.34 * tw + hot * 1.35) * min(1.0, crispKeep);
+            light = mix(light, scCol * scGain, scatterAmt);
+            energy = mix(energy, (0.16 + 0.28 * tw + hot * 0.75) * min(1.0, crispKeep), scatterAmt);
+            gl_PointSize = mix(gl_PointSize, clamp(gl_PointSize * (0.76 + 0.55 * hot), 1.05, 7.2), scatterAmt);
           }
 
           energy *= mix(0.33, 1.0, smoothstep(0.3, 2.0, -mv.z));

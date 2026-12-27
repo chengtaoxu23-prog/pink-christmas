@@ -26,6 +26,7 @@ export function nightfall({
   wrap.innerHTML = `<div id="super"><span></span><i></i></div><div id="whiteout"></div>
  <button id="homeward">返回树下</button>
  <button id="skip">跳过片头</button>
+ <div id="cosmos-bar" aria-live="polite"><span id="cosmos-hint">轻触相片与礼盒 · 双击夜空放烟花</span><button id="gather-btn" type="button">✦ 聚成圣诞树</button></div>
  <dialog id="lantern" aria-label="冬夜漫游"><header><div><small class="lantern-kicker">WINTER NIGHT</small><b>冬夜漫游</b></div><button aria-label="关闭" id="fold">×</button></header>
  <section><h3>树与星空</h3><div id="palette"></div></section>
  <section><h3>窗外的城市</h3><div id="places"></div><div id="walk"><button id="fly">飞越地标</button><button id="card">城市来信</button></div></section>
@@ -56,6 +57,27 @@ export function nightfall({
     ['flakes', ['无雪', '轻雪', '盛雪', '暴雪'], (i) => setSnow(i), () => s.snowLevel],
   ];
 
+  const nav = $('night-nav');
+  let cosmosBtn = $('night-cosmos');
+  if (nav && !cosmosBtn) {
+    cosmosBtn = document.createElement('button');
+    cosmosBtn.id = 'night-cosmos';
+    cosmosBtn.type = 'button';
+    cosmosBtn.textContent = '✦ 星河';
+    cosmosBtn.setAttribute('aria-pressed', 'false');
+    cosmosBtn.setAttribute('aria-label', '展开星河爆炸宇宙');
+    if (toolsBtn && toolsBtn.parentNode === nav) nav.insertBefore(cosmosBtn, toolsBtn);
+    else nav.append(cosmosBtn);
+  }
+
+  function syncCosmosNav() {
+    if (!cosmosBtn) return;
+    const on = Boolean(s.dispersed);
+    cosmosBtn.textContent = on ? '✦ 成树' : '✦ 星河';
+    cosmosBtn.setAttribute('aria-pressed', String(on));
+    cosmosBtn.setAttribute('aria-label', on ? '聚成圣诞树' : '展开星河爆炸宇宙');
+  }
+
   function sync() {
     for (const [id, , , read] of pieces) {
       Array.from($(id).children).forEach((b, j) => b.setAttribute('aria-pressed', j === read()));
@@ -65,6 +87,7 @@ export function nightfall({
     $('carol').textContent = audio.muted ? '播放平安夜' : '暂停音乐';
     $('burst-btn').textContent = s.dispersed ? '聚成树' : '散作星尘';
     $('silk-btn').textContent = s.fly ? '固定飘带' : '环绕飘带';
+    syncCosmosNav();
     if (sizeInput && sizeVal) {
       const pct = Math.round(s.giftSize || 100);
       sizeInput.value = String(pct);
@@ -163,11 +186,10 @@ export function nightfall({
   }
   setSize(params.get('size'));
 
-  const nav = $('night-nav');
-  let wakeAt = 0, cardAt = 0, trip = null, prior = -1, skipped = false;
+  let wakeAt = 0, cardAt = 0, trip = null, prior = -1, skipped = false, lastDispersed = null;
   const wake = () => {
     wakeAt = performance.now();
-    nav.classList.remove('sleeping');
+    nav?.classList.remove('sleeping');
   };
   for (const ev of ['focusin', 'keydown', 'pointermove', 'pointerdown', 'touchstart']) {
     window.addEventListener(ev, wake, { passive: true });
@@ -175,6 +197,22 @@ export function nightfall({
   $('skip').onclick = () => {
     skipped = true;
   };
+  $('gather-btn').onclick = () => {
+    disperse(false);
+    sync();
+    wake();
+    audio.unlock().then(() => audio.uiClick?.()).catch(() => {});
+  };
+  if (cosmosBtn) {
+    cosmosBtn.onclick = () => {
+      const next = !s.dispersed;
+      audio.unlock().catch(() => {});
+      disperse(next);
+      sync();
+      wake();
+      if (!next) audio.uiClick?.();
+    };
+  }
 
   function travel(n, card = false) {
     if (!s.city || trip) return;
@@ -211,7 +249,12 @@ export function nightfall({
       }
       const alpha = cardAt ? 1 - step(now, cardAt - 800, cardAt) : 0;
       subtitle('我想把这个冬天\n最漂亮的夜晚，送给你。', '', alpha);
-      if (now - wakeAt > 3100 && !nav.querySelector(':focus-visible')) nav.classList.add('sleeping');
+      if (now - wakeAt > 4200 && !nav?.querySelector(':focus-visible')) nav?.classList.add('sleeping');
+    }
+    const dispNow = Boolean(s.dispersed);
+    if (dispNow !== lastDispersed) {
+      lastDispersed = dispNow;
+      syncCosmosNav();
     }
     $('skip').hidden = !(f > 0.015 && f < 0.95);
     if (
@@ -221,12 +264,13 @@ export function nightfall({
       now > cardAt &&
       !trip &&
       !s.cityFocus &&
+      !s.dispersed &&
       !document.querySelector('dialog[open]') &&
       !document.querySelector('#last-parcel.ready')
     ) {
       const q = (now - cardAt) / 1000;
       subtitle(
-        photos.length ? '轻触彩球，看看里面藏着什么。' : '轻触树顶的星星，许个愿吧。',
+        photos.length ? '轻触彩球看照片 · 双击夜空放烟花' : '轻触挂饰或星河 · 双击夜空放烟花',
         '',
         step(q, 0.38, 1.5) * (1 - step(q, 3.8, 5.1)),
       );

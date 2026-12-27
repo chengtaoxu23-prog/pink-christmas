@@ -344,7 +344,7 @@ export function solstice(s) {
       un.scale.value = scaleVal;
     }
 
-    s.wand.z *= Math.exp(-3.1 * Math.min(0.05, Math.max(0, t - last)));
+    s.wand.z *= Math.exp(-2.35 * Math.min(0.05, Math.max(0, t - last)));
     last = t;
 
     const travel = s.journey || 0;
